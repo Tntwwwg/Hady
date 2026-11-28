@@ -2281,34 +2281,7 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(17,32,17,
 </style>
 
 
-<style id="shop-food-rack-style">
-/* Fresh CSS-only deep wooden cubby shelf: distinct open-box construction */
-.shop-food-panel{margin-top:18px;padding:14px;border:1px solid #e5c58e;border-radius:18px;background:linear-gradient(145deg,#fff9eb,#f4e3c3);box-shadow:0 10px 24px rgba(84,48,19,.16),inset 0 1px #fff}
-.shop-food-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
-.shop-food-heading .muted{font-size:12px;margin-top:3px;color:#967247}
-.shop-food-count{flex:0 0 auto;padding:5px 10px;border-radius:999px;background:linear-gradient(#fff4d5,#f3d99d);color:#805014;font-size:12px;font-weight:900;box-shadow:inset 0 1px #fff,0 2px 5px #69401b30}
-/* Back board is built from CSS wood planks, not an image */
-.shop-food-rack{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(112px,1fr));gap:9px 10px;padding:14px 12px 16px;min-height:0;aspect-ratio:2.12/1;border:8px solid #713b1e;border-top-width:10px;border-bottom-width:11px;border-radius:9px 9px 12px 12px;background:repeating-linear-gradient(180deg,#9a562b 0 5px,#c17a40 5px 9px,#a76130 9px 12px,#d08c4d 12px 29px,#a45d30 29px 34px);box-shadow:inset 0 5px 10px #4c2516aa,inset 0 -7px 0 #653319,0 9px 15px #633b1d40}
-.shop-food-rack:before{content:"";position:absolute;z-index:2;left:-3px;right:-3px;top:50%;height:13px;transform:translateY(-50%);background:linear-gradient(180deg,#f0c58b 0%,#c27a42 18%,#8b491f 48%,#6f371b 58%,#d18c4d 83%,#f0c18a 100%);box-shadow:0 4px 6px #4a271a99,0 -2px 3px #fff3d455;pointer-events:none}
-.shop-food-rack:after{content:"";position:absolute;z-index:-1;inset:0;border-radius:2px;background:linear-gradient(90deg,#55271455,transparent 3%,transparent 97%,#55271455),repeating-linear-gradient(180deg,transparent 0 21px,#f5c68a22 22px 24px,transparent 25px 39px);pointer-events:none}
-/* Each slot is an open wooden box with visible side walls and a recessed back */
-.shop-food-slot{position:relative;isolation:isolate;min-width:0;min-height:0;overflow:visible;display:flex;align-items:center;justify-content:center;padding:9px 5px 10px;border:1px solid #f5cc8b;border-radius:4px;background:linear-gradient(90deg,#7d3e1d 0%,#bd783b 5%,#e2a45d 12%,#f1c27b 50%,#c27a3d 94%,#713919 100%);box-shadow:0 5px 7px #48241288,inset 0 1px 1px #fff0c8,inset 0 -4px 0 #7b401f;transition:transform .22s ease,filter .22s ease,box-shadow .22s ease}
-/* Dark inner cavity creates depth behind the food */
-.shop-food-slot:before{content:"";position:absolute;z-index:0;inset:8px 9px 13px;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);background:linear-gradient(180deg,#8c4b24 0%,#b97637 13%,#d99b50 27%,#f0c66d 100%);box-shadow:inset 0 12px 13px #63311688,inset 0 -8px 8px #70401d66;filter:drop-shadow(0 2px 2px #48231188)}
-/* Inner lit floor and angled side highlights */
-.shop-food-slot:after{content:"";position:absolute;z-index:0;inset:15px 15px 19px;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);background:linear-gradient(100deg,#d99d4e 0%,#f9df87 15%,#ffe995 48%,#e9bd5e 100%);box-shadow:inset 0 3px 7px #9b5d2780,inset 0 -5px 8px #a96b2c55}
-.shop-food-slot:not(.shop-food-slot-empty):hover{transform:translateY(-4px) perspective(500px) rotateX(2deg);filter:drop-shadow(0 8px 6px #48271455);z-index:4;box-shadow:0 8px 11px #48241299,inset 0 1px 1px #fff0c8,inset 0 -4px 0 #7b401f}
-.shop-food-item{position:relative;z-index:1;width:100%;height:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:visible;isolation:isolate}
-.shop-food-item img{display:block;width:clamp(48px,7vw,78px)!important;height:clamp(48px,7vw,78px)!important;max-width:92%;max-height:92%;object-fit:contain;background:transparent!important;mix-blend-mode:normal;filter:drop-shadow(0 4px 3px #56331866)!important;image-rendering:auto;transition:transform .22s ease,filter .22s ease}
-.shop-food-slot:not(.shop-food-slot-empty):hover .shop-food-item img{transform:translateY(-3px) scale(1.09);filter:drop-shadow(0 6px 4px #56331877)!important}
-.shop-food-qty{position:absolute;z-index:3;top:-4px;left:-4px;padding:2px 5px;border:1px solid #6b451f;border-radius:3px;background:linear-gradient(180deg,#60452b,#2d2015);color:#fff3d0;font-size:clamp(9px,1.1vw,12px);line-height:1.15;font-weight:900;text-shadow:0 1px 2px #24170b;box-shadow:0 3px 4px #30190e88,inset 0 1px #ffffff55;transform:rotate(-4deg)}
-.shop-food-slot-empty{opacity:.43}
-.shop-food-slot-empty:before,.shop-food-slot-empty:after{opacity:.55}
-.shop-food-slot-empty .shop-food-plus{position:relative;z-index:1;color:#9a6a31;font-size:22px;text-shadow:0 1px #fff0bf}
-.shop-food-price,.shop-food-name{display:none!important}
-@media(max-width:700px){.shop-food-panel{padding:9px;margin-top:13px}.shop-food-rack{grid-template-rows:repeat(2,minmax(76px,1fr));gap:6px 5px;padding:9px 7px 11px;border-width:5px;aspect-ratio:1.85/1}.shop-food-slot{padding:5px 2px 7px}.shop-food-slot:before{inset:6px 6px 10px}.shop-food-slot:after{inset:11px 11px 15px}.shop-food-item img{width:clamp(34px,9vw,56px)!important;height:clamp(34px,9vw,56px)!important}.shop-food-qty{top:-3px;left:-3px;font-size:9px;padding:1px 4px}}
-@media(prefers-reduced-motion:reduce){.shop-food-slot,.shop-food-item img{transition:none!important}}
-</style>
+
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#438649">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2558,13 +2531,6 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(17,32,17,
         </div>
         <div id="foodBoardImportStatus" class="muted" role="status" style="font-size:12px;margin:-4px 0 10px">Nhập ảnh bảng Food 5 cột × 6 hàng để tự tách hình và nhận diện tên món.</div>
         <div id="foodBoardGrid" class="food-board-grid"></div>
-        <div class="shop-food-panel">
-          <div class="shop-food-heading">
-            <div><b>🛒 Kệ Shop · 10 ô trưng bày</b><div class="muted">Tự động trưng bày Food trong Bảng bán Food · mỗi ô 10x</div></div>
-            <span id="shopFoodCount" class="shop-food-count">0 / 10</span>
-          </div>
-          <div id="shopFoodRack" class="shop-food-rack" aria-label="Kệ Shop chứa Food"></div>
-        </div>
         <div id="foodBoardExportStatus" class="muted" role="status" style="margin-top:9px;font-size:12px"></div>
       </div>
     </section>
@@ -2907,7 +2873,7 @@ async function syncWithCloud(isInitial=false){
     const localTime=cloudTime(db.updatedAt);
     if(isInitial){
       if(cloudHasMeaningfulLocalData(db)){
-        const useRemote=confirm('Google Sheets đã có dữ liệu.\\n\\nNhấn OK để tải dữ liệu từ Google Sheets về thiết bị này.\\nNhấn Hủy để giữ dữ liệu trên thiết bị và đưa dữ liệu đó lên Google Sheets.');
+        const useRemote=confirm('Google Sheets đã có dữ liệu.\n\nOK = TẢI VỀ: dùng dữ liệu trên Google Sheets (thay dữ liệu trên máy này).\nHủy = GỬI LÊN: lấy dữ liệu máy này ghi đè bản trên Google Sheets.\n\nMáy mới cài thì chọn OK.');
         if(useRemote){applyCloudData(remote);cloudStatus('Đã tải dữ liệu từ Google Sheets về thiết bị.');}
         else{
           db.updatedAt=new Date().toISOString();
