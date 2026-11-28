@@ -6209,6 +6209,53 @@ calculateProfit();
   };
   document.addEventListener('DOMContentLoaded',()=>{loadInputs();window.refreshBulkFoodOptions();});
 })();</script>
+<style id="pwa-fx-style">
+@keyframes fxNav{0%{transform:scale(1)}40%{transform:scale(1.35) translateY(-4px)}70%{transform:scale(.92)}100%{transform:scale(1)}}
+@keyframes fxPop{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes fxFade{from{opacity:0}to{opacity:1}}
+.fx-ripple{position:fixed;z-index:2147483647;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff0 35%,#ffd54acc 55%,#fff0 72%)}
+@media(prefers-reduced-motion:no-preference){
+  #mobileNav button.active span{display:inline-block;animation:fxNav .45s ease}
+  dialog[open]{animation:fxPop .28s cubic-bezier(.2,.9,.3,1.2)}
+  dialog[open]::backdrop{animation:fxFade .28s ease}
+}
+</style>
+<script id="pwa-fx">
+(function(){
+  if(!Element.prototype.animate) return;
+  var calm=window.matchMedia('(prefers-reduced-motion: reduce)');
+  // thẻ hiện lần lượt khi chuyển sang trang khác (không chạy khi dữ liệu tự vẽ lại)
+  var original=window.go;
+  if(typeof original==='function') window.go=function(v){
+    var before=document.querySelector('.view.active');
+    var result=original.apply(this,arguments);
+    var view=document.querySelector('.view.active');
+    if(view&&view!==before&&!calm.matches){
+      var items=[];
+      Array.prototype.forEach.call(view.children,function(el){
+        var kids=el.children, display=getComputedStyle(el).display;
+        if(display==='grid'&&kids.length>1) items.push.apply(items,kids); else items.push(el);
+      });
+      items.slice(0,24).forEach(function(el,i){
+        el.animate([{opacity:0,translate:'0 22px',scale:'.96'},{opacity:1,translate:'0 0',scale:'1'}],
+          {duration:420,delay:i*45,easing:'cubic-bezier(.2,.8,.3,1.15)',fill:'backwards'});
+      });
+    }
+    return result;
+  };
+  // gợn sáng tại chỗ bấm
+  document.addEventListener('click',function(e){
+    if(calm.matches||!e.detail||!e.target.closest) return;
+    if(!e.target.closest('button,.btn,[role="button"]')) return;
+    var dot=document.createElement('span');
+    dot.className='fx-ripple';dot.setAttribute('aria-hidden','true');
+    dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';
+    (document.querySelector('dialog[open]')||document.body).appendChild(dot);
+    var a=dot.animate([{transform:'scale(.4)',opacity:1},{transform:'scale(4.5)',opacity:0}],{duration:480,easing:'ease-out'});
+    a.onfinish=a.oncancel=function(){dot.remove();};
+  },true);
+})();
+</script>
 <button id="pwaInstall" type="button" hidden style="position:fixed;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:1001;border:0;border-radius:30px;padding:11px 18px;background:#326e39;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)">📲 Cài ứng dụng</button>
 <script>
 (function(){
