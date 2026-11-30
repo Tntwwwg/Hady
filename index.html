@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hay Day – Food & Production Manager v4.0</title>
+<title>HD FOOD – Food & Production Manager</title>
 <style>
 :root {
   --g: #5d8fbe;
@@ -2314,7 +2314,7 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
       <div class="heading">
         <div>
           <h1>Tổng quan</h1>
-          <div class="muted">Tình hình kho công thức và sản xuất</div>
+          <div class="muted">Tổng hợp Food và máy sản xuất</div>
         </div>
         <button class="btn primary" onclick="openFood()">＋ Thêm Food</button>
       </div>
@@ -2333,11 +2333,6 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
         </div>
       </div>
 
-      <div class="ops-grid" id="dashboardOps" style="display:none"></div>
-      <div class="ops-split" style="display:none">
-        <div class="panel"><div class="row between wrap"><h3 style="margin:0">Tình trạng sản xuất</h3><button class="btn soft small" onclick="go('production')">Mở theo dõi ↗</button></div><div id="dashboardProduction" class="ops-list" style="margin-top:8px"></div></div>
-        <div class="panel"><div class="row between wrap"><h3 style="margin:0">Cảnh báo kho</h3><button class="btn soft small" onclick="go('inventory')">Mở kho ↗</button></div><div id="dashboardStockAlerts" class="ops-list" style="margin-top:8px"></div></div>
-      </div>
     </section>
 
     <!-- VIEW: FOODS -->
@@ -2445,7 +2440,7 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
     <section class="view" id="v-moneycalc">
       <div class="moneycalc-topline">
         <h1>Tính tiền Food</h1>
-        <span class="calc-result-count" id="moneyFoodCount">00 sản phẩm</span>
+        <span class="calc-result-count" id="moneyFoodCount">0 sản phẩm</span>
       </div>
       <div class="panel moneycalc-workspace">
         <div class="moneycalc-toolbar">
@@ -2461,51 +2456,15 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
     </section>
 
     <!-- VIEW: INVENTORY -->
-    <section class="view" id="v-inventory">
-      <div class="heading"><div><h1>Kho nguyên liệu</h1><div class="muted">Danh mục dùng chung · tồn kho riêng từng acc · tổng hợp toàn bộ</div></div></div>
-      <div class="row wrap" style="margin-bottom:14px">
-        <button class="btn primary" onclick="addIngredientCatalogItem()">＋ Thêm nguyên liệu</button>
-        <button class="btn soft" onclick="openInventoryAdjust()">＋ Nhập / điều chỉnh kho</button>
-        <button class="btn soft" onclick="transferInventory()">⇄ Chuyển giữa acc</button>
-      </div>
-      <div class="stats inventory-stats" id="inventoryStats"></div>
-      <div class="panel">
-        <div class="row wrap" style="gap:8px;margin-bottom:12px" id="inventoryTabs">
-          <button class="btn primary" data-inv-tab="accounts" onclick="setInventoryTab('accounts')">Theo từng acc</button>
-          <button class="btn soft" data-inv-tab="summary" onclick="setInventoryTab('summary')">Kho tổng</button>
-          <button class="btn soft" data-inv-tab="catalog" onclick="setInventoryTab('catalog')">Danh mục</button>
-          <button class="btn soft" data-inv-tab="history" onclick="setInventoryTab('history')">Lịch sử</button>
-        </div>
-        <div class="inventory-toolbar"><input class="search" id="inventorySearch" placeholder="Tìm nguyên liệu..." oninput="renderInventory()"></div>
-        <div id="inventorySummary" style="margin-top:12px"></div>
-        <div id="inventoryList" style="margin-top:12px"></div>
-        <div id="inventoryCatalog" style="margin-top:12px"></div>
-        <div id="inventoryHistory" style="margin-top:12px" hidden></div>
-      </div>
-      <div class="panel" id="inventoryShortagePanel"><div class="row between wrap"><div><h3 style="margin:0">Nguyên liệu cần bổ sung</h3><div class="muted">Tự tính theo mức tồn tối thiểu đã cài cho từng acc.</div></div><span class="inventory-auto-badge">⚡ Tự tính</span></div><div id="inventoryShortage" style="margin-top:10px"></div></div>
-    </section>
 
     <!-- VIEW: AUTO PLANNER -->
-    <section class="view" id="v-auto">
-      <div class="heading"><div><h1>Lịch & phân chia sản xuất</h1><div class="muted">Tự chia sản phẩm theo máy, acc và thời gian dự kiến</div></div><button class="btn soft" onclick="go('accounts')">Quản lý acc</button></div>
-      <div class="panel"><h3>Yêu cầu sản xuất</h3><div id="autoDemandList"></div><div class="row wrap" style="margin-top:12px"><button class="btn soft" onclick="addAutoDemand()">＋ Thêm sản phẩm</button><button class="btn primary" onclick="runAutoPlanner()">⚡ Tự động phân chia</button></div></div>
-      <div id="autoResult"></div>
-      <div class="panel"><h3>Lịch sản xuất đã lập</h3><div id="scheduleList"></div></div>
-    </section>
 
     <!-- VIEW: ACTIVE PRODUCTION -->
-    <section class="view" id="v-production">
-      <div class="heading"><div><h1>Đang sản xuất</h1><div class="muted">Đếm ngược và theo dõi các Food đang chạy</div></div><button class="btn soft" onclick="requestTimerNotifications()">🔔 Bật thông báo</button></div>
-      <div class="panel"><div class="row between wrap"><div><b id="timerSummary">Chưa có mẻ sản xuất nào</b><div class="muted" id="timerNoticeStatus">Thông báo hoàn thành</div></div><button class="btn plain small" onclick="clearFinishedTimers()">Xóa mẻ đã hoàn thành</button></div></div>
-      <div class="ops-grid" id="productionStats"></div>
-      <div id="activeTimerList"></div>
-      <div class="panel" style="margin-top:16px"><div class="row between wrap"><h3 style="margin:0">Nhật ký sản xuất</h3><span class="muted">Các mẻ đã thu hoạch / đã hủy</span></div><div id="productionHistory" style="overflow-x:auto;margin-top:10px"></div></div>
-    </section>
 
     <!-- VIEW: ACCOUNTS -->
     <section class="view" id="v-accounts">
       <div class="heading">
-        <div><h1>Quản lý tài khoản</h1><div class="muted">Theo dõi từng acc đang sản xuất và acc cần thu hoạch</div></div>
+        <div><h1>Quản lý tài khoản</h1><div class="muted">Quản lý từng acc Hay Day</div></div>
         <button class="btn primary" onclick="addAccount()">＋ Thêm acc</button>
       </div>
       <div id="accountOverview" class="account-overview"></div>
@@ -2540,18 +2499,18 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
       <div class="heading"><div><h1>Đồng bộ & Sao lưu</h1><div class="muted">Quản lý tài khoản và dữ liệu</div></div></div>
       <div class="panel">
         <h3>📦 Sao lưu dữ liệu Excel</h3>
-        <p class="muted">Bao gồm máy, Food, ảnh, công thức, tài khoản Hay Day, kho và bộ đếm thời gian.</p>
+        <p class="muted">Bao gồm máy, Food, ảnh, công thức, tài khoản Hay Day.</p>
         <div class="row wrap">
           <button class="btn primary" onclick="exportBackup()">Xuất Excel sao lưu</button>
-          <label class="btn soft filebtn">Nhập Excel sao lưu<input type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="importBackup(this.files[0]);this.value=''"></label>
+          <label class="btn soft filebtn">Nhập file sao lưu<input type="file" accept=".json,application/json,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" onchange="importBackup(this.files[0]);this.value=''"></label>
           <button class="btn soft" onclick="backupCurrentData()">⬇ Sao lưu hiện tại (.json)</button>
         </div>
-        <div class="muted" style="margin-top:8px">Sao lưu hiện tại tạo một file JSON chứa toàn bộ dữ liệu đang có trên thiết bị, gồm ảnh, tài khoản, kho, Food và máy.</div>
+        <div class="muted" style="margin-top:8px">Sao lưu hiện tại tạo một file JSON chứa toàn bộ dữ liệu đang có trên thiết bị, gồm ảnh, tài khoản, Food và máy. Nút “Nhập file sao lưu” đọc được cả file .json và Excel.</div>
         <div id="backupMsg" class="muted" style="margin-top:9px"></div>
       </div>
       <div class="panel" id="cloudSyncPanel">
         <h3>☁️ Đồng bộ tự động Google Sheets</h3>
-        <p class="muted">Đồng bộ tài khoản, kho nguyên liệu, Food, máy móc và dữ liệu sản xuất giữa các thiết bị. Dữ liệu vẫn được lưu trên thiết bị khi mất mạng.</p>
+        <p class="muted">Đồng bộ tài khoản, Food và máy móc giữa các thiết bị. Dữ liệu vẫn được lưu trên thiết bị khi mất mạng.</p>
         <div class="field">
           <label for="cloudSyncUrl">Địa chỉ Web App Google Apps Script</label>
           <input id="cloudSyncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
@@ -3071,7 +3030,7 @@ function undoLastChange(){
   }catch(e){alert('Không thể hoàn tác: '+e.message);}
 }
 function esc(s='') { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
-function img(src) { return src || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100"><rect width="100%" height="100%" rx="12" fill="#edf4e9"/><text x="50%" y="55%" font-size="35" text-anchor="middle">🍞</text></svg>') }
+function img(src) { return src || 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100"><text x="50%" y="55%" font-size="35" text-anchor="middle">🍞</text></svg>') }
 function readImage(file, cb) {
   if(!file)return;
   if(!file.type.startsWith('image/')){showToast('Vui lòng chọn file ảnh hợp lệ.','error');return;}
@@ -3159,9 +3118,6 @@ function render() {
   renderMachines();
   renderMoneyFoodList();
   renderMoneyFoodSummary();
-  renderInventory();
-  renderAutoPlanner();
-  renderProduction();
   renderAccounts();
   renderFoodBoard();
   fillMachineSelects();
@@ -3230,19 +3186,6 @@ function renderDashboard() {
     toggle.textContent = showAllDashboardMachines ? 'Thu gọn ↑' : `Xem thêm ${machineTotal - 4} máy ↓`;
   }
 
-  const timers=db.activeTimers||[];
-  const running=timers.filter(t=>t.status==='running'), ready=timers.filter(t=>t.status==='done'), collected=timers.filter(t=>t.status==='collected');
-  const lowStock=(db.inventory||[]).filter(x=>Number(x.qty||0)<Number(x.minQty||0));
-  const stockUnits=(db.inventory||[]).reduce((n,x)=>n+Math.max(0,Number(x.qty)||0),0);
-  $('dashboardOps').innerHTML=[
-    [running.length,'Mẻ đang sản xuất','go(\'production\')'],
-    [ready.length,'Mẻ chờ thu hoạch','go(\'production\')'],
-    [lowStock.length,'Kho dưới định mức','go(\'inventory\')'],
-    [stockUnits.toLocaleString('vi-VN'),'Tổng đơn vị tồn kho','go(\'inventory\')']
-  ].map(([n,label,action])=>`<div class="ops-card" role="button" tabindex="0" onclick="${action}"><b>${n}</b><small>${label} ↗</small></div>`).join('');
-  const soon=running.slice().sort((a,b)=>(a.nextItemAt||a.endsAt)-(b.nextItemAt||b.endsAt)).slice(0,4);
-  $('dashboardProduction').innerHTML=ready.slice(0,3).map(t=>`<div class="ops-row"><div><b>${esc(t.foodName)}</b><div class="muted">${esc(t.accountName||'Chưa gán acc')} · ${Number(t.batchQty||1)} sản phẩm</div></div><span class="ops-tag warn">Chờ thu hoạch</span></div>`).join('') + soon.map(t=>`<div class="ops-row"><div><b>${esc(t.foodName)}</b><div class="muted">${esc(t.accountName||'')} · ${Number(t.completedQty||0)}/${Number(t.batchQty||1)} sản phẩm</div></div><span class="ops-tag">${formatClock(Math.max(0,(t.nextItemAt||t.endsAt)-Date.now()))}</span></div>`).join('') || '<div class="empty">Chưa có mẻ sản xuất đang chạy.</div>';
-  $('dashboardStockAlerts').innerHTML=lowStock.slice().sort((a,b)=>(Number(a.qty||0)-Number(a.minQty||0))-(Number(b.qty||0)-Number(b.minQty||0))).slice(0,5).map(x=>`<div class="ops-row"><div><b>${esc(x.name)}</b><div class="muted">${esc(accountName(x.accountId))}</div></div><span class="ops-tag warn">${Number(x.qty||0)} / ${Number(x.minQty||0)}</span></div>`).join('') || '<div class="empty">Không có nguyên liệu dưới định mức.</div>';
 }
 
 
@@ -3476,7 +3419,10 @@ async function exportFoodBoardImage(){
   const loadImage=src=>new Promise(resolve=>{
     const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;
   });
-  const images=await Promise.all(chosen.map(f=>loadImage(img(f.image))));
+  const images=await Promise.all(chosen.map(async f=>{
+    const src=img(f.image);
+    return loadImage(window.hdCleanSource?await window.hdCleanSource(src):src);
+  }));
   for(let i=0;i<30;i++){
     const col=i%cols,row=Math.floor(i/cols);
     const x=pad+col*(cell+gap),y=header+row*(cell+gap);
@@ -3884,7 +3830,7 @@ function openFoodBoardPicker(keepScroll=false){
   $('listPopupContent').innerHTML=`<div class="food-board-picker-status">Đã thêm <b>${db.foodBoard.length}/30</b> món. Chạm trực tiếp vào ảnh Food để thêm nhanh vào bảng.</div>
     <div class="food-board-search-wrap">
       <span class="food-board-search-icon">⌕</span>
-      <input id="foodBoardSearch" type="search" class="food-board-search" placeholder="Tìm tên Food hoặc máy sản xuất..." autocomplete="off" value="${esc(foodBoardPickerQuery)}" oninput="filterFoodBoardPicker(this.value)">
+      <input id="foodBoardSearch" type="search" class="food-board-search" placeholder="Tìm Food hoặc máy..." autocomplete="off" value="${esc(foodBoardPickerQuery)}" oninput="filterFoodBoardPicker(this.value)">
       <span id="foodBoardSearchCount" class="food-board-search-count">${query?matched.length:available.length} món</span>
     </div>
     <div class="food-board-picker">${cards}</div>
@@ -3934,12 +3880,12 @@ function removeFoodBoardItem(id){
 function clearFoodBoard(){
   const count=Array.isArray(db.foodBoard)?db.foodBoard.length:0;
   if(!count){alert('Bảng hiện chưa có Food nào.');return;}
-  if(!confirm(`Bạn có chắc muốn xóa toàn bộ ${count} Food khỏi Bảng food bán không?\n\nDữ liệu Food trong Kho và ghi chú riêng vẫn được giữ nguyên.`))return;
+  if(!confirm(`Bạn có chắc muốn xóa toàn bộ ${count} Food khỏi Bảng food bán không?\n\nDữ liệu trong danh sách Food và ghi chú riêng vẫn được giữ nguyên.`))return;
   db.foodBoard=[];
   save();
   renderFoodBoard();
   const status=$('foodBoardExportStatus');
-  if(status)status.textContent='Đã xóa toàn bộ Food khỏi bảng bán. Dữ liệu trong Kho vẫn được giữ nguyên.';
+  if(status)status.textContent='Đã xóa toàn bộ Food khỏi bảng bán. Dữ liệu trong danh sách Food vẫn được giữ nguyên.';
 }
 
 function renderFoods() {
@@ -4080,9 +4026,6 @@ function syncIngredientImage(name, image){
   (db.foods||[]).forEach(food=>(food.ingredients||[]).forEach(item=>{
     if(ingredientKey(item.name)===key)item.image=image;
   }));
-  (db.inventory||[]).forEach(item=>{
-    if(ingredientKey(item.name)===key)item.image=image;
-  });
 }
 function changeIngredientImageFromFile(event){
   const input=event.target;
@@ -4154,8 +4097,7 @@ function showRecipe(id) {
 
 function deleteFood(id) {
   const food=db.foods.find(f=>f.id===id);if(!food)return;
-  const linkedTimers=(db.activeTimers||[]).filter(t=>t.foodId===id&&t.status==='running').length;
-  const warning=`Xóa Food “${food.name}”?\n${linkedTimers?`• Có ${linkedTimers} timer đang chạy (timer sẽ được giữ lại).\n`:''}Thao tác này có thể hoàn tác bằng Undo.`;
+  const warning=`Xóa Food “${food.name}”?\nThao tác này có thể hoàn tác bằng Undo.`;
   if (!confirm(warning)) return;
   db.foods = db.foods.filter(f => f.id !== id);
   if(Array.isArray(db.foodBoard))db.foodBoard=db.foodBoard.filter(x=>String(x)!==String(id));
@@ -4203,171 +4145,40 @@ function formatDuration(minutes) {
   return m ? `${h} giờ ${m} phút` : `${h} giờ`;
 }
 /* PRODUCTION COUNTDOWN TIMERS */
-function timerRemaining(timer) { return Math.max(0, Number(timer.endsAt) - Date.now()); }
-function formatClock(ms) { const total=Math.ceil(Math.max(0,ms)/1000), h=Math.floor(total/3600), m=Math.floor((total%3600)/60), sec=total%60; return [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':'); }
-function requestTimerNotifications() {
-  if (!('Notification' in window)) { alert('Trình duyệt này chưa hỗ trợ thông báo. Bạn vẫn xem được đếm ngược khi mở ứng dụng.'); return; }
-  Notification.requestPermission().then(permission=>{ renderProduction(); alert(permission==='granted'?'Đã bật thông báo hoàn thành Food.':'Thông báo chưa được cấp quyền. Hãy cho phép trong cài đặt trình duyệt.'); });
-}
-/* ACCOUNT-SPECIFIC MACHINE OWNERSHIP AND QUEUE SLOTS */
-const DEFAULT_MACHINE_SLOTS=5;
-function accountMachineSetting(account,machineId){
-  account.machineSettings=account.machineSettings||{};
-  return {owned:true,slots:DEFAULT_MACHINE_SLOTS};
-}
-function accountMachineUnlockInfo(account,machine){
-  const level=Number(account.level)||0, unlock=machineUnlockLevel(machine);
-  if(!Number.isFinite(unlock))return {unlock:null,eligible:false,label:'Chưa có dữ liệu level mở khóa'};
-  if(!level)return {unlock,eligible:false,label:`Cần nhập level · máy mở từ Lv.${unlock}`};
-  return {unlock,eligible:level>=unlock,label:level>=unlock?`Đủ level · mở từ Lv.${unlock}`:`Cần Lv.${unlock} (hiện Lv.${level})`};
-}
-function machineSlotUsage(accountId,machineId){
-  return (db.activeTimers||[]).filter(t=>String(t.accountId||'')===String(accountId)&&String(t.machineId||'')===String(machineId)&&['running','done'].includes(t.status))
-    .reduce((sum,t)=>sum+Math.max(1,Math.floor(Number(t.batchQty)||1)),0);
-}
-function migrateAccountMachineSettings(account){
-  if(!account)return;
-  account.machineSettings=account.machineSettings||{};
-  (db.machines||[]).forEach(m=>{
-    const old=account.machineSettings[m.id]||{};
-    account.machineSettings[m.id]={slots:old.slots??null};
-  });
-  account.machineSettingsInitialized=true;
-}
-function setAccountMachineOwned(accountId,machineId,owned){
-  const a=(db.accounts||[]).find(x=>x.id===accountId),m=(db.machines||[]).find(x=>x.id===machineId);if(!a||!m)return;
-  const unlock=accountMachineUnlockInfo(a,m);
-  if(owned&&!unlock.eligible){alert(unlock.label);renderAccounts(true);return;}
-  migrateAccountMachineSettings(a);
-  a.machineSettings=a.machineSettings||{};
-  const old=accountMachineSetting(a,machineId);
-  a.machineSettings[machineId]={owned:!!owned,slots:old.slots===''?null:Number(old.slots)};
-  save();
-}
-function setAccountMachineSlots(accountId,machineId,value){
-  const a=(db.accounts||[]).find(x=>x.id===accountId),m=(db.machines||[]).find(x=>x.id===machineId);if(!a||!m)return;
-  migrateAccountMachineSettings(a);
-  const cfg=accountMachineSetting(a,machineId);
-  if(!accountMachineUnlockInfo(a,m).eligible){alert(accountMachineUnlockInfo(a,m).label);renderAccounts(true);return;}
-  const n=Number(value);
-  if(value===''||!Number.isFinite(n)||n<1||!Number.isInteger(n)){alert('Số ô phải là số nguyên lớn hơn 0.');renderAccounts(true);return;}
-  a.machineSettings=a.machineSettings||{};a.machineSettingsInitialized=true;
-  a.machineSettings[machineId]={slots:n};save();
-}
-function renderAccountMachineSettings(account){
-  const machines=machinesByUnlockLevel().filter(m=>accountMachineUnlockInfo(account,m).eligible);
-  if(!machines.length)return '<div class="empty">Chưa có máy nào được mở khóa ở Level hiện tại. Hãy kiểm tra Level tài khoản và Level mở khóa của Food.</div>';
-  return `<div style="display:grid;gap:9px;margin-top:10px">${machines.map(m=>{
-    const unlock=accountMachineUnlockInfo(account,m),used=machineSlotUsage(account.id,m.id),slots=DEFAULT_MACHINE_SLOTS,remaining=Math.max(0,slots-used);
-    return `<div style="display:flex;gap:9px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface, #fff)">
-      <img src="${img(m.image)}" alt="" style="width:38px;height:38px;object-fit:contain;flex:none">
-      <div style="min-width:0"><b style="display:block;overflow-wrap:anywhere">${esc(m.name)}</b><small class="muted">${esc(unlock.label)}</small><small style="display:block;color:var(--muted)">Mặc định ${slots} ô · Đang dùng ${used}/${slots} · Còn ${remaining} ô</small></div>
-    </div>`;
-  }).join('')}</div>`;
-}
 
-function activeTimersForFood(foodId){
-  return (db.activeTimers||[]).filter(t=>String(t.foodId)===String(foodId)&&['running','done'].includes(t.status));
-}
-function activeFoodQuantity(foodId){
-  return activeTimersForFood(foodId).reduce((sum,t)=>sum+Math.max(1,Math.floor(Number(t.batchQty)||1)),0);
-}
-function activeFoodAccountSummary(foodId){
-  const grouped=new Map();
-  activeTimersForFood(foodId).forEach(t=>{
-    const name=t.accountName||'Acc khác';
-    grouped.set(name,(grouped.get(name)||0)+Math.max(1,Math.floor(Number(t.batchQty)||1)));
-  });
-  return [...grouped.entries()].map(([name,qty])=>`${name}: ${qty}`).join(' · ');
-}
-function syncTimerProgress(t) {
-  if(t.status!=='running') return;
-  // Older saved timers represented a single product; keep them compatible.
-  t.batchQty=Math.max(1,Math.floor(Number(t.batchQty)||1));
-  t.durationMinutes=Math.max(1,Number(t.durationMinutes)||1);
-  t.completedQty=Math.min(t.batchQty,Math.max(0,Math.floor(Number(t.completedQty)||0)));
-  let startedAt=Number(t.startedAt);
-  if(!Number.isFinite(startedAt)||startedAt<=0){startedAt=Date.now();t.startedAt=startedAt;}
-  const durationMs=t.durationMinutes*60000;
-  const elapsed=Math.max(0,Date.now()-startedAt);
-  const actualCompleted=Math.min(t.batchQty,Math.floor(elapsed/durationMs));
-  const newlyCompleted=Math.max(0,actualCompleted-t.completedQty);
-  t.completedQty=actualCompleted;
-  if(t.completedQty>=t.batchQty) finishTimer(t);
-  else {
-    t.nextItemAt=Number(t.startedAt)+((t.completedQty+1)*durationMs);
-    t.endsAt=Number(t.startedAt)+(t.batchQty*durationMs);
-  }
-}
-function finishTimer(t) {
-  if(t.status==='done') return;
-  t.status='done'; t.completedQty=Math.max(1,Number(t.batchQty)||1);
-  t.completedAt=Number(t.startedAt)+(Number(t.durationMinutes)||1)*60000*t.completedQty;
-  if(!t.notified && 'Notification' in window && Notification.permission==='granted') {
-    try { new Notification('Hay Day – Food hoàn thành',{body:`${t.accountName||'Tài khoản'}: đã hoàn thành ${t.completedQty} ${t.foodName} · ${t.machineName||''}`,tag:'hayday-'+t.id}); } catch(e){}
-  }
-  t.notified=true;
-  persistDbSafely(JSON.stringify(db));
-}
-function renderProduction(){
-  if(!$('activeTimerList')) return;
-  db.activeTimers=db.activeTimers||[];
-  db.activeTimers.filter(t=>t.status==='running').forEach(syncTimerProgress);
-  const running=db.activeTimers.filter(t=>t.status==='running');
-  const ready=db.activeTimers.filter(t=>t.status==='done');
-  const collected=db.activeTimers.filter(t=>t.status==='collected');
-  $('timerSummary').textContent=`${running.length} mẻ đang chạy · ${ready.length} mẻ cần thu hoạch · ${collected.length} mẻ đã thu hoạch`;
-  $('timerNoticeStatus').textContent= !('Notification' in window)?'Trình duyệt không hỗ trợ thông báo':Notification.permission==='granted'?'🔔 Đã cấp quyền thông báo':Notification.permission==='denied'?'Thông báo đang bị chặn trong trình duyệt':'Chưa cấp quyền thông báo · nhấn “Bật thông báo”';
-  const accountLabel=t=>`<span class="muted">👤 ${esc(t.accountName||'Chưa gán tài khoản')}</span>`;
-  const runHtml=running.map(t=>`<div class="timer-card"><img class="timer-photo" src="${img(t.image)}" alt=""><div><b>${esc(t.foodName)}</b><div>${accountLabel(t)}</div><div class="muted">${esc(t.machineName||'')} · ${t.completedQty||0}/${t.batchQty||1} sản phẩm · ${t.durationMinutes} phút/món</div><div class="timer-clock">${formatClock(Math.max(0,(t.nextItemAt||t.endsAt)-Date.now()))}</div><div class="muted">Sản phẩm tiếp theo · Cả mẻ ${new Date(t.endsAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</div></div><div class="timer-actions"><button class="btn danger small" onclick="cancelFoodTimer('${t.id}')">Hủy</button></div></div>`).join('');
-  const readyHtml=ready.map(t=>`<div class="timer-card done"><img class="timer-photo" src="${img(t.image)}" alt=""><div><b>${esc(t.foodName)}</b><div class="status-ready">🔔 ${esc(t.accountName||'Acc chưa gán')} · CẦN THU HOẠCH</div><div class="muted">${t.completedQty||t.batchQty||1} sản phẩm · Hoàn thành ${new Date(t.completedAt||t.endsAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</div></div><div class="timer-actions"><button class="btn primary small" onclick="markTimerCollected('${t.id}')">✓ Đã thu hoạch</button></div></div>`).join('');
-  const collectedHtml=collected.slice(0,12).map(t=>`<div class="timer-card"><img class="timer-photo" src="${img(t.image)}" alt=""><div><b>${esc(t.foodName)}</b><div class="status-idle">✓ ${esc(t.accountName||'Acc')} · Đã thu hoạch</div><div class="muted">${t.completedQty||t.batchQty||1} sản phẩm · ${new Date(t.collectedAt||t.completedAt||t.endsAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join('');
-  $('activeTimerList').innerHTML=(running.length||ready.length||collected.length
-    ? (ready.length?'<h3 class="status-ready">🔔 Các acc cần vào thu hoạch</h3>'+readyHtml:'')
-      +(running.length?'<h3 style="margin-top:22px">⏳ Đang sản xuất</h3>'+runHtml:'')
-      +(collected.length?'<h3 style="margin-top:22px">✓ Đã thu hoạch gần đây</h3>'+collectedHtml:'')
-    : '<div class="empty">Chưa có mẻ sản xuất nào. Thêm tài khoản rồi bắt đầu chạy Food cho từng acc.</div>');
-  const history=db.productionHistory||[];
-  const today=new Date();today.setHours(0,0,0,0);
-  const doneToday=history.filter(h=>h.status==='collected'&&Number(h.collectedAt||h.endedAt)>=today.getTime()).reduce((n,h)=>n+Number(h.qty||0),0);
-  $('productionStats').innerHTML=[[running.length,'Đang chạy'],[ready.length,'Chờ thu hoạch'],[collected.length,'Mẻ đã thu hoạch còn hiển thị'],[doneToday,'Sản phẩm thu hoạch hôm nay']].map(([n,l])=>`<div class="ops-card"><b>${Number(n).toLocaleString('vi-VN')}</b><small>${l}</small></div>`).join('');
-  $('productionHistory').innerHTML=(history.length?`<table class="production-log"><thead><tr><th>Thời gian</th><th>Food</th><th>Số lượng</th><th>Acc</th><th>Máy</th><th>Trạng thái</th></tr></thead><tbody>${history.slice(0,100).map(h=>`<tr><td>${new Date(h.collectedAt||h.endedAt||h.startedAt||Date.now()).toLocaleString('vi-VN')}</td><td><b>${esc(h.foodName||'')}</b></td><td>${Number(h.qty||0)}</td><td>${esc(h.accountName||'')}</td><td>${esc(h.machineName||'')}</td><td>${h.status==='collected'?'<span class="ops-tag">Đã thu hoạch</span>':'<span class="ops-tag warn">Đã hủy</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Chưa có nhật ký. Nhật ký sẽ được ghi khi xác nhận thu hoạch hoặc hủy mẻ.</div>');
-}
-function markTimerCollected(id) {
-  const t=(db.activeTimers||[]).find(x=>x.id===id); if(!t||t.status!=='done') return;
-  t.status='collected';t.collectedAt=Date.now();
-  db.productionHistory=db.productionHistory||[];
-  if(!db.productionHistory.some(x=>x.timerId===t.id))db.productionHistory.unshift({id:uid(),timerId:t.id,foodName:t.foodName,accountName:t.accountName,machineName:t.machineName,qty:Number(t.completedQty||t.batchQty||1),status:'collected',startedAt:t.startedAt,endedAt:t.completedAt||Date.now(),collectedAt:t.collectedAt,durationMinutes:t.durationMinutes});
-  if(db.productionHistory.length>500)db.productionHistory.length=500;
-  save();
-}
-function cancelFoodTimer(id){
-  const t=(db.activeTimers||[]).find(x=>x.id===id);if(!t)return;
-  if(!confirm(`Hủy mẻ ${t.foodName}? Nguyên liệu của các sản phẩm chưa hoàn thành sẽ được hoàn lại kho.`))return;
-  const completed=Math.max(0,Number(t.completedQty)||0),remaining=Math.max(0,(Number(t.batchQty)||1)-completed);
-  if(remaining>0)(t.consumedIngredients||[]).forEach(c=>{
-    const refund=Number(c.qty||0)/Math.max(1,Number(t.batchQty)||1)*remaining;if(refund<=0)return;
-    let row=db.inventory.find(x=>x.id===c.inventoryId)||findInventory(c.name,c.accountId||t.accountId);
-    if(!row)row=ensureInventoryRow(c.name,'',c.accountId||t.accountId);
-    const before=Number(row.qty||0);row.qty=before+refund;row.updatedAt=Date.now();
-    logInventory('refund',c.name,refund,row.accountId,`Hoàn nguyên liệu do hủy ${t.foodName}`,'',before,row.qty);
-  });
-  db.productionHistory=db.productionHistory||[];db.productionHistory.unshift({id:uid(),timerId:t.id,foodName:t.foodName,accountName:t.accountName,machineName:t.machineName,qty:completed,status:'cancelled',startedAt:t.startedAt,endedAt:Date.now(),durationMinutes:t.durationMinutes});
-  db.activeTimers=db.activeTimers.filter(x=>x.id!==id);save();
-}
-function removeFoodTimer(id){db.activeTimers=(db.activeTimers||[]).filter(x=>x.id!==id);save();}
-function clearFinishedTimers(){db.activeTimers=(db.activeTimers||[]).filter(x=>x.status!=='collected');save();}
-setInterval(()=>{let changed=false;(db.activeTimers||[]).forEach(t=>{if(t.status==='running'){const before=Number(t.completedQty)||0,was=t.status;syncTimerProgress(t);if((Number(t.completedQty)||0)!==before||t.status!==was)changed=true;}});if(view==='production')renderProduction();else if(changed){persistDbSafely(JSON.stringify(db));renderDashboard();}},1000);
+
+
+/* ACCOUNT-SPECIFIC MACHINE OWNERSHIP AND QUEUE SLOTS */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Recalculate timers when returning to the tab/window, including after sleep.
-function refreshTimersAfterFocus(){(db.activeTimers||[]).forEach(t=>{if(t.status==='running')syncTimerProgress(t);});persistDbSafely(JSON.stringify(db));if(view==='production')renderProduction();else{renderDashboard();}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTimersAfterFocus();});
-window.addEventListener('focus',refreshTimersAfterFocus);
+
+
+
 
 /* ACCOUNT MANAGEMENT */
 const ACCOUNT_ROLES = {
   warehouse: {label:'Acc kho nguyên liệu',icon:'📦',className:'role-warehouse',kind:'warehouse',description:'Lưu trữ và điều phối nguyên liệu.'},
   ingredient: {label:'Acc SX nguyên liệu',icon:'🌾',className:'role-ingredient',kind:'ingredient',description:'Sản xuất nguyên liệu phục vụ các acc khác.'},
-  food: {label:'Acc SX Food',icon:'🍞',className:'role-food',kind:'food',description:'Chạy máy, theo dõi tiến độ và thu hoạch Food.'}
+  food: {label:'Acc SX Food',icon:'🍞',className:'role-food',kind:'food',description:'Sản xuất Food.'}
 };
 function getAccountRoleDefs(){
   db.accountRoleLabels=db.accountRoleLabels||{};
@@ -4381,7 +4192,7 @@ let selectedAccountFilter = 'all';
 function openAccountDialog({account=null, preselectedRole='food'}={}) {
   editingAccountRoleId = account?.id || null;
   $('accountDialogTitle').textContent = account ? 'Thông tin tài khoản' : 'Thêm tài khoản';
-  $('accountDialogSubtitle').textContent = account ? `Cập nhật tên, level, dung lượng kho và vai trò của ${account.name}. Số ô từng máy được cài riêng trong thẻ tài khoản.` : 'Nhập thông tin và chọn nhiệm vụ cho tài khoản Hay Day. Máy và số ô sẽ được thiết lập sau khi tạo acc.';
+  $('accountDialogSubtitle').textContent = account ? `Cập nhật tên, level, dung lượng kho và vai trò của ${account.name}.` : 'Nhập thông tin và chọn nhiệm vụ cho tài khoản Hay Day.';
   $('accountNameField').hidden = false;
   $('accountDialogSubmit').textContent = account ? 'Lưu thay đổi' : 'Thêm tài khoản';
   $('accountNameInput').value = account?.name || '';
@@ -4429,28 +4240,15 @@ function addCustomAccountRole(){
   openRoleManager();
   save();
 }
-function renameAccount(id) {
-  const a=(db.accounts||[]).find(x=>x.id===id);if(!a)return;
-  const name=prompt('Đổi tên tài khoản:',a.name);
-  if(name===null)return;
-  const clean=name.trim();if(!clean){alert('Tên tài khoản không được để trống.');return;}
-  if(db.accounts.some(x=>x.id!==id&&x.name.toLowerCase()===clean.toLowerCase())){alert('Tên này đã được sử dụng.');return;}
-  a.name=clean;
-  (db.activeTimers||[]).filter(t=>t.accountId===id).forEach(t=>t.accountName=clean);
-  save();
-}
+
 function changeAccountRole(id) {
   const a=(db.accounts||[]).find(x=>x.id===id);if(!a)return;
   openAccountDialog({account:a});
 }
 function deleteAccount(id) {
   const a=(db.accounts||[]).find(x=>x.id===id);if(!a)return;
-  const stock=(db.inventory||[]).filter(x=>x.accountId===id&&(Number(x.qty||0)>0||Number(x.minQty||0)>0));
-  if(stock.length){alert(`Không thể xóa ${a.name} vì kho còn ${stock.length} dòng nguyên liệu. Hãy chuyển hoặc xử lý hết tồn kho trước để không mất dữ liệu.`);go('inventory');inventoryTab='accounts';renderInventory();return;}
-  const linked=(db.activeTimers||[]).filter(t=>t.accountId===id&&['running','done'].includes(t.status)).length;
-  if(!confirm(`Xóa ${a.name}? ${linked?linked+' mẻ đang chạy hoặc cần thu hoạch sẽ được giữ lại nhưng không còn liên kết tài khoản.':''}`))return;
+  if(!confirm(`Xóa ${a.name}?`))return;
   db.accounts=db.accounts.filter(x=>x.id!==id);
-  (db.activeTimers||[]).filter(t=>t.accountId===id).forEach(t=>{t.accountId=null;t.accountName=a.name+' (đã xóa)';});
   save();
 }
 function selectAccountFilter(filter){
@@ -4461,9 +4259,7 @@ function selectAccountFilter(filter){
   if(!popup||!title)return;
   title.textContent=filter==='all'
     ? '👥 Tất cả tài khoản ('+(db.accounts||[]).length+')'
-    : filter==='harvest'
-      ? '🔔 Mẻ cần thu hoạch ('+(db.activeTimers||[]).filter(t=>t.status==='done').length+')'
-      : ((meta?.icon||'🗂️')+' '+(meta?.label||'Danh sách tài khoản'));
+    : ((meta?.icon||'🗂️')+' '+(meta?.label||'Danh sách tài khoản'));
   renderAccounts(true);
   if(typeof popup.showModal==='function'){
     if(!popup.open)popup.showModal();
@@ -4527,7 +4323,7 @@ function openAccountUnlockedFoods(accountId) {
           <span class="unlock-required-pill">Cần Lv.${Number(f.unlockLevel)} <small>(+${Number(f.unlockLevel)-level})</small></span>
         </article>`).join('')}</div>`:'<div class="unlock-empty">Không có Food nào bị khóa trong danh sách đã khai báo.</div>'}
     </section>
-    ${unknown.length?`<div class="unlock-note"><span>ⓘ</span><div><b>${unknown.length} Food chưa có Level mở khóa</b><small>Những Food này chưa được tính vào hai danh sách trên. Vào Kho → Sửa Food để bổ sung level.</small></div></div>`:''}`;
+    ${unknown.length?`<div class="unlock-note"><span>ⓘ</span><div><b>${unknown.length} Food chưa có Level mở khóa</b><small>Những Food này chưa được tính vào hai danh sách trên. Vào trang Food → Sửa Food để bổ sung level.</small></div></div>`:''}`;
   $('listPopup').showModal();
 }
 const openAccountParts=new Set();
@@ -4536,535 +4332,75 @@ function renderAccounts(renderForPopup=false) {
   if(!$('accountList'))return;
   db.accounts=db.accounts||[];
   db.accounts.forEach(a=>{if(!a.role)a.role='food';});
-  const timers=db.activeTimers||[], ready=timers.filter(t=>t.status==='done'), running=timers.filter(t=>t.status==='running');
   const defs=getAccountRoleDefs();
   const countFor=id=>db.accounts.filter(a=>accountRole(a)===id).length;
   const roleTiles=defs.map(r=>`<button type="button" class="account-overview-card ${r.className} ${selectedAccountFilter===r.id?'active':''}" onclick="selectAccountFilter('${esc(r.id)}')">
     <span class="overview-icon">${r.icon||'🗂️'}</span><div><b>${countFor(r.id)}</b><span>${esc(r.label)}</span></div></button>`).join('');
   $('accountOverview').innerHTML=`<button type="button" class="account-overview-card total ${selectedAccountFilter==='all'?'active':''}" onclick="selectAccountFilter('all')"><span class="overview-icon">👥</span><div><b>${db.accounts.length}</b><span>Tổng tài khoản</span></div></button>
-    ${roleTiles}
-    <button type="button" class="account-overview-card harvest ${''}" onclick="selectAccountFilter('harvest')"><span class="overview-icon">🔔</span><div><b>${ready.length}</b><span>Mẻ cần thu hoạch</span></div></button>`;
-  const descriptions={
-    warehouse:'Lưu trữ số lượng nguyên liệu và chuyển nguyên liệu đến các tài khoản sản xuất.',
-    ingredient:'Dùng máy để sản xuất nguyên liệu, sau đó chuyển thành phẩm về kho hoặc acc cần dùng.',
-    food:'Nhận nguyên liệu để sản xuất Food, theo dõi tiến độ máy và các mẻ cần thu hoạch.'
-  };
-  const visibleDefs=defs.filter(r=>selectedAccountFilter==='all'||selectedAccountFilter==='harvest'||r.id===selectedAccountFilter);
-  const accountHtml=visibleDefs.map(meta=>{
-    const role=meta.id, group=db.accounts.filter(a=>accountRole(a)===role);
-    const cards=group.filter(a=>selectedAccountFilter!=='harvest'||ready.some(t=>t.accountId===a.id)).map(a=>{
-      const ar=ready.filter(t=>t.accountId===a.id), rr=running.filter(t=>t.accountId===a.id);
-      const productsReady=ar.reduce((n,t)=>n+(Number(t.completedQty)||Number(t.batchQty)||1),0);
-      const next=rr.slice().sort((x,y)=>(x.nextItemAt||x.endsAt)-(y.nextItemAt||y.endsAt))[0];
-      const level=Number(a.level)>0?Number(a.level):'Chưa nhập';
-      const cap=v=>v!==null&&v!==undefined&&v!==''?Number(v).toLocaleString('vi-VN'):'Chưa nhập';
-      const brief=meta.kind==='food'?(ar.length?`🔔 ${ar.length} mẻ cần thu hoạch`:rr.length?`⏳ ${rr.length} mẻ đang chạy`:'○ Chưa có mẻ đang chạy'):'';
-      let more='';
-      if(meta.kind==='food'){
-        const note=ar.length?ar.map(t=>esc(t.foodName)+' × '+(t.completedQty||t.batchQty||1)).join(' · '):next?`Món tiếp theo xong lúc ${new Date(next.nextItemAt||next.endsAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}: ${esc(next.foodName)}`:'';
-        more=`<div class="account-stats"><span class="account-stat">🔔 ${ar.length} mẻ chờ thu hoạch</span><span class="account-stat">📦 ${productsReady} sản phẩm sẵn sàng</span><span class="account-stat">⏳ ${rr.length} mẻ đang chạy</span></div>${note?`<div class="muted account-note">${note}</div>`:''}
-          <details class="account-machine-settings" ${openAccountParts.has('m'+a.id)?'open':''} ontoggle="keepAccountPart('m${a.id}',this.open)"><summary>🏭 Cấu hình máy & ô sản xuất <small>(${db.machines.filter(m=>accountMachineUnlockInfo(a,m).eligible).length} máy đã mở khóa theo Level)</small></summary><div class="muted" style="margin-top:8px;font-size:12px">Máy được mở khóa tự động theo Level của tài khoản.</div>${renderAccountMachineSettings(a)}</details>`;
-      }
-      return `<article class="acc-mini">
+    ${roleTiles}`;
+  const cap=v=>v!==null&&v!==undefined&&v!==''?Number(v).toLocaleString('vi-VN'):'Chưa nhập';
+  const listHtml=defs.filter(r=>selectedAccountFilter==='all'||r.id===selectedAccountFilter).map(meta=>{
+    const group=db.accounts.filter(a=>accountRole(a)===meta.id);
+    if(!group.length)return '';
+    const cards=group.map(a=>`<article class="acc-mini">
         <details ${openAccountParts.has(a.id)?'open':''} ontoggle="keepAccountPart('${a.id}',this.open)">
-          <summary><span class="acc-ico">${meta.icon||'🗂️'}</span><span class="acc-text"><b>${esc(a.name)}</b><small>Lv.${level}${brief?' · '+brief:''}</small></span><span class="acc-arrow">▾</span></summary>
+          <summary><span class="acc-ico">${meta.icon||'🗂️'}</span><span class="acc-text"><b>${esc(a.name)}</b><small>Lv.${Number(a.level)>0?Number(a.level):'Chưa nhập'}</small></span><span class="acc-arrow">▾</span></summary>
           <div class="acc-body">
             <div class="account-stats"><span class="account-stat">📦 Barn: ${cap(a.barnCapacity)}</span><span class="account-stat">🌾 Silo: ${cap(a.siloCapacity)}</span><button class="btn soft small" type="button" onclick="openAccountUnlockedFoods('${a.id}')">🍞 Food đã mở khóa</button></div>
-            ${more}
             <div class="acc-foot"><button class="btn soft small" type="button" onclick="changeAccountRole('${a.id}')">Sửa</button><button class="btn danger small" type="button" onclick="deleteAccount('${a.id}')">Xóa</button></div>
           </div>
         </details>
-        ${meta.kind==='food'&&ar.length?`<div class="acc-quick"><button class="btn primary small" type="button" onclick="collectAccount('${a.id}')">✓ Đã thu hoạch acc này</button></div>`:''}
-      </article>`;
-    }).join('');
-    return cards?`<section class="account-group ${meta.className}"><div class="acc-title">${meta.icon||'🗂️'} ${esc(meta.label)} · ${(cards.match(/<article class="acc-mini">/g)||[]).length}</div>${cards}</section>`:'';
-  }).join('');
-  const emptyText=selectedAccountFilter==='harvest'?'Hiện không có tài khoản nào cần thu hoạch.':'Chưa có tài khoản.';
-  const listHtml=accountHtml||`<div class="empty">${emptyText}</div>`;
+      </article>`).join('');
+    return `<section class="account-group ${meta.className}"><div class="acc-title">${meta.icon||'🗂️'} ${esc(meta.label)} · ${group.length}</div>${cards}</section>`;
+  }).join('')||'<div class="empty">Chưa có tài khoản.</div>';
   // Trang chính luôn gọn: danh sách chỉ được hiển thị trong popup khi người dùng bấm một ô.
   $('accountList').innerHTML='';
   if(renderForPopup || ($('listPopup')?.open && $('listPopup').dataset.contentType==='accounts')){
     $('listPopupContent').innerHTML=listHtml;
-    const tt=$('listPopupTitle');tt.textContent=tt.textContent.replace(/\(\d+\)$/,'('+(selectedAccountFilter==='harvest'?ready.length:db.accounts.length)+')');
+    const shown=selectedAccountFilter==='all'?db.accounts.length:countFor(selectedAccountFilter);
+    const tt=$('listPopupTitle');tt.textContent=tt.textContent.replace(/\(\d+\)$/,'('+shown+')');
   }
 }
-function collectAccount(accountId) {
-  const list=(db.activeTimers||[]).filter(t=>t.accountId===accountId&&t.status==='done');
-  if(!list.length)return;
-  const a=(db.accounts||[]).find(x=>x.id===accountId);
-  if(!confirm(`Xác nhận đã vào ${a?.name||'tài khoản'} và thu hoạch ${list.length} mẻ?`))return;
-  list.forEach(t=>{t.status='collected';t.collectedAt=Date.now();});
-  save();
-}
+
 
 /* INVENTORY + SCHEDULING + MULTI-ACCOUNT MACHINE ALLOCATION */
-let autoDemands = [];
+
 function ingredientKey(name){return String(name||'').trim().toLocaleLowerCase('vi');}
-function inventoryAccounts(){
-  return db.accounts?.length ? db.accounts : [{id:'',name:'Kho chưa gán tài khoản'}];
-}
-function findInventory(name,accountId){
-  return (db.inventory||[]).find(x=>ingredientKey(x.name)===ingredientKey(name)&&String(x.accountId||'')===String(accountId||''));
-}
-function ensureInventoryRow(name,image,accountId){
-  db.inventory=db.inventory||[];
-  let row=findInventory(name,accountId);
-  if(!row){row={id:uid(),name,image:image||'',accountId:accountId||'',qty:0,minQty:0,manualEntry:true,updatedAt:Date.now()};db.inventory.push(row);}
-  else if(image)row.image=image;
-  return row;
-}
-function ensureInventoryCatalog(){
-  db.inventory=db.inventory||[];
-  db.accounts=db.accounts||[];
-  // Chuyển dữ liệu kho cũ chưa gắn acc sang acc đầu tiên, không tự tạo toàn bộ nguyên liệu cho mọi acc.
-  if(db.accounts.length){
-    db.inventory.filter(x=>!x.accountId).forEach(x=>{x.accountId=db.accounts[0].id;});
-  }
-  // Dọn các dòng 0 tồn/0 định mức do phiên bản cũ tự sinh từ danh mục Food.
-  // Giữ lại các dòng người dùng đã thêm hoặc đã từng cấu hình.
-  const catalogKeys=new Set(collectIngredientCatalog().map(i=>ingredientKey(i.name)));
-  db.inventory=db.inventory.filter(x=>x.manualEntry||Number(x.qty||0)!==0||Number(x.minQty||0)!==0||x.replenishManual||!catalogKeys.has(ingredientKey(x.name)));
-}
-function inventorySuggestedQty(row){return Math.max(0,Number(row.minQty||0)-Number(row.qty||0));}
-function logInventory(action, name, qty, accountId, note='', fromAccountId='', beforeQty=null, afterQty=null){
-  db.inventoryHistory=db.inventoryHistory||[];
-  const account=(db.accounts||[]).find(a=>a.id===accountId);
-  const from=(db.accounts||[]).find(a=>a.id===fromAccountId);
-  db.inventoryHistory.unshift({id:uid(),action,name,qty:Number(qty)||0,accountId:accountId||'',accountName:account?.name||'Kho chưa gán acc',fromAccountId:fromAccountId||'',fromAccountName:from?.name||'',note,beforeQty:beforeQty===null?null:Number(beforeQty),afterQty:afterQty===null?null:Number(afterQty),at:Date.now()});
-  if(db.inventoryHistory.length>1000)db.inventoryHistory.length=1000;
-}
-function setInventoryMinimum(id,value){
-  const row=db.inventory.find(x=>x.id===id);if(!row)return;
-  const n=Number(value);if(!Number.isFinite(n)||n<0){alert('Mức tồn tối thiểu phải là số không âm.');renderInventory();return;}
-  row.minQty=n;row.updatedAt=Date.now();
-  // Keep manual quantity only when the user has explicitly overridden it.
-  save();
-}
-function setReplenishQty(id,value){
-  const row=db.inventory.find(x=>x.id===id);if(!row)return;
-  const n=Number(value);if(!Number.isFinite(n)||n<0){alert('Số lượng cần nhập phải là số không âm.');renderInventory();return;}
-  row.replenishQty=n;row.replenishManual=true;row.updatedAt=Date.now();save();
-}
-function useAutoReplenish(id){
-  const row=db.inventory.find(x=>x.id===id);if(!row)return;
-  delete row.replenishQty;row.replenishManual=false;row.updatedAt=Date.now();save();
-}
-function applyReplenishment(id){
-  const row=db.inventory.find(x=>x.id===id);if(!row)return;
-  const qty=row.replenishManual?Number(row.replenishQty||0):inventorySuggestedQty(row);
-  if(!Number.isFinite(qty)||qty<0){alert('Số lượng cần nhập không hợp lệ.');return;}
-  if(qty===0){alert('Số lượng cần nhập đang bằng 0.');return;}
-  row.qty=Number(row.qty||0)+qty;row.updatedAt=Date.now();
-  logInventory('replenish',row.name,qty,row.accountId,'Bổ sung theo cảnh báo tồn kho');
-  delete row.replenishQty;row.replenishManual=false;
-  save();
-}
 
-let inventoryTab='accounts';
-function setInventoryTab(tab){inventoryTab=tab;renderInventory();}
-function renameIngredientCatalog(name){
-  const next=prompt('Tên nguyên liệu mới:',name);if(next===null)return;
-  const clean=next.trim();if(!clean)return;
-  const oldKey=ingredientKey(name),newKey=ingredientKey(clean);
-  if(!oldKey||oldKey===newKey)return;
-  if(collectIngredientCatalog().some(x=>ingredientKey(x.name)===newKey&&ingredientKey(x.name)!==oldKey)){alert('Tên nguyên liệu này đã tồn tại.');return;}
-  // Đồng bộ tên ở tất cả nơi đang lưu nguyên liệu, kể cả dữ liệu cũ lưu dạng chuỗi.
-  db.ingredients=(db.ingredients||[]).map(item=>{
-    const itemName=typeof item==='string'?item:(item?.name||'');
-    if(ingredientKey(itemName)!==oldKey)return item;
-    return typeof item==='string'?clean:{...item,name:clean};
-  });
-  (db.foods||[]).forEach(food=>(food.ingredients||[]).forEach(item=>{
-    if(ingredientKey(item?.name)===oldKey)item.name=clean;
-  }));
-  (db.inventory||[]).forEach(item=>{
-    if(ingredientKey(item?.name)===oldKey)item.name=clean;
-  });
-  (db.inventoryHistory||[]).forEach(item=>{
-    if(ingredientKey(item?.name)===oldKey)item.name=clean;
-  });
-  save();
-  alert(`Đã đổi “${name}” thành “${clean}” trong danh mục, công thức Food và kho nguyên liệu.`);
-}
-function deleteIngredientCatalog(name){
-  const usedInRecipe=(db.foods||[]).some(f=>(f.ingredients||[]).some(i=>ingredientKey(i.name)===ingredientKey(name)));
-  if(usedInRecipe){alert('Nguyên liệu đang được dùng trong công thức Food nên không thể xóa khỏi danh mục chung. Bạn có thể đổi tên nếu cần.');return;}
-  const used=(db.inventory||[]).some(x=>ingredientKey(x.name)===ingredientKey(name)&&(Number(x.qty||0)>0||Number(x.minQty||0)>0));
-  if(used){alert('Nguyên liệu đang có tồn kho hoặc định mức. Hãy xử lý các kho liên quan trước khi xóa khỏi danh mục.');return;}
-  if(!confirm(`Xóa “${name}” khỏi danh mục chung?`))return;
-  db.ingredients=(db.ingredients||[]).filter(x=>ingredientKey(x.name)!==ingredientKey(name));
-  db.inventory=(db.inventory||[]).filter(x=>ingredientKey(x.name)!==ingredientKey(name));
-  save();
-}
-function toggleInventoryAccount(id){
-  window.inventoryExpandedAccounts=window.inventoryExpandedAccounts||{};
-  window.inventoryExpandedAccounts[id]=!window.inventoryExpandedAccounts[id];
-  renderInventory();
-}
-function inventoryImage(image){
-  return image?`<img src="${img(image)}" alt="" loading="lazy">`:'<span>🌾</span>';
-}
-function openInventoryStatPopup(type){
-  ensureInventoryCatalog();
-  const accounts=db.accounts||[];
-  const rows=db.inventory||[];
-  const catalog=collectIngredientCatalog();
-  const qty=x=>Number(x.qty||0);
-  const accountName=id=>accounts.find(a=>String(a.id)===String(id))?.name||'Kho chưa gán acc';
-  const roleName=a=>{const r=getAccountRoleDefs().find(x=>x.id===a.role);return r?.label||'Chưa phân nhóm';};
-  let title='',description='',body='';
-  const accountRows=(a,filtered=rows.filter(x=>String(x.accountId||'')===String(a.id)))=>{
-    const total=filtered.reduce((n,x)=>n+qty(x),0);
-    const active=filtered.filter(x=>qty(x)>0);
-    return `<div class="inventory-account-card" data-name="${esc(a.name)}" data-qty="${total}" style="padding:13px">
-      <div class="row between wrap"><div><b>👤 ${esc(a.name)}</b><div class="muted">${esc(roleName(a))}</div></div><b style="color:var(--d)">${total.toLocaleString('vi-VN')} tổng tồn</b></div>
-      <div class="inventory-account-summary"><span class="inventory-summary-chip">${filtered.length} nguyên liệu theo dõi</span><span class="inventory-summary-chip">${active.length} loại có tồn</span><span class="inventory-summary-chip">${filtered.filter(x=>qty(x)<Number(x.minQty||0)).length} loại thiếu</span></div>
-      ${active.length?`<div style="margin-top:10px">${active.map(x=>`<div class="row between" style="padding:7px 0;border-top:1px solid var(--line)"><span>${esc(x.name)}</span><b>${qty(x).toLocaleString('vi-VN')}</b></div>`).join('')}</div>`:'<div class="muted" style="margin-top:9px">Chưa có nguyên liệu tồn kho.</div>'}
-      <div style="text-align:right;margin-top:10px"><button class="btn soft small" onclick="listPopup.close();go('inventory');inventoryTab='accounts';window.inventoryExpandedAccounts=window.inventoryExpandedAccounts||{};window.inventoryExpandedAccounts['${String(a.id).replace(/'/g,"\\'")}']=true;renderInventory()">Mở kho acc ↗</button></div>
-    </div>`;
-  };
-  if(type==='farms'){
-    title=`Danh sách Farm (${accounts.length})`;description='Thông tin từng tài khoản, vai trò và lượng nguyên liệu đang giữ.';
-    body=accounts.length?accounts.map(a=>accountRows(a)).join(''):'<div class="empty">Chưa có Farm nào. Hãy thêm tài khoản trong mục Tài khoản.</div>';
-  }else if(type==='ingredients'){
-    title=`Các loại nguyên liệu (${catalog.length})`;description='Chọn nguyên liệu để xem những Farm đang giữ và số lượng tại từng acc.';
-    body=catalog.length?catalog.map(item=>{const matches=rows.filter(x=>ingredientKey(x.name)===ingredientKey(item.name));const total=matches.reduce((n,x)=>n+qty(x),0);const holders=matches.filter(x=>qty(x)>0);return `<div class="inventory-summary-entry" data-name="${esc(item.name)}" data-qty="${total}"><div class="inventory-summary-item"><div class="inventory-emoji">${inventoryImage(item.image)}</div><div class="inventory-summary-copy"><b>${esc(item.name)}</b><small>${holders.length} acc có tồn · ${matches.length} kho đã thiết lập</small></div><div class="inventory-total">${total.toLocaleString('vi-VN')}<small>Tổng số lượng</small></div></div>${holders.length?`<div class="muted" style="padding:0 4px 10px">${holders.map(x=>`${esc(accountName(x.accountId))}: <b>${qty(x).toLocaleString('vi-VN')}</b>`).join('　·　')}</div>`:''}</div>`}).join(''):'<div class="empty">Chưa có nguyên liệu trong danh mục.</div>';
-  }else{
-    let filtered=rows;
-    if(type==='stocked')filtered=rows.filter(x=>qty(x)>0);
-    if(type==='low')filtered=rows.filter(x=>qty(x)<Number(x.minQty||0));
-    if(type==='near')filtered=rows.filter(x=>Number(x.minQty||0)>0&&qty(x)>=Number(x.minQty||0)&&qty(x)<=Number(x.minQty||0)*1.2);
-    title=({total:'Chi tiết tổng tồn',stocked:'Các kho acc có tồn',low:'Acc có nguyên liệu dưới mức tối thiểu',near:'Acc sắp chạm định mức'})[type]||'Chi tiết kho';
-    description=type==='total'?'Tổng số lượng được phân bổ theo từng Farm; số liệu không gộp mất thông tin từng acc.':type==='stocked'?'Danh sách acc đang giữ ít nhất một loại nguyên liệu.':type==='low'?'Các nguyên liệu đang thấp hơn mức tối thiểu đã cài ở từng acc.':'Các nguyên liệu đang ở gần mức tồn tối thiểu.';
-    const grouped=accounts.map(a=>({a,items:filtered.filter(x=>String(x.accountId||'')===String(a.id))})).filter(x=>x.items.length);
-    body=grouped.length?grouped.map(({a,items})=>accountRows(a,items)).join(''):'<div class="empty">Không có dữ liệu phù hợp.</div>';
-  }
-  $('listPopup').dataset.contentType='inventory-summary';
-  $('listPopupTitle').textContent=title;
-  $('listPopupContent').innerHTML=`<p class="muted" style="margin:0 0 12px">${description}</p>${body}`;
-  $('listPopup').showModal();
-}
 
-function renderInventory(){
-  if(!$('inventoryList'))return;
-  ensureInventoryCatalog();
-  const q=($('inventorySearch')?.value||'').toLocaleLowerCase('vi');
-  const accounts=inventoryAccounts();
-  const names=collectIngredientCatalog().filter(x=>x.name.toLocaleLowerCase('vi').includes(q));
-  const totalUnits=db.inventory.reduce((n,x)=>n+(Number(x.qty)||0),0);
-  const low=db.inventory.filter(x=>Number(x.qty||0)<Number(x.minQty||0));
-  const near=db.inventory.filter(x=>Number(x.minQty||0)>0&&Number(x.qty||0)>=Number(x.minQty||0)&&Number(x.qty||0)<=Number(x.minQty||0)*1.2);
-  const stocked=db.inventory.filter(x=>Number(x.qty||0)>0);
-  const statCards=[
-    [(db.accounts||[]).length,'Tổng Farm','farms'],
-    [totalUnits.toLocaleString('vi-VN'),'Tổng tồn','total'],
-    [stocked.length,'Kho acc có tồn','stocked'],
-    [low.length,'Dưới mức tối thiểu','low'],
-    [near.length,'Sắp chạm định mức','near']
-  ];
-  $('inventoryStats').innerHTML=statCards.map(([n,t,k])=>`<button type="button" class="stat inventory-stat-click" onclick="openInventoryStatPopup('${k}')" aria-label="Xem chi tiết ${t}"><b>${n}</b><span>${t} ↗</span></button>`).join('');
 
-  const catalog=names;
-  const summaryItems=catalog.map(item=>{
-    const rows=db.inventory.filter(x=>ingredientKey(x.name)===ingredientKey(item.name));
-    const total=rows.reduce((n,x)=>n+Number(x.qty||0),0);
-    const have=rows.filter(x=>Number(x.qty||0)>0).length;
-    const details=rows.filter(x=>Number(x.qty||0)>0).map(x=>`${esc(accounts.find(a=>a.id===x.accountId)?.name||'Chưa gán acc')}: ${Number(x.qty).toLocaleString('vi-VN')}`).join(' · ');
-    return {...item,total,have,details};
-  });
-  $('inventorySummary').innerHTML=(summaryItems.length?`<div class="inventory-card-grid">${summaryItems.map(item=>`
-    <div class="inventory-tile">
-      <div class="inventory-tile-icon">${inventoryImage(item.image)}</div>
-      <div class="inventory-tile-copy"><b>${esc(item.name)}</b><small>${item.have} acc có tồn</small></div>
-      <div class="inventory-tile-qty">${item.total.toLocaleString('vi-VN')}</div>
-      <div class="inventory-tile-detail">${item.details||'Chưa có tồn kho'}</div>
-    </div>`).join('')}</div>`:'<div class="empty">Chưa có nguyên liệu trong danh mục.</div>');
 
-  $('inventoryCatalog').innerHTML=(catalog.length?`<div class="inventory-card-grid">${catalog.map(item=>`<div class="inventory-tile inventory-catalog-tile" data-ingredient-name="${esc(item.name)}">
-    <div class="inventory-tile-icon">${inventoryImage(item.image)}</div>
-    <div class="inventory-tile-copy"><b>${esc(item.name)}</b><small>${db.inventory.filter(x=>ingredientKey(x.name)===ingredientKey(item.name)).length} kho đã thiết lập</small></div>
-    <div class="inventory-tile-actions">
-      <label class="btn soft small">📷 Đổi ảnh<input type="file" accept="image/*" onchange="changeIngredientImageFromFile(event)" style="display:none"></label>
-      <button class="btn soft small" onclick="renameIngredientCatalog('${esc(item.name).replace(/'/g,'&#39;')}')">Sửa tên</button>
-      <button class="btn danger small" onclick="deleteIngredientCatalog('${esc(item.name).replace(/'/g,'&#39;')}')">Xóa</button>
-    </div>
-  </div>`).join('')}</div>`:'<div class="empty">Danh mục chưa có nguyên liệu nào. Nhấn “Thêm nguyên liệu” để tạo danh mục dùng chung.</div>');
 
-  document.querySelectorAll('[data-inv-tab]').forEach(b=>{const active=b.dataset.invTab===inventoryTab;b.classList.toggle('primary',active);b.classList.toggle('soft',!active);});
-  $('inventorySummary').hidden=inventoryTab!=='summary';
-  $('inventoryList').hidden=inventoryTab!=='accounts';
-  $('inventoryCatalog').hidden=inventoryTab!=='catalog';
-  $('inventoryHistory').hidden=inventoryTab!=='history';
-  $('inventoryShortagePanel').hidden=['catalog','history'].includes(inventoryTab);
-  const expanded=window.inventoryExpandedAccounts||(window.inventoryExpandedAccounts={});
-  if(!Object.keys(expanded).length&&accounts.length)expanded[accounts[0].id]=true;
-  $('inventoryList').innerHTML=accounts.map(a=>{
-    const accountRows=db.inventory.filter(x=>String(x.accountId||'')===String(a.id)&&x.name.toLocaleLowerCase('vi').includes(q));
-    const total=accountRows.reduce((n,x)=>n+(Number(x.qty)||0),0);
-    const stockedCount=accountRows.filter(x=>Number(x.qty||0)>0).length;
-    const lowCount=accountRows.filter(x=>Number(x.qty||0)<Number(x.minQty||0)).length;
-    const nearCount=accountRows.filter(x=>Number(x.minQty||0)>0&&Number(x.qty||0)>=Number(x.minQty||0)&&Number(x.qty||0)<=Number(x.minQty||0)*1.2).length;
-    if(q&&!accountRows.length)return '';
-    const isOpen=!!expanded[a.id];
-    const rows=accountRows.map(x=>{
-      const qty=Number(x.qty||0),min=Number(x.minQty||0),isLow=qty<min;
-      return `<div class="inventory-tile inventory-account-tile">
-        <div class="inventory-tile-icon">${inventoryImage(x.image||catalog.find(i=>ingredientKey(i.name)===ingredientKey(x.name))?.image)}</div>
-        <div class="inventory-tile-copy"><b>${esc(x.name)}</b><small>${isLow?'<span class="status-ready">⚠ Dưới định mức</span>':`<span class="status-idle">✓ ${min?'Đạt định mức':'Chưa cài định mức'}</span>`}</small></div>
-        <div class="inventory-tile-qty">${qty.toLocaleString('vi-VN')}</div>
-        <div class="inventory-tile-detail">Tối thiểu: ${min.toLocaleString('vi-VN')}</div>
-        <div class="inventory-tile-actions"><button class="btn soft small" onclick="adjustInventory('${x.id}','in')">＋ Nhập</button><button class="btn plain small" onclick="adjustInventory('${x.id}','out')">− Xuất</button><button class="btn plain small" onclick="adjustInventory('${x.id}','set')">Sửa tồn</button><button class="btn danger small" onclick="removeInventoryFromAccount('${x.id}')">🗑 Xóa khỏi acc</button></div>
-      </div>`;
-    }).join('');
-    return `<div class="inventory-account-card ${isOpen?'open':''}">
-      <button class="inventory-account-toggle" onclick="toggleInventoryAccount('${a.id}')"><div><b>👤 ${esc(a.name)}</b>
-      <div class="inventory-account-summary"><span class="inventory-summary-chip">${accountRows.length} nguyên liệu</span><span class="inventory-summary-chip">${stockedCount} có tồn</span><span class="inventory-summary-chip">${lowCount} thiếu định mức</span>${nearCount?`<span class="inventory-summary-chip">${nearCount} sắp chạm mức</span>`:''}</div>
-      <div class="muted" style="margin-top:5px">Tổng tồn: <b>${total.toLocaleString('vi-VN')}</b></div></div><span class="inventory-chevron">${isOpen?'▴':'▾'}</span></button>
-      ${isOpen?`<div class="inventory-account-details">${rows?`<div class="inventory-card-grid">${rows}</div>`:`<div class="empty" style="margin:8px 0">Acc này chưa có nguyên liệu nào.</div>`}<button type="button" class="btn soft small" style="width:100%;margin-top:10px" onclick="openAddIngredientToAccount('${String(a.id).replace(/'/g,"\\'")}')">＋ Chọn thêm nguyên liệu cho ${esc(a.name)}</button></div>`:''}
-    </div>`;
-  }).join('')||'<div class="empty">Không có tài khoản hoặc nguyên liệu phù hợp.</div>';
 
-  const history=(db.inventoryHistory||[]).filter(h=>!q||String(h.name||'').toLocaleLowerCase('vi').includes(q)||String(h.accountName||'').toLocaleLowerCase('vi').includes(q)||String(h.fromAccountName||'').toLocaleLowerCase('vi').includes(q));
-  $('inventoryHistory').innerHTML=(history.length?`<div class="muted" style="margin-bottom:8px">Lưu tối đa 1.000 thao tác gần nhất.</div><div style="overflow-x:auto"><table class="inventory-history-table"><thead><tr><th>Thời gian</th><th>Thao tác</th><th>Nguyên liệu</th><th>Biến động</th><th>Tồn trước → sau</th><th>Tài khoản / luồng chuyển</th></tr></thead><tbody>${history.map(h=>`<tr><td>${new Date(h.at).toLocaleString('vi-VN')}</td><td><b>${esc(({in:'Nhập kho',out:'Xuất kho',set:'Điều chỉnh tồn',transfer:'Chuyển kho',replenish:'Bổ sung',production:'Dùng cho sản xuất',refund:'Hoàn nguyên liệu'}[h.action])||h.action)}</b></td><td>${esc(h.name)}</td><td>${Number(h.qty||0).toLocaleString('vi-VN')}</td><td>${h.beforeQty===null||h.beforeQty===undefined?'—':`${Number(h.beforeQty).toLocaleString('vi-VN')} → ${Number(h.afterQty).toLocaleString('vi-VN')}`}</td><td>${h.action==='transfer'?`${esc(h.fromAccountName)} → ${esc(h.accountName)}`:esc(h.accountName)}${h.note?`<div class="muted">${esc(h.note)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Chưa có lịch sử nhập, xuất hoặc điều chuyển. Các thao tác mới sẽ được ghi lại tại đây.</div>');
 
-  const shortages=db.inventory.filter(x=>Number(x.qty||0)<Number(x.minQty||0));
-  $('inventoryShortage').innerHTML=(shortages.length?shortages.map(x=>{
-    const account=accounts.find(a=>a.id===x.accountId);
-    const suggested=inventorySuggestedQty(x);
-    const amount=x.replenishManual?Number(x.replenishQty||0):suggested;
-    return `<div class="inventory-shortage-row"><div><b>${esc(x.name)}</b><div class="muted">${esc(account?.name||'Kho chưa gán acc')} · Còn ${Number(x.qty||0).toLocaleString('vi-VN')} / tối thiểu ${Number(x.minQty||0).toLocaleString('vi-VN')}</div></div><span class="inventory-status">${Number(x.qty||0)===0?'Hết hàng':'Thiếu hàng'}</span><label class="inventory-shortage-input">Cần nhập <input class="inventory-replenish-input" type="number" min="0" step="1" value="${amount}" onchange="setReplenishQty('${x.id}',this.value)"></label><div class="inventory-shortage-actions row wrap"><button class="btn soft small" onclick="useAutoReplenish('${x.id}')" title="Khôi phục số lượng tự tính">Dùng tự động</button><button class="btn primary small" onclick="applyReplenishment('${x.id}')">＋ Nhập kho</button></div></div>`;
-  }).join(''):'<div class="empty">🎉 Không có nguyên liệu nào dưới mức tồn tối thiểu. Hãy cài mức tồn tối thiểu cho từng acc để bật cảnh báo.</div>');
-}
-function addIngredientCatalogItem(){
-  const raw=prompt('Tên nguyên liệu mới:');
-  if(raw===null)return;
-  const name=raw.trim();
-  if(!name){alert('Vui lòng nhập tên nguyên liệu.');return;}
-  db.ingredients=db.ingredients||[];
-  if(collectIngredientCatalog().some(i=>ingredientKey(i.name)===ingredientKey(name))){alert('Nguyên liệu này đã có trong danh mục chung.');return;}
-  db.ingredients.push({name,image:''});
-  inventoryTab='catalog';
-  save();
-  alert(`Đã thêm “${name}” vào danh mục chung. Muốn ghi nhận số lượng, hãy chọn “Nhập / điều chỉnh kho”.`);
-}
 
-function openAddIngredientToAccount(accountId){
-  ensureInventoryCatalog();
-  const account=(db.accounts||[]).find(a=>String(a.id)===String(accountId));
-  if(!account){alert('Không tìm thấy tài khoản này.');return;}
-  const catalog=collectIngredientCatalog();
-  if(!catalog.length){alert('Danh mục nguyên liệu đang trống. Hãy thêm nguyên liệu vào Danh mục trước.');inventoryTab='catalog';renderInventory();return;}
-  $('listPopup').dataset.contentType='add-account-ingredient';
-  $('listPopupTitle').textContent=`＋ Thêm nguyên liệu · ${account.name}`;
-  const escId=String(account.id).replace(/'/g,"\\'");
-  $('listPopupContent').innerHTML=`
-    <form id="addAccountIngredientForm" class="account-form" style="padding:2px 0" onsubmit="event.preventDefault();saveIngredientToAccount('${escId}')">
-      <p class="muted" style="margin:0 0 10px">Chọn nguyên liệu cho <b>${esc(account.name)}</b>. Mỗi nguyên liệu có ảnh và tên để dễ nhận biết.</p>
-      <div class="inv-pick-search"><input id="addAccountIngredientSearch" type="search" placeholder="⌕  Tìm tên nguyên liệu..." autocomplete="off" oninput="filterAccountIngredientChoices()"></div>
-      <input id="addAccountIngredientName" type="hidden" value="">
-      <div id="addAccountIngredientChoices" class="inv-pick-list">
-        ${catalog.map((x,i)=>{
-          const image=x.image?`<img src="${img(x.image)}" alt="${esc(x.name)}" loading="lazy">`:'🌾';
-          const exists=(db.inventory||[]).some(r=>String(r.accountId)===String(account.id)&&ingredientKey(r.name)===ingredientKey(x.name));
-          return `<button type="button" class="inv-pick-item" data-index="${i}" data-ingredient="${esc(x.name)}" data-search="${esc(x.name.toLocaleLowerCase('vi'))}" onclick="selectAccountIngredient('${encodeURIComponent(x.name)}')"><span class="inv-pick-image">${image}</span><span class="inv-pick-name">${esc(x.name)}<small class="inv-pick-meta">${exists?'Đã có trong kho · có thể nhập thêm':'Chưa có trong kho acc này'}</small></span><span class="inv-pick-check">${exists?'＋':'›'}</span></button>`;
-        }).join('')}
-      </div>
-      <div id="addAccountIngredientSelected" class="muted" style="font-size:13px;margin:4px 0 10px">Chưa chọn nguyên liệu</div>
-      <div class="inv-pick-fields">
-        <div class="field"><label for="addAccountIngredientQty">Số lượng nhập thêm *</label><input id="addAccountIngredientQty" type="number" min="0" step="1" value="1" required></div>
-        <div class="field"><label for="addAccountIngredientMin">Mức tồn tối thiểu</label><input id="addAccountIngredientMin" type="number" min="0" step="1" value="0"></div>
-      </div>
-      <div class="modalfoot"><button type="button" class="btn plain" onclick="listPopup.close()">Hủy</button><button type="submit" class="btn primary">Lưu vào ${esc(account.name)}</button></div>
-    </form>`;
-  $('listPopup').showModal();
-}
-function filterAccountIngredientChoices(){
-  const q=($('addAccountIngredientSearch')?.value||'').trim().toLocaleLowerCase('vi');
-  const list=$('addAccountIngredientChoices');
-  if(!list)return;
-  const rows=[...list.querySelectorAll('.inv-pick-item')];
-  let shown=0;
-  rows.forEach(row=>{
-    const match=(row.dataset.search||'').includes(q);
-    row.hidden=!match;
-    if(match)shown++;
-  });
-  let empty=$('addAccountIngredientNoResult');
-  if(!shown){
-    if(!empty){empty=document.createElement('div');empty.id='addAccountIngredientNoResult';empty.className='empty';empty.textContent='Không tìm thấy nguyên liệu phù hợp.';list.appendChild(empty);}
-  }else empty?.remove();
-}
-function selectAccountIngredient(encodedName){
-  let name='';try{name=decodeURIComponent(encodedName)}catch{return;}
-  const input=$('addAccountIngredientName');if(!input)return;
-  input.value=name;
-  document.querySelectorAll('#addAccountIngredientChoices .inv-pick-item').forEach(row=>{
-    const active=row.dataset.ingredient===name;
-    row.classList.toggle('selected',active);
-    const mark=row.querySelector('.inv-pick-check');if(mark)mark.textContent=active?'✓':'›';
-  });
-  const selected=$('addAccountIngredientSelected');if(selected)selected.textContent=`Đã chọn: ${name}`;
-}
-function saveIngredientToAccount(accountId){
-  const account=(db.accounts||[]).find(a=>String(a.id)===String(accountId));
-  const name=$('addAccountIngredientName')?.value||'';
-  const qty=Number($('addAccountIngredientQty')?.value);
-  const min=Number($('addAccountIngredientMin')?.value);
-  if(!account){alert('Không tìm thấy tài khoản.');return;}
-  if(!name){alert('Vui lòng chọn nguyên liệu.');return;}
-  if(!Number.isFinite(qty)||qty<0||!Number.isInteger(qty)){alert('Số lượng nhập phải là số nguyên không âm.');return;}
-  if(!Number.isFinite(min)||min<0||!Number.isInteger(min)){alert('Mức tồn tối thiểu phải là số nguyên không âm.');return;}
-  const catalogItem=collectIngredientCatalog().find(i=>ingredientKey(i.name)===ingredientKey(name));
-  const row=ensureInventoryRow(name,catalogItem?.image||'',account.id);
-  const before=Number(row.qty||0);
-  row.qty=before+qty;
-  row.minQty=min;
-  row.manualEntry=true;
-  row.updatedAt=Date.now();
-  logInventory(qty>0?'in':'set',row.name,qty,account.id,qty>0?'Thêm trực tiếp từ thẻ tài khoản':'Thiết lập nguyên liệu trực tiếp từ thẻ tài khoản','',before,row.qty);
-  inventoryTab='accounts';
-  window.inventoryExpandedAccounts=window.inventoryExpandedAccounts||{};
-  window.inventoryExpandedAccounts[account.id]=true;
-  listPopup.close();
-  save(); // save() persists and re-renders all inventory totals, account cards and shortage alerts immediately.
-}
-function openInventoryAdjust(){
-  ensureInventoryCatalog();
-  const name=prompt('Tên nguyên liệu cần thêm vào kho:');if(name===null)return;
-  const clean=name.trim();if(!clean)return;
-  const accounts=inventoryAccounts();
-  const accountChoice=accounts.length===1?1:Number(prompt('Chọn kho tài khoản:\n'+accounts.map((a,i)=>`${i+1}. ${a.name}`).join('\n')+'\n\nNhập số thứ tự:'));
-  const account=accounts[accountChoice-1];if(!account){alert('Tài khoản không hợp lệ.');return;}
-  const item=ensureInventoryRow(clean,'',account.id);
-  adjustInventory(item.id,'set');
-}
-function removeInventoryFromAccount(id){
-  const row=(db.inventory||[]).find(x=>String(x.id)===String(id));
-  if(!row)return;
-  const account=(db.accounts||[]).find(a=>String(a.id)===String(row.accountId));
-  const accountName=account?.name||'acc này';
-  if(!confirm(`Xóa “${row.name}” khỏi kho của ${accountName}?\\n\\nChỉ xóa ở acc này, không ảnh hưởng acc khác và danh mục nguyên liệu chung.`))return;
-  const before=Number(row.qty||0);
-  logInventory('remove',row.name,before,row.accountId,`Xóa nguyên liệu khỏi kho acc ${accountName}`, '',before,0);
-  db.inventory=db.inventory.filter(x=>String(x.id)!==String(id));
-  window.inventoryExpandedAccounts=window.inventoryExpandedAccounts||{};
-  window.inventoryExpandedAccounts[row.accountId]=true;
-  inventoryTab='accounts';
-  save();
-}
-function adjustInventory(id,mode){
-  const x=db.inventory.find(i=>i.id===id);if(!x)return;
-  const account=inventoryAccounts().find(a=>a.id===x.accountId);
-  const label=`${x.name} · ${account?.name||'Kho chưa gán acc'}`;
-  const before=Number(x.qty||0);
-  if(mode==='in'||mode==='out'){
-    const raw=prompt(`${mode==='in'?'Nhập thêm':'Xuất kho'} ${label} (số lượng):`,'1');if(raw===null)return;
-    const n=Number(raw);if(!Number.isFinite(n)||n<0){alert('Số lượng không hợp lệ.');return;}
-    if(mode==='out'&&n>Number(x.qty||0)){alert('Số lượng xuất vượt tồn kho của acc này.');return;}
-    x.qty=Math.max(0,Number(x.qty||0)+(mode==='in'?n:-n));
-  }else{
-    const raw=prompt(`Số lượng tồn thực tế của ${label}:`,String(x.qty||0));if(raw===null)return;
-    const n=Number(raw);if(!Number.isFinite(n)||n<0){alert('Số lượng không hợp lệ.');return;}x.qty=n;
-    const min=prompt(`Định mức cảnh báo thấp cho ${label}:`,String(x.minQty||0));if(min!==null&&Number.isFinite(Number(min))&&Number(min)>=0)x.minQty=Number(min);
-  }
-  x.updatedAt=Date.now();logInventory(mode==='in'?'in':mode==='out'?'out':'set',x.name,mode==='in'?Number(x.qty)-before:mode==='out'?before-Number(x.qty):Math.abs(Number(x.qty)-before),x.accountId,mode==='set'?`Điều chỉnh tồn: ${before} → ${x.qty}`:'','',before,x.qty);inventoryTab='accounts';window.inventoryExpandedAccounts=window.inventoryExpandedAccounts||{};window.inventoryExpandedAccounts[x.accountId]=true;save();
-}
-function transferInventory(){
-  ensureInventoryCatalog();
-  if((db.accounts||[]).length<2){alert('Cần có ít nhất 2 tài khoản để chuyển nguyên liệu.');return;}
-  const accounts=db.accounts;
-  const fromIndex=Number(prompt('Chuyển NGUYÊN LIỆU TỪ acc nào?\n'+accounts.map((a,i)=>`${i+1}. ${a.name}`).join('\n')+'\n\nNhập số thứ tự acc nguồn:'));
-  const from=accounts[fromIndex-1];if(!from){alert('Acc nguồn không hợp lệ.');return;}
-  const toIndex=Number(prompt('Chuyển ĐẾN acc nào?\n'+accounts.map((a,i)=>`${i+1}. ${a.name}`).join('\n')+'\n\nNhập số thứ tự acc nhận:'));
-  const to=accounts[toIndex-1];if(!to||to.id===from.id){alert('Acc nhận không hợp lệ hoặc trùng acc nguồn.');return;}
-  const available=db.inventory.filter(x=>x.accountId===from.id&&Number(x.qty)>0);
-  if(!available.length){alert(`${from.name} hiện không có nguyên liệu để chuyển.`);return;}
-  const ingIndex=Number(prompt(`Chọn nguyên liệu từ ${from.name}:\n`+available.map((x,i)=>`${i+1}. ${x.name} — ${Number(x.qty).toLocaleString('vi-VN')}`).join('\n')+'\n\nNhập số thứ tự nguyên liệu:'));
-  const source=available[ingIndex-1];if(!source){alert('Nguyên liệu không hợp lệ.');return;}
-  const raw=prompt(`Chuyển bao nhiêu ${source.name} từ ${from.name} sang ${to.name}?`,String(source.qty));if(raw===null)return;
-  const qty=Number(raw);if(!Number.isFinite(qty)||qty<=0||qty>Number(source.qty)){alert('Số lượng chuyển không hợp lệ hoặc vượt tồn kho.');return;}
-  const dest=ensureInventoryRow(source.name,source.image,to.id);
-  const destBefore=Number(dest.qty||0);
-  source.qty=Number(source.qty)-qty;dest.qty=destBefore+qty;
-  source.updatedAt=dest.updatedAt=Date.now();
-  logInventory('transfer',source.name,qty,to.id,'Điều chuyển nguyên liệu',from.id,destBefore,dest.qty);
-  inventoryTab='accounts';window.inventoryExpandedAccounts=window.inventoryExpandedAccounts||{};window.inventoryExpandedAccounts[from.id]=true;window.inventoryExpandedAccounts[to.id]=true;
-  save();alert(`Đã chuyển ${qty} ${source.name} từ ${from.name} sang ${to.name}.`);
-}
-function addAutoDemand(){autoDemands.push({foodId:db.foods[0]?.id||'',qty:1});renderAutoPlanner();}
-function renderAutoPlanner(){
-  if(!$('autoDemandList'))return;
-  if(!autoDemands.length&&db.foods.length)autoDemands=[{foodId:db.foods[0].id,qty:1}];
-  $('autoDemandList').innerHTML=autoDemands.length?autoDemands.map((d,i)=>`<div class="row wrap" style="padding:7px 0;border-bottom:1px solid var(--line)"><select class="search" style="flex:1;min-width:160px" onchange="autoDemands[${i}].foodId=this.value">${db.foods.map(f=>`<option value="${f.id}" ${f.id===d.foodId?'selected':''}>${esc(f.name)} · ${esc(db.machines.find(m=>m.id===f.machineId)?.name||'Chưa có máy')}</option>`).join('')}</select><input class="search" type="number" min="1" step="1" style="width:90px" value="${d.qty}" onchange="autoDemands[${i}].qty=Math.max(1,Math.floor(Number(this.value)||1))"><button class="btn danger small" onclick="autoDemands.splice(${i},1);renderAutoPlanner()">×</button></div>`).join(''):'<div class="empty">Thêm Food cần sản xuất để bắt đầu.</div>';
-  const scheduleRows=db.schedules||[];
-  $('scheduleList').innerHTML=(scheduleRows.length?scheduleRows.map(sc=>`<div class="plan-machine"><div class="row between wrap"><b>${esc(sc.foodName)} × ${sc.qty}</b><span class="muted">${new Date(sc.startAt).toLocaleString('vi-VN')} → ${new Date(sc.endAt).toLocaleString('vi-VN')}</span></div><div class="muted">${esc(sc.machineName)} · ${esc(sc.accountName)} · ${sc.status==='done'?'Hoàn thành':'Đã lên lịch'}</div></div>`).join(''):'<div class="empty">Chưa có lịch sản xuất nào.</div>');
-}
-function runAutoPlanner(){
-  if(!autoDemands.length||!autoDemands.some(d=>db.foods.some(f=>f.id===d.foodId)&&Number(d.qty)>0)){
-    alert('Hãy thêm sản phẩm và số lượng hợp lệ.');return;
-  }
-  const foodAccounts=(db.accounts||[]).filter(a=>accountRole(a)==='food');
-  if(!foodAccounts.length){alert('Hãy tạo ít nhất một acc có vai trò “Sản xuất Food” trước khi phân chia.');go('accounts');return;}
-  // Lập lịch sản xuất độc lập với kho nguyên liệu; nguyên liệu được quản lý riêng.
-  const machineFree={}, accFree={};
-  const now=Date.now();
 
-  db.machines.forEach(m=>{
-    const activeEnds=(db.activeTimers||[]).filter(t=>t.status==='running'&&
-      (t.machineId===m.id||(!t.machineId&&t.machineName===m.name)))
-      .map(t=>Number(t.endsAt)||now);
-    const scheduledEnds=(db.schedules||[]).filter(sc=>sc.status!=='done'&&
-      (sc.machineId===m.id||(!sc.machineId&&sc.machineName===m.name)))
-      .map(sc=>Number(sc.endAt)||now);
-    machineFree[m.id]=Math.max(now,...activeEnds,...scheduledEnds);
-  });
-  foodAccounts.forEach(a=>{
-    const activeEnds=(db.activeTimers||[]).filter(t=>t.status==='running'&&t.accountId===a.id).map(t=>Number(t.endsAt)||now);
-    const scheduledEnds=(db.schedules||[]).filter(sc=>sc.status!=='done'&&sc.accountId===a.id).map(sc=>Number(sc.endAt)||now);
-    accFree[a.id]=Math.max(now,...activeEnds,...scheduledEnds);
-  });
 
-  const assignments=[];
-  const demandRows=autoDemands.map(d=>({...d,qty:Math.max(0,Math.floor(Number(d.qty)||0))}));
-  demandRows.forEach(d=>{
-    const f=db.foods.find(x=>x.id===d.foodId);if(!f||!d.qty)return;
-    const m=db.machines.find(x=>x.id===f.machineId);
-    if(!m||!Number(f.productionMinutes)){
-      assignments.push({foodName:f.name,qty:d.qty,warning:'Chưa gán máy hoặc chưa nhập thời gian sản xuất'});return;
-    }
-    for(let k=0;k<d.qty;k++){
-      const eligible=foodAccounts.filter(a=>accountMachineUnlockInfo(a,m).eligible);
-      if(!eligible.length){
-        assignments.push({foodName:f.name,qty:1,warning:`Không có acc nào đủ Level mở máy ${m.name}`});continue;
-      }
-      eligible.sort((a,b)=>
-        Math.max(machineFree[m.id]||now,accFree[a.id]||now)-
-        Math.max(machineFree[m.id]||now,accFree[b.id]||now)
-      );
-      const a=eligible[0],start=Math.max(now,machineFree[m.id]||now,accFree[a.id]||now);
-      const end=start+Number(f.productionMinutes)*60000;
-      machineFree[m.id]=end;accFree[a.id]=end;
-      assignments.push({foodId:f.id,foodName:f.name,machineId:m.id,machineName:m.name,
-        accountId:a.id,accountName:a.name,startAt:start,endAt:end,qty:1,status:'planned'});
-    }
-  });
 
-  const valid=assignments.filter(x=>x.foodId&&x.startAt);
-  const warnings=assignments.filter(x=>x.warning);
-  const finishAt=valid.length?Math.max(...valid.map(x=>x.endAt)):0;
-  $('autoResult').innerHTML=`<div class="panel"><h3>Kết quả phân chia</h3>
-    ${warnings.length?`<div class="status-ready" style="margin-bottom:10px">⚠ ${warnings.length} lượt chưa thể xếp lịch. Kiểm tra Level mở khóa máy và thời gian sản xuất.</div>`:'<div class="status-idle" style="margin-bottom:10px">✓ Đã xếp được tất cả lượt sản xuất theo máy và acc đủ Level.</div>'}
-    ${assignments.map(x=>`<div class="plan-machine"><div class="row between wrap"><b>${esc(x.foodName)} × ${x.qty}</b><span>${x.warning?'<span class="status-ready">'+esc(x.warning)+'</span>':new Date(x.startAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' – '+new Date(x.endAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}</span></div>${x.accountName?`<div class="muted">${esc(x.machineName)} · ${esc(x.accountName)}</div>`:''}</div>`).join('')}
-    <div class="muted">Tổng thời gian dự kiến: ${valid.length?formatDuration(Math.ceil((finishAt-now)/60000)):'Chưa tính được'} · ${valid.length} lượt máy · ${warnings.length} lượt cần xử lý</div>
-    <button class="btn primary" style="margin-top:12px" ${valid.length?'':'disabled'} onclick="saveAutoSchedule()">Lưu ${valid.length} lượt vào lịch sản xuất</button>
-  </div>`;
-  window._autoAssignments=valid;
-}
-function saveAutoSchedule(){
-  const rows=window._autoAssignments||[];if(!rows.length){alert('Không có lịch hợp lệ để lưu.');return;}
-  db.schedules=db.schedules||[];db.schedules.push(...rows.map(x=>({...x,id:uid()})));save();alert('Đã lưu lịch sản xuất.');go('auto');
-}
-function toggleAccountMachine(accountId,machineId,checked){const a=db.accounts.find(x=>x.id===accountId);if(!a)return;const all=db.machines.map(m=>m.id);a.machineIds=Array.isArray(a.machineIds)&&a.machineIds.length?[...a.machineIds]:all.slice();if(checked){if(!a.machineIds.includes(machineId))a.machineIds.push(machineId);}else a.machineIds=a.machineIds.filter(x=>x!==machineId);if(a.machineIds.length===all.length)a.machineIds=[];save();}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* CATALOG IMPORT / EXPORT */
 function collectIngredientCatalog() {
@@ -5511,9 +4847,8 @@ async function exportBackup() {
       }
       return ws;
     }
-    const machines = db.machines || [], foods = db.foods || [], ingredients = db.ingredients || [], inventory = db.inventory || [];
+    const machines = db.machines || [], foods = db.foods || [], ingredients = db.ingredients || [];
     const machineName = id => machines.find(m => m.id === id)?.name || '';
-    const accountNameSafe = id => (db.accounts || []).find(a => a.id === id)?.name || 'Chưa gán acc';
     const ingredientImage = name => {
       const item = ingredients.find(x => (typeof x === 'string' ? x : x.name)?.toLocaleLowerCase('vi') === String(name || '').toLocaleLowerCase('vi'));
       return typeof item === 'object' ? item.image || '' : '';
@@ -5525,9 +4860,7 @@ async function exportBackup() {
       { key: 'Số máy sản xuất', value: machines.length },
       { key: 'Số Food', value: foods.length },
       { key: 'Số nguyên liệu trong danh mục', value: ingredients.length },
-      { key: 'Số dòng tồn kho', value: inventory.length },
       { key: 'Số tài khoản', value: (db.accounts || []).length },
-      { key: 'Số bộ đếm thời gian', value: (db.activeTimers || []).length },
       { key: 'Ghi chú', value: 'Các sheet danh mục có ảnh nhúng trực tiếp. Sheet RestoreData dùng để khôi phục toàn bộ dữ liệu ứng dụng.' }
     ];
     addStyledSheet('Tổng quan', [{header:'Hạng mục',key:'key',width:34},{header:'Giá trị',key:'value',width:90}], overview, {rowHeight:26});
@@ -5550,14 +4883,6 @@ async function exportBackup() {
       {header:'Ảnh nguyên liệu',key:'image',width:14},{header:'Tên nguyên liệu',key:'name',width:30},{header:'Số loại Food sử dụng',key:'foodCount',width:20},{header:'Danh sách Food sử dụng nguyên liệu',key:'foodNames',width:48},{header:'Ghi chú',key:'note',width:42},{header:'ID',key:'id',width:38}
     ], ingredientRows, 'image');
 
-    await addImageSheet('Kho từng acc', [
-      {header:'Ảnh',key:'image',width:14},{header:'Tài khoản',key:'account',width:25},{header:'Nguyên liệu',key:'name',width:28},{header:'Số lượng tồn',key:'qty',width:16},{header:'Tồn tối thiểu',key:'minQty',width:16},{header:'Cập nhật',key:'updatedAt',width:24}
-    ], inventory.map(x=>({image:x.image||ingredientImage(x.name),account:accountNameSafe(x.accountId),name:x.name||'',qty:Number(x.qty)||0,minQty:Number(x.minQty)||0,updatedAt:x.updatedAt?new Date(x.updatedAt).toLocaleString('vi-VN'):''})));
-
-    addStyledSheet('Lịch sử kho', [
-      {header:'Thời gian',key:'date',width:24},{header:'Tài khoản',key:'account',width:24},{header:'Nguyên liệu',key:'name',width:28},{header:'Thay đổi',key:'change',width:16},{header:'Số lượng sau thay đổi',key:'qty',width:20},{header:'Loại thao tác',key:'type',width:22},{header:'Ghi chú',key:'note',width:42}
-    ], (db.inventoryHistory||[]).map(x=>({date:x.createdAt||x.updatedAt?new Date(x.createdAt||x.updatedAt).toLocaleString('vi-VN'):'',account:accountNameSafe(x.accountId),name:x.name||'',change:x.delta??x.change??'',qty:x.qty??'',type:x.type||x.action||'',note:x.note||''})));
-
     // Xuất đầy đủ các trường tài khoản đang hiển thị/được cấu hình trực tiếp trên web.
     const accountRows = (db.accounts||[]).map(x=>({
       name:x.name||'',
@@ -5566,14 +4891,6 @@ async function exportBackup() {
       level:x.level??'',
       barnCapacity:x.barnCapacity??'',
       siloCapacity:x.siloCapacity??'',
-      machineCount:Object.keys(x.machineSettings||{}).filter(id=>x.machineSettings[id]?.slots!==null&&x.machineSettings[id]?.slots!==undefined&&x.machineSettings[id]?.slots!=='').length,
-      machineSettings:machines.map(m=>{
-        const cfg=accountMachineSetting(x,m.id);
-        const slots=cfg.slots===''?'Chưa cài':Number(cfg.slots);
-        const unlock=accountMachineUnlockInfo(x,m);
-        const used=machineSlotUsage(x.id,m.id);
-        return `${m.name}: ${slots} ô | Đang dùng ${used} ô | ${unlock.label}`;
-      }).join('\\n'),
       id:x.id||'',
       createdAt:x.createdAt?new Date(x.createdAt).toLocaleString('vi-VN'):''
     }));
@@ -5584,37 +4901,9 @@ async function exportBackup() {
       {header:'Level hiện tại',key:'level',width:15,align:'center'},
       {header:'Dung lượng Barn',key:'barnCapacity',width:18,align:'center'},
       {header:'Dung lượng Silo',key:'siloCapacity',width:18,align:'center'},
-      {header:'Số máy đã cài ô',key:'machineCount',width:17,align:'center'},
-      {header:'Cấu hình máy & ô sản xuất',key:'machineSettings',width:58},
       {header:'ID tài khoản',key:'id',width:38},
       {header:'Ngày tạo',key:'createdAt',width:24}
     ], accountRows, {rowHeight:54});
-
-    const accountMachineRows = (db.accounts||[]).flatMap(account=>machines.map(machine=>{
-      const cfg=accountMachineSetting(account,machine.id);
-      const slots=cfg.slots===''?'':Number(cfg.slots);
-      const used=machineSlotUsage(account.id,machine.id);
-      const unlock=accountMachineUnlockInfo(account,machine);
-      return {
-        account:account.name||'', role:(getAccountRoleDefs().find(r=>r.id===account.role)?.label)||account.role||'',
-        level:account.level??'', barn:account.barnCapacity??'', silo:account.siloCapacity??'',
-        machine:machine.name||'', unlockLevel:unlock.unlock??'', unlockStatus:unlock.label,
-        slots, used, remaining:slots===''?'':Math.max(0,slots-used),
-        machineId:machine.id||'', accountId:account.id||''
-      };
-    }));
-    addStyledSheet('Ô máy theo tài khoản', [
-      {header:'Tài khoản',key:'account',width:25},{header:'Vai trò',key:'role',width:22},
-      {header:'Level acc',key:'level',width:12},{header:'Barn',key:'barn',width:12},{header:'Silo',key:'silo',width:12},
-      {header:'Máy sản xuất',key:'machine',width:28},{header:'Level mở máy',key:'unlockLevel',width:14},
-      {header:'Trạng thái mở khóa',key:'unlockStatus',width:32},{header:'Số ô đã cài',key:'slots',width:14},
-      {header:'Ô đang sử dụng',key:'used',width:16},{header:'Ô còn trống',key:'remaining',width:14},
-      {header:'Machine ID',key:'machineId',width:38},{header:'Account ID',key:'accountId',width:38}
-    ], accountMachineRows, {rowHeight:34});
-
-    const jsonRows = (items) => (items||[]).map((x,i)=>({stt:i+1,detail:JSON.stringify(x,null,0)}));
-    addStyledSheet('Bộ đếm thời gian', [{header:'STT',key:'stt',width:10},{header:'Dữ liệu chi tiết',key:'detail',width:110}], jsonRows(db.activeTimers), {rowHeight:34});
-    addStyledSheet('Lịch sản xuất', [{header:'STT',key:'stt',width:10},{header:'Dữ liệu chi tiết',key:'detail',width:110}], jsonRows(db.schedules), {rowHeight:34});
 
     // Hidden payload retains every field (including images, IDs, settings and custom data) for exact restore.
     const serialized = JSON.stringify({ format: 'hayday-food-manager', version: 1, data: db });
@@ -5632,7 +4921,7 @@ async function exportBackup() {
     a.download = 'hayday-backup-' + new Date().toISOString().slice(0,10) + '.xlsx';
     a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url), 60000);
-    if (msg) msg.textContent = `Đã xuất Excel thành công: ${machines.length} máy, ${foods.length} Food, ${ingredientRows.length} nguyên liệu, ${inventory.length} dòng kho. Ảnh đã được nhúng nếu định dạng được hỗ trợ.`;
+    if (msg) msg.textContent = `Đã xuất Excel thành công: ${machines.length} máy, ${foods.length} Food, ${ingredientRows.length} nguyên liệu. Ảnh đã được nhúng nếu định dạng được hỗ trợ.`;
   } catch (err) {
     console.error('Excel backup error:', err);
     if (msg) msg.textContent = 'Xuất Excel thất bại: ' + (err.message || err);
@@ -5642,18 +4931,25 @@ async function exportBackup() {
 async function importBackup(file) {
   if (!file) return;
   try {
-    if (typeof XLSX === 'undefined') throw new Error('Không tải được thư viện Excel.');
-    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
-    const ws = wb.Sheets['RestoreData'];
-    if (!ws) throw new Error('Không tìm thấy dữ liệu sao lưu. Hãy chọn file Excel được xuất từ website.');
-    const rows = XLSX.utils.sheet_to_json(ws);
-    const serialized = rows.sort((a,b) => Number(a.Part) - Number(b.Part)).map(r => r.Data || '').join('');
-    const obj = JSON.parse(serialized);
-    if (!obj.data || obj.format !== 'hayday-food-manager') throw new Error('File sao lưu không hợp lệ.');
+    const isJson = /\.json$/i.test(file.name||'') || file.type === 'application/json';
+    let obj, wb = null;
+    if (isJson) {
+      try { obj = JSON.parse((await file.text()).replace(/^\uFEFF/,'')); }
+      catch (_) { throw new Error('File .json bị hỏng hoặc không đúng định dạng.'); }
+    } else {
+      if (typeof XLSX === 'undefined') throw new Error('Không tải được thư viện Excel.');
+      wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const ws = wb.Sheets['RestoreData'];
+      if (!ws) throw new Error('Không tìm thấy dữ liệu sao lưu. Hãy chọn file Excel được xuất từ website.');
+      const rows = XLSX.utils.sheet_to_json(ws);
+      const serialized = rows.sort((a,b) => Number(a.Part) - Number(b.Part)).map(r => r.Data || '').join('');
+      obj = JSON.parse(serialized);
+    }
+    if (!obj || !obj.data || !['hayday-food-manager','hayday-food-manager-json-backup'].includes(obj.format) || !Array.isArray(obj.data.foods) || !Array.isArray(obj.data.machines)) throw new Error('File sao lưu không hợp lệ.');
     if (!confirm('Nhập dữ liệu sao lưu sẽ thay thế toàn bộ dữ liệu hiện tại. Bạn có muốn tiếp tục?')) return;
     db = obj.data;
     // Đồng bộ Level từ sheet Food hiển thị (hữu ích với file sao lưu cũ hoặc khi người dùng đã chỉnh Level trực tiếp trong Excel).
-    const foodSheet = wb.Sheets['Food'];
+    const foodSheet = wb && wb.Sheets['Food'];
     if (foodSheet && Array.isArray(db.foods)) {
       const levelRows = XLSX.utils.sheet_to_json(foodSheet, { defval: '' });
       levelRows.forEach(row => {
@@ -5678,8 +4974,8 @@ async function importBackup(file) {
     db.inventory.forEach(x=>{if(!('accountId' in x))x.accountId='';});
     db.schedules = Array.isArray(db.schedules) ? db.schedules : [];
     save();
-    alert('Khôi phục dữ liệu từ Excel thành công!');
-  } catch(e) { alert('Không thể nhập file Excel: ' + e.message); }
+    alert('Khôi phục dữ liệu thành công!');
+  } catch(e) { alert('Không thể nhập file sao lưu: ' + e.message); }
 }
 function resetLocal() {
   if (confirm('Xóa tất cả dữ liệu? Bạn có thể dùng Undo để khôi phục ngay sau thao tác này.')) { db = defaultData(); save(); }
@@ -5699,16 +4995,10 @@ $('accountForm').addEventListener('submit', event => {
   if (editingAccountRoleId) {
     const account = (db.accounts||[]).find(x=>x.id===editingAccountRoleId);
     if (!account) { $('accountDialog').close(); return; }
-    const current = accountRole(account);
-    const active = (db.activeTimers||[]).some(t=>t.accountId===account.id&&['running','done'].includes(t.status));
-    if (active && role!=='food' && current==='food') {
-      alert('Acc đang có mẻ Food chạy hoặc chờ thu hoạch. Hãy thu hoạch/xử lý các mẻ trước khi đổi vai trò.');
-      return;
-    }
     const newName = $('accountNameInput').value.trim();
     if (!newName) { $('accountNameInput').focus(); alert('Tên tài khoản không được để trống.'); return; }
     if (db.accounts.some(a=>a.id!==account.id&&a.name.toLowerCase()===newName.toLowerCase())) { alert('Tên này đã được sử dụng.'); $('accountNameInput').focus(); return; }
-    if (newName!==account.name) { account.name = newName; (db.activeTimers||[]).filter(t=>t.accountId===account.id).forEach(t=>t.accountName=newName); }
+    if (newName!==account.name) { account.name = newName; }
     account.role = role;
     account.level = $('accountLevelInput').value === '' ? null : Math.max(1, Number($('accountLevelInput').value)||1);
     account.barnCapacity = $('accountBarnInput').value === '' ? null : Math.max(0, Number($('accountBarnInput').value)||0);
@@ -5742,7 +5032,7 @@ function renderMoneyFoodList(){
   if(!host)return;
   const selectedIds=Object.keys(moneyFoodSelection).filter(id=>Number(moneyFoodSelection[id]?.qty)>0);
   const count=$('moneyFoodCount');
-  if(count)count.textContent=String(selectedIds.length).padStart(2,'0')+' sản phẩm';
+  if(count)count.textContent=selectedIds.length+' sản phẩm';
   const items=selectedIds.map(id=>{
     const f=(db.foods||[]).find(x=>x.id===id);if(!f)return '';
     const qty=Number(moneyFoodSelection[id].qty)||10;
@@ -5757,7 +5047,7 @@ function renderMoneyFoodList(){
       <div class="money-line-total" id="moneyLine_${esc(id)}"><span>Thành tiền</span><b>${moneyFormat(price*qty/10)}</b></div>
     </div>`;
   }).join('');
-  host.innerHTML=items||'<div class="money-empty">Chưa có Food nào. Bấm “Thêm Food” để bắt đầu.</div>';
+  host.innerHTML=items||'<div class="money-empty">Chưa có Food nào. Bấm nút ＋ để thêm Food.</div>';
   renderMoneyFoodSummary();
   filterMoneyFoodRows($('moneyFoodSearch')?.value||'');
 }
@@ -5841,7 +5131,7 @@ function renderMoneyFoodPickerContent(query,keepScroll=false){
   host.innerHTML=`<div id="moneyPickerAddedCount" class="muted" style="margin:0 0 12px">Đã thêm ${addedCount} món. Chạm dấu ＋ để thêm Food vào bảng tính tiền.</div>
     <div class="food-board-search-wrap">
       <span class="food-board-search-icon">⌕</span>
-      <input id="moneyPickerSearch" type="search" class="food-board-search" placeholder="Tìm tên Food hoặc máy sản xuất..." autocomplete="off" value="${esc(moneyPickerQuery)}" oninput="renderMoneyPickerSearch(this.value)">
+      <input id="moneyPickerSearch" type="search" class="food-board-search" placeholder="Tìm Food hoặc máy..." autocomplete="off" value="${esc(moneyPickerQuery)}" oninput="renderMoneyPickerSearch(this.value)">
       <span id="moneyPickerSearchCount" class="food-board-search-count">${normalized?matchedCount:(db.foods||[]).length} món</span>
     </div>
     <div class="money-picker-machine-list money-picker-flat">${matchedFoods.map(f=>{
@@ -5939,7 +5229,7 @@ function adjustMoneyQty(foodId,delta){
   const line=$('moneyLine_'+foodId);if(line&&food){const value=line.querySelector('b');if(value)value.textContent=moneyFormat((Number(food.unitPrice)||0)*next/10);}
   renderMoneyFoodSummary();
   const selected=Object.values(moneyFoodSelection).filter(x=>x.qty>0).length;
-  const count=$('moneyFoodCount');if(count)count.textContent=String(selected).padStart(2,'0')+' sản phẩm';
+  const count=$('moneyFoodCount');if(count)count.textContent=selected+' sản phẩm';
 }
 function setMoneyQty(foodId,value){
   if(!moneyFoodSelection[foodId])moneyFoodSelection[foodId]={qty:0};
@@ -5949,7 +5239,7 @@ function setMoneyQty(foodId,value){
   if(line&&food)line.textContent=moneyFormat((Number(food.unitPrice)||0)*moneyFoodSelection[foodId].qty/10);
   renderMoneyFoodSummary();
   const selected=Object.values(moneyFoodSelection).filter(x=>x.qty>0).length;
-  const count=$('moneyFoodCount');if(count)count.textContent=String(selected).padStart(2,'0')+' sản phẩm';
+  const count=$('moneyFoodCount');if(count)count.textContent=selected+' sản phẩm';
 }
 function renderMoneyFoodSummary(){
   const grand=$('moneyGrandTotal');if(!grand)return;
@@ -6519,6 +5809,7 @@ html body .view .vip-hero em{font-style:normal;color:var(--ink2);font-size:13px}
     return {c:c,ctx:ctx,w:w,h:h};
   }
   // dùng khi tải ảnh mới: chỉ cắt bớt viền thừa, KHÔNG xóa điểm ảnh nào bên trong
+  window.hdCleanSource=function(src){return /^data:image\/(png|jpe?g|webp);base64,/i.test(src)?clean(src).catch(function(){return src}):Promise.resolve(src)};
   window.hdTrimSource=async function(src){
     try{
       var a=await draw(src,1400),r=analyse(a.ctx,a.w,a.h);if(!r)return a.c;
@@ -6882,8 +6173,7 @@ html[data-theme="dark"] #listSortBar select{background:#13264a;border-color:#2a4
     'ingredients':{items:'.ingredient-compact-row',opts:['name','qtyDesc','qtyAsc'],def:'name'},
     'account-foods':{items:'.unlock-food-card',opts:FOODS,def:'machine'},
     'food-board-picker':{items:'.food-board-picker-item',opts:FOODS,def:'machine'},
-    'money-food-picker':{items:'.money-picker-machine-food-row',opts:FOODS,def:'machine'},
-    'inventory-summary':{items:'.inventory-summary-entry,.inventory-account-card',opts:['name','qtyDesc','qtyAsc'],def:'name'}
+    'money-food-picker':{items:'.money-picker-machine-food-row',opts:FOODS,def:'machine'}
   };
   var state={};
   var content=document.getElementById('listPopupContent'),popup=document.getElementById('listPopup');
@@ -6946,4 +6236,17 @@ html[data-theme="dark"] #listSortBar select{background:#13264a;border-color:#2a4
 .food:hover img,.machine:hover img,.machine-clickable:hover img,.food img,.machine img{transform:none!important;filter:none!important;opacity:1!important}
 .food:hover,.machine-clickable:hover{transform:none!important}
 .money-picker-flat{gap:8px}
+</style>
+<style id="fix-v15">
+/* Dấu tích / dấu + nằm ngang hàng với ô giá (bù phần chữ "Giá 10 món" ở trên) */
+.money-picker-machine-price label{display:block;height:14px;line-height:14px;margin:0 0 4px!important;white-space:nowrap}
+.money-picker-machine-price input{display:block;height:40px!important;min-height:40px!important;box-sizing:border-box!important;margin:0!important}
+html body dialog .money-picker-machine-add{height:40px!important;min-height:40px!important;margin:18px 0 0!important;padding:0!important;display:grid!important;place-items:center;line-height:1!important;align-self:center}
+/* Ô tìm Food: chỉ còn một khung */
+html body dialog#listPopup .food-board-search-wrap input.food-board-search{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;text-overflow:ellipsis}
+/* Chế độ Tối */
+html[data-theme="dark"] body dialog .food-board-picker-status{background:var(--dk-card2)!important;border:1px solid var(--dk-line)!important;color:var(--ink2)!important}
+html[data-theme="dark"] body dialog .food-board-picker-status b{color:var(--accent)!important}
+html[data-theme="dark"] body .food img,html[data-theme="dark"] body .machine img,html[data-theme="dark"] body .compact-food>img,html[data-theme="dark"] body dialog#listPopup .machine img{background:var(--tile)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] body .role-option .role-option-icon{background:var(--dk-chip)!important;border:1px solid var(--dk-line)}
 </style>
