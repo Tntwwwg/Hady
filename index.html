@@ -5030,12 +5030,12 @@ function moneyFormat(value){
 function renderMoneyFoodList(){
   const host=$('moneyFoodList');
   if(!host)return;
-  const selectedIds=Object.keys(moneyFoodSelection).filter(id=>Number(moneyFoodSelection[id]?.qty)>0);
+  const selectedIds=Object.keys(moneyFoodSelection);
   const count=$('moneyFoodCount');
   if(count)count.textContent=selectedIds.length+' sản phẩm';
   const items=selectedIds.map(id=>{
     const f=(db.foods||[]).find(x=>x.id===id);if(!f)return '';
-    const qty=Number(moneyFoodSelection[id].qty)||10;
+    const qty=Math.max(0,Number(moneyFoodSelection[id].qty)||0);
     const price=Math.max(0,Number(f.unitPrice)||0);
     return `<div class="money-food-row" data-food-name="${esc(f.name||'')}">
       <div class="money-food-head">
@@ -5044,6 +5044,7 @@ function renderMoneyFoodList(){
         <button class="money-remove" type="button" aria-label="Xóa Food" title="Bỏ Food này" onclick="removeMoneyFood('${esc(id)}')">×</button>
       </div>
       <div class="money-price-line"><span>Giá 10 món</span><label class="money-price-input-wrap"><input aria-label="Giá 10 món" type="number" min="0" step="1" value="${price||''}" placeholder="0" oninput="setMoneyPrice('${esc(id)}',this.value)" onchange="persistMoneyPrice('${esc(id)}')"><b>đ</b></label></div>
+      <div class="money-price-line money-qty-line"><span>Số lượng</span><label class="money-price-input-wrap"><input id="moneyQty_${esc(id)}" aria-label="Số lượng món" type="number" inputmode="numeric" min="0" step="1" value="${qty}" placeholder="10" oninput="setMoneyQty('${esc(id)}',this.value)" onfocus="this.select()"><b>món</b></label></div>
       <div class="money-line-total" id="moneyLine_${esc(id)}"><span>Thành tiền</span><b>${moneyFormat(price*qty/10)}</b></div>
     </div>`;
   }).join('');
@@ -5055,7 +5056,7 @@ function filterMoneyFoodRows(value){
   const host=$('moneyFoodList');
   if(!host)return;
   const q=normalizeMoneyPickerSearch(value);
-  const selectedIds=new Set(Object.keys(moneyFoodSelection).filter(id=>Number(moneyFoodSelection[id]?.qty)>0));
+  const selectedIds=new Set(Object.keys(moneyFoodSelection));
 
   // Giữ các Food đã thêm trong bảng, chỉ lọc theo từ khóa nếu có.
   host.querySelectorAll('.money-food-row').forEach(row=>{
@@ -5116,7 +5117,7 @@ function renderMoneyFoodPickerContent(query,keepScroll=false){
   const previousScroll=host.scrollTop||0;
   moneyPickerQuery=String(query??moneyPickerQuery);
   const normalized=normalizeMoneyPickerSearch(moneyPickerQuery);
-  const selected=new Set(Object.keys(moneyFoodSelection).filter(id=>Number(moneyFoodSelection[id]?.qty)>0));
+  const selected=new Set(Object.keys(moneyFoodSelection));
   const machineOrder=machinesByUnlockLevel();
   const machineNameOf=f=>db.machines.find(m=>m.id===f.machineId)?.name||'Chưa phân loại';
   const sortedFoods=(db.foods||[]).slice().sort((a,b)=>{
@@ -5186,7 +5187,7 @@ function addMoneyFood(foodId){
   if(addedLabel)addedLabel.hidden=false;
   const addedCount=$('moneyPickerAddedCount');
   if(addedCount){
-    const count=Object.values(moneyFoodSelection).filter(item=>Number(item?.qty)>0).length;
+    const count=Object.keys(moneyFoodSelection).length;
     addedCount.textContent=`Đã thêm ${count} món. Chạm vào tên máy để mở danh sách Food.`;
   }
 
@@ -5236,10 +5237,8 @@ function setMoneyQty(foodId,value){
   moneyFoodSelection[foodId].qty=Math.max(0,Math.floor(Number(value)||0));
   const food=(db.foods||[]).find(f=>f.id===foodId);
   const line=$('moneyLine_'+foodId);
-  if(line&&food)line.textContent=moneyFormat((Number(food.unitPrice)||0)*moneyFoodSelection[foodId].qty/10);
+  if(line&&food){const b=line.querySelector('b');if(b)b.textContent=moneyFormat((Number(food.unitPrice)||0)*moneyFoodSelection[foodId].qty/10);}
   renderMoneyFoodSummary();
-  const selected=Object.values(moneyFoodSelection).filter(x=>x.qty>0).length;
-  const count=$('moneyFoodCount');if(count)count.textContent=selected+' sản phẩm';
 }
 function renderMoneyFoodSummary(){
   const grand=$('moneyGrandTotal');if(!grand)return;
@@ -5249,7 +5248,7 @@ function renderMoneyFoodSummary(){
   },0);
   grand.textContent=moneyFormat(total);
   const count=$('moneyGrandCount');
-  if(count)count.textContent=Object.values(moneyFoodSelection).filter(x=>Number(x.qty)>0).length+' loại Food đang được tính';
+  if(count)count.textContent=Object.keys(moneyFoodSelection).length+' loại Food đang được tính';
 }
 function clearMoneySelection(){
   Object.keys(moneyFoodSelection).forEach(id=>delete moneyFoodSelection[id]);
