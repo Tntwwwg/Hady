@@ -2444,8 +2444,19 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
       </div>
       <div class="panel moneycalc-workspace">
         <div class="moneycalc-toolbar">
-          <label class="moneycalc-search"><span aria-hidden="true">⌕</span><input id="moneyFoodSearch" type="search" placeholder="Tìm Food..." oninput="filterMoneyFoodRows(this.value)" autocomplete="off"></label>
+          <label class="moneycalc-search"><span aria-hidden="true">⌕</span><input id="moneyFoodSearch" type="search" placeholder="Tìm Food..." oninput="filterMoneyFoodRows(this.value)" onkeydown="moneySearchEnter(event,this)" enterkeyhint="search" autocomplete="off"></label>
           <button class="moneycalc-add" type="button" onclick="openMoneyFoodPicker()" aria-label="Thêm Food" title="Thêm Food">＋</button>
+        </div>
+        <div id="moneySearchResults"></div>
+        <div class="money-sticky-total"><span>Tổng</span><b id="moneyStickyTotal">0 đ</b><small id="moneyStickyCount">0 Food</small></div>
+        <div class="money-default-qty">
+          <label for="moneyDefaultQty"><b>Số lượng chung</b><small>Áp cho tất cả Food chưa sửa riêng</small></label>
+          <input id="moneyDefaultQty" type="number" inputmode="numeric" enterkeyhint="done" min="0" step="1" value="10" onfocus="this.select()" oninput="setMoneyDefaultQty(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">
+          <button class="btn secondary" type="button" onclick="applyMoneyDefaultToAll()" title="Xóa hết SL riêng, đặt lại tất cả theo SL chung">Áp lại cho tất cả</button>
+        </div>
+        <div class="money-quick-actions">
+          <button class="btn" type="button" onclick="addMoneyFromBoard()">▦ Lấy Food từ Bảng bán</button>
+          <button class="btn secondary" type="button" onclick="confirmClearMoney()">Xóa hết</button>
         </div>
         <div id="moneyFoodList" class="money-food-list"></div>
         <div class="money-grand-total">
@@ -3110,6 +3121,7 @@ function openMoreNav() {
 }
 
 const moneyFoodSelection = {};
+let moneyDefaultQty = 10;
 
 function render() {
   if(window.refreshBulkFoodOptions) window.refreshBulkFoodOptions();
@@ -5037,15 +5049,18 @@ function renderMoneyFoodList(){
     const f=(db.foods||[]).find(x=>x.id===id);if(!f)return '';
     const qty=Math.max(0,Number(moneyFoodSelection[id].qty)||0);
     const price=Math.max(0,Number(f.unitPrice)||0);
+    const custom=!!moneyFoodSelection[id].custom;
     return `<div class="money-food-row" data-food-name="${esc(f.name||'')}">
       <div class="money-food-head">
         <div class="money-food-name"><img src="${img(f.image)}" alt=""><span class="money-food-copy"><b>${esc(f.name)}</b><small>${moneyFormat(price)} / 10 món</small></span></div>
-        <span class="money-selected-badge">Đang chọn</span>
+        <span class="money-selected-badge money-custom-badge" id="moneyCustom_${esc(id)}" ${custom?'':'hidden'}>SL riêng</span>
         <button class="money-remove" type="button" aria-label="Xóa Food" title="Bỏ Food này" onclick="removeMoneyFood('${esc(id)}')">×</button>
       </div>
-      <div class="money-price-line"><span>Giá 10 món</span><label class="money-price-input-wrap"><input aria-label="Giá 10 món" type="number" min="0" step="1" value="${price||''}" placeholder="0" oninput="setMoneyPrice('${esc(id)}',this.value)" onchange="persistMoneyPrice('${esc(id)}')"><b>đ</b></label></div>
-      <div class="money-price-line money-qty-line"><span>Số lượng</span><label class="money-price-input-wrap"><input id="moneyQty_${esc(id)}" aria-label="Số lượng món" type="number" inputmode="numeric" min="0" step="1" value="${qty}" placeholder="10" oninput="setMoneyQty('${esc(id)}',this.value)" onfocus="this.select()"><b>món</b></label></div>
-      <div class="money-line-total" id="moneyLine_${esc(id)}"><span>Thành tiền</span><b>${moneyFormat(price*qty/10)}</b></div>
+      <div class="money-fields">
+        <label class="money-fld"><small>Giá 10 món</small><input aria-label="Giá 10 món" type="number" inputmode="numeric" enterkeyhint="next" data-money-field="price" min="0" step="1" value="${price||''}" placeholder="0" onfocus="this.select()" onkeydown="moneyEnterNext(event,this)" oninput="setMoneyPrice('${esc(id)}',this.value)" onchange="persistMoneyPrice('${esc(id)}')"></label>
+        <label class="money-fld"><small>Số lượng</small><input id="moneyQty_${esc(id)}" aria-label="Số lượng món" type="number" inputmode="numeric" enterkeyhint="next" data-money-field="qty" min="0" step="1" value="${qty}" placeholder="0" oninput="setMoneyQty('${esc(id)}',this.value)" onfocus="this.select()" onkeydown="moneyEnterNext(event,this)"></label>
+        <div class="money-line-total" id="moneyLine_${esc(id)}"><span>Thành tiền</span><b>${moneyFormat(price*qty/10)}</b></div>
+      </div>
     </div>`;
   }).join('');
   host.innerHTML=items||'<div class="money-empty">Chưa có Food nào. Bấm nút ＋ để thêm Food.</div>';
@@ -5065,7 +5080,8 @@ function filterMoneyFoodRows(value){
 
   // Khi người dùng tìm tên Food, tìm trong toàn bộ danh mục db.foods,
   // kể cả những Food chưa được thêm vào bảng tính tiền.
-  host.querySelector('.money-inline-search-results')?.remove();
+  const box=$('moneySearchResults');
+  if(box)box.innerHTML='';
   if(!q){
     const empty=host.querySelector('.money-empty');
     if(empty && selectedIds.size) empty.remove();
@@ -5090,7 +5106,17 @@ function filterMoneyFoodRows(value){
     : '<div class="money-inline-search-empty">Không tìm thấy Food phù hợp trong danh mục.</div>';
   // Bỏ dòng rỗng mặc định khi đang tìm kiếm danh mục.
   host.querySelector('.money-empty')?.remove();
-  host.appendChild(result);
+  (box||host).appendChild(result);
+}
+function moneySearchEnter(e,input){
+  if(e.key!=='Enter')return;
+  e.preventDefault();
+  const first=document.querySelector('#moneySearchResults .money-inline-search-add');
+  if(!first)return;
+  first.click();            // thêm món đầu tiên trong kết quả
+  input.value='';           // xóa ô tìm để gõ tên món kế tiếp
+  filterMoneyFoodRows('');
+  input.focus();
 }
 let moneyPickerQuery = '';
 let moneyPickerExpanded = {};
@@ -5169,7 +5195,7 @@ function addMoneyFood(foodId){
   const picker=$('listPopupContent');
   const savedScrollTop=picker?picker.scrollTop:0;
 
-  if(!moneyFoodSelection[id])moneyFoodSelection[id]={qty:10};
+  if(!moneyFoodSelection[id])moneyFoodSelection[id]={qty:moneyDefaultQty,custom:false};
 
   // Chỉ cập nhật nút và nhãn của Food vừa chọn; tuyệt đối không dựng lại
   // danh sách picker và không disable nút đang được focus (tránh trình duyệt
@@ -5212,13 +5238,70 @@ function setMoneyPrice(foodId,value){
   const qty=Number(moneyFoodSelection[foodId]?.qty)||0;
   const line=$('moneyLine_'+foodId);if(line){const value=line.querySelector('b');if(value)value.textContent=moneyFormat(food.unitPrice*qty/10);const meta=line.closest('.money-food-row')?.querySelector('.money-food-copy small');if(meta)meta.textContent=moneyFormat(food.unitPrice)+' / 10 món';}
   renderMoneyFoodSummary();
-  renderFoodBoard();
+  clearTimeout(window._moneyBoardTimer);
+  window._moneyBoardTimer=setTimeout(renderFoodBoard,500);
 }
-function persistMoneyPrice(foodId){
+function flushMoneyPersist(){
+  if(!window._moneyPersistTimer)return;
+  clearTimeout(window._moneyPersistTimer);window._moneyPersistTimer=null;
   try{
     db.updatedAt=new Date().toISOString();
     persistDbSafely(JSON.stringify(db));
   }catch(e){const status=$('syncStatus');if(status)status.textContent='⚠ Bộ nhớ gần đầy';}
+}
+function persistMoneyPrice(foodId){
+  // Gộp nhiều lần nhập giá liên tiếp thành 1 lần lưu (tránh stringify cả db + ảnh 30 lần)
+  clearTimeout(window._moneyPersistTimer);
+  window._moneyPersistTimer=setTimeout(flushMoneyPersist,700);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushMoneyPersist();});
+window.addEventListener('pagehide',flushMoneyPersist);
+function moneyEnterNext(e,el){
+  if(e.key!=='Enter')return;
+  e.preventDefault();
+  const kind=el.dataset.moneyField;
+  const list=[...document.querySelectorAll('#moneyFoodList .money-food-row:not([hidden]) input[data-money-field="'+kind+'"]')];
+  const next=list[list.indexOf(el)+1];
+  if(next){next.focus();next.scrollIntoView({block:'center',behavior:'smooth'});}
+  else{el.blur();flushMoneyPersist();}
+}
+function addMoneyFromBoard(){
+  const ids=Array.isArray(db.foodBoard)?db.foodBoard:[];
+  if(!ids.length){alert('Bảng bán Food chưa có Food nào.');return;}
+  ids.forEach(id=>{
+    if(db.foods.some(f=>f.id===id)&&!moneyFoodSelection[id])moneyFoodSelection[id]={qty:moneyDefaultQty,custom:false};
+  });
+  renderMoneyFoodList(); // chỉ dựng lại 1 lần cho cả 30 Food
+  const first=[...document.querySelectorAll('#moneyFoodList input[data-money-field="price"]')].find(i=>!i.value)
+    ||document.querySelector('#moneyFoodList input[data-money-field="price"]');
+  if(first){first.focus();first.scrollIntoView({block:'center'});}
+}
+function syncMoneyRowQty(id){
+  const sel=moneyFoodSelection[id];if(!sel)return;
+  const input=$('moneyQty_'+id);if(input)input.value=String(sel.qty);
+  const food=(db.foods||[]).find(f=>f.id===id);
+  const line=$('moneyLine_'+id);
+  if(line&&food){const b=line.querySelector('b');if(b)b.textContent=moneyFormat((Number(food.unitPrice)||0)*sel.qty/10);}
+  const badge=$('moneyCustom_'+id);if(badge)badge.hidden=!sel.custom;
+}
+function setMoneyDefaultQty(value){
+  moneyDefaultQty=Math.max(0,Math.floor(Number(value)||0));
+  Object.keys(moneyFoodSelection).forEach(id=>{
+    const sel=moneyFoodSelection[id];
+    if(!sel.custom){sel.qty=moneyDefaultQty;syncMoneyRowQty(id);}
+  });
+  renderMoneyFoodSummary();
+}
+function applyMoneyDefaultToAll(){
+  const input=$('moneyDefaultQty');
+  if(input)moneyDefaultQty=Math.max(0,Math.floor(Number(input.value)||0));
+  Object.keys(moneyFoodSelection).forEach(id=>{
+    const sel=moneyFoodSelection[id];sel.qty=moneyDefaultQty;sel.custom=false;syncMoneyRowQty(id);
+  });
+  renderMoneyFoodSummary();
+}
+function confirmClearMoney(){
+  if(Object.keys(moneyFoodSelection).length&&confirm('Xóa hết Food đang tính?'))clearMoneySelection();
 }
 function adjustMoneyQty(foodId,delta){
   const current=Math.max(0,Math.floor(Number(moneyFoodSelection[foodId]?.qty)||0));
@@ -5235,6 +5318,8 @@ function adjustMoneyQty(foodId,delta){
 function setMoneyQty(foodId,value){
   if(!moneyFoodSelection[foodId])moneyFoodSelection[foodId]={qty:0};
   moneyFoodSelection[foodId].qty=Math.max(0,Math.floor(Number(value)||0));
+  moneyFoodSelection[foodId].custom=moneyFoodSelection[foodId].qty!==moneyDefaultQty;
+  const badge=$('moneyCustom_'+foodId);if(badge)badge.hidden=!moneyFoodSelection[foodId].custom;
   const food=(db.foods||[]).find(f=>f.id===foodId);
   const line=$('moneyLine_'+foodId);
   if(line&&food){const b=line.querySelector('b');if(b)b.textContent=moneyFormat((Number(food.unitPrice)||0)*moneyFoodSelection[foodId].qty/10);}
@@ -5247,6 +5332,8 @@ function renderMoneyFoodSummary(){
     return sum+(food?Math.max(0,Number(food.unitPrice)||0)*Math.max(0,Number(v.qty)||0)/10:0);
   },0);
   grand.textContent=moneyFormat(total);
+  const st=$('moneyStickyTotal');if(st)st.textContent=moneyFormat(total);
+  const sc=$('moneyStickyCount');if(sc)sc.textContent=Object.keys(moneyFoodSelection).length+' Food';
   const count=$('moneyGrandCount');
   if(count)count.textContent=Object.keys(moneyFoodSelection).length+' loại Food đang được tính';
 }
@@ -5282,6 +5369,39 @@ function calculateProfit(){
 calculateProfit();
 
 </script>
+<style id="money-quick-entry">
+#v-moneycalc #moneySearchResults:not(:empty){margin:-6px 0 14px;max-height:48vh;overflow-y:auto;padding:10px;border:1px solid #c5d6e6;border-radius:14px;background:#f7fbff;box-shadow:0 4px 14px rgba(61,110,155,.12);-webkit-overflow-scrolling:touch}
+#v-moneycalc #moneySearchResults .money-inline-search-results{margin:0}
+#v-moneycalc .money-quick-actions{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 14px}
+#v-moneycalc .money-quick-actions .btn{flex:1 1 auto;min-width:0}
+#v-moneycalc .money-sticky-total{position:sticky;top:0;z-index:20;display:flex;align-items:baseline;gap:10px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#ecf4fb;color:#4280ba;box-shadow:0 3px 10px rgba(61,110,155,.14)}
+#v-moneycalc .money-sticky-total span{font-size:13px;font-weight:800}
+#v-moneycalc .money-sticky-total b{font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}
+#v-moneycalc .money-sticky-total small{margin-left:auto;font-size:12px;color:#5f91bf}
+#v-moneycalc .money-default-qty{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:center;margin:0 0 12px;padding:11px 12px;border:1px dashed #a9c4dd;border-radius:14px;background:#f5fafe}
+#v-moneycalc .money-default-qty label{display:flex;flex-direction:column;gap:2px;min-width:0}
+#v-moneycalc .money-default-qty label b{font-size:14px}
+#v-moneycalc .money-default-qty label small{font-size:11px;color:#6696c2}
+#v-moneycalc .money-default-qty input{width:100%;min-width:0;height:42px;padding:6px 10px;border:1px solid #c5d6e6;border-radius:10px;background:#fff;text-align:right;font:inherit;font-size:18px;font-weight:800;box-sizing:border-box}
+@media(max-width:560px){#v-moneycalc .money-default-qty{grid-template-columns:minmax(0,1fr) 96px}#v-moneycalc .money-default-qty .btn{grid-column:1/-1}}
+#v-moneycalc .money-food-row{padding:10px 12px}
+#v-moneycalc .money-food-head{margin-bottom:8px}
+#v-moneycalc .money-food-name{gap:10px}
+#v-moneycalc .money-food-name img{width:44px;height:44px;flex-basis:44px;padding:2px;border-radius:11px}
+#v-moneycalc .money-food-copy{gap:2px}
+#v-moneycalc .money-food-copy b{font-size:15px}
+#v-moneycalc .money-food-copy small{font-size:11px}
+#v-moneycalc .money-custom-badge{background:#fff1d8;color:#b87a12;padding:3px 8px;font-size:11px}
+#v-moneycalc .money-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:end}
+#v-moneycalc .money-fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+#v-moneycalc .money-fld small{font-size:10px;color:#6696c2;line-height:1.2}
+#v-moneycalc .money-fld input{width:100%;min-width:0;height:40px;padding:6px 8px;border:1px solid #dae6f1;border-radius:9px;background:#fff;text-align:right;font:inherit;font-size:16px;font-weight:700;box-sizing:border-box}
+#v-moneycalc .money-fields .money-line-total{grid-column:auto!important;grid-row:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-end!important;gap:2px!important;width:auto!important;padding:0!important;border:0!important;min-width:0!important;text-align:right!important}
+#v-moneycalc .money-fields .money-line-total span{font-size:10px!important;color:#6696c2!important}
+#v-moneycalc .money-fields .money-line-total b{font-size:15px!important;white-space:nowrap!important}
+#v-moneycalc .money-custom-badge[hidden]{display:none!important}
+#v-moneycalc .money-fields .money-fld{grid-column:auto!important;grid-row:auto!important}
+</style>
 <style id="money-inline-food-search-fix"> 
 /* Tìm Food trực tiếp trong mục Tính tiền Food */
 .money-inline-search-results{display:grid;gap:8px;margin:2px 0 12px}
