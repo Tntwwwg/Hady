@@ -3449,12 +3449,12 @@ async function exportFoodBoardImage(){
     ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);
     ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
   };
-  ctx.fillStyle='#f4f7f1';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#356f3a';ctx.font='bold 48px system-ui, sans-serif';
-  ctx.fillText('HAY DAY · BẢNG FOOD',pad,75);
-  ctx.fillStyle='#687768';ctx.font='26px system-ui, sans-serif';
+  ctx.fillStyle='#eaf2fb';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#14579c';ctx.font='bold 48px system-ui, sans-serif';
+  ctx.fillText('HD FOOD · BẢNG FOOD',pad,75);
+  ctx.fillStyle='#566f8f';ctx.font='26px system-ui, sans-serif';
   ctx.fillText(`${chosen.length} / 30 FOOD`,pad,119);
-  ctx.fillStyle='#243c27';ctx.font='bold 34px system-ui, sans-serif';
+  ctx.fillStyle='#0b2342';ctx.font='bold 34px system-ui, sans-serif';
   ctx.fillText(`TỔNG GIÁ FOOD: ${totalPriceText}`,pad,174);
   const loadImage=src=>new Promise(resolve=>{
     const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;
@@ -3464,7 +3464,7 @@ async function exportFoodBoardImage(){
     const col=i%cols,row=Math.floor(i/cols);
     const x=pad+col*(cell+gap),y=header+row*(cell+gap);
     ctx.save();roundRect(x,y,cell,cell,20);
-    ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#dce7d7';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#c9daee';ctx.lineWidth=3;ctx.stroke();
     ctx.clip();
     if(i<chosen.length){
       const im=images[i];
@@ -3473,8 +3473,8 @@ async function exportFoodBoardImage(){
         const w=im.width*scale,h=im.height*scale;
         ctx.drawImage(im,x+(cell-w)/2,y+12+(cell-78-h)/2,w,h);
       }else{
-        ctx.fillStyle='#edf3e9';ctx.fillRect(x,y,cell,cell);
-        ctx.fillStyle='#80917d';ctx.font='22px system-ui';ctx.textAlign='center';
+        ctx.fillStyle='#e3eefa';ctx.fillRect(x,y,cell,cell);
+        ctx.fillStyle='#6d84a1';ctx.font='22px system-ui';ctx.textAlign='center';
         ctx.fillText('Không tải được ảnh',x+cell/2,y+cell/2);
       }
       const name=String(chosen[i].name||'Food');
@@ -3485,22 +3485,22 @@ async function exportFoodBoardImage(){
         if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;
       }
       if(line)lines.push(line);
-      ctx.fillStyle='rgba(24,35,24,.84)';ctx.fillRect(x,y+cell-68,cell,68);
+      ctx.fillStyle='rgba(11,35,66,.88)';ctx.fillRect(x,y+cell-68,cell,68);
       ctx.fillStyle='#fff';ctx.font='bold 24px system-ui, sans-serif';ctx.textAlign='center';
       lines.slice(0,2).forEach((t,j)=>ctx.fillText(t,x+cell/2,y+cell-37+(j*28),maxWidth));
     }else{
-      ctx.fillStyle='#eaf0e6';ctx.fill();
-      ctx.fillStyle='#a4b29f';ctx.font='64px system-ui';ctx.textAlign='center';
+      ctx.fillStyle='#dde9f6';ctx.fill();
+      ctx.fillStyle='#8aa4c4';ctx.font='64px system-ui';ctx.textAlign='center';
       ctx.fillText('+',x+cell/2,y+cell/2+20);
     }
     ctx.restore();
   }
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob){if(status)status.textContent='Không tạo được ảnh trên trình duyệt này.';return;}
-  const file=new File([blob],`Hay-Day-Bang-Food-${chosen.length}-30.png`,{type:'image/png'});
+  const file=new File([blob],`HD-Food-Bang-Food-${chosen.length}-30.png`,{type:'image/png'});
   try{
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:'Bảng Food Hay Day',text:`Bảng có ${chosen.length}/30 Food · Tổng giá: ${totalPriceText}`});
+      await navigator.share({files:[file],title:'Bảng Food HD FOOD',text:`Bảng có ${chosen.length}/30 Food · Tổng giá: ${totalPriceText}`});
       if(status)status.textContent='Đã mở bảng chia sẻ ảnh.';
     }else{
       const url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -3926,9 +3926,9 @@ function clearFoodBoard(){
 }
 
 function renderFoods() {
-  let q = ($('foodSearch')?.value || '').toLowerCase(), mid = $('foodMachine')?.value || '';
+  const q = normalizeFoodBoardSearch($('foodSearch')?.value || ''), mid = $('foodMachine')?.value || '';
   const selectedSort = $('foodSort')?.value;
-  let a = sortFoodItems(db.foods.filter(f => f.name.toLowerCase().includes(q) && (!mid || f.machineId === mid)), selectedSort||'levelAsc');
+  let a = sortFoodItems(db.foods.filter(f => normalizeFoodBoardSearch(f.name).includes(q) && (!mid || f.machineId === mid)), selectedSort||'levelAsc');
   $('foodCount').textContent = `${a.length} / ${db.foods.length} Food`;
   $('foodGrid').innerHTML = (a.length ? a.map(f => `
     <div class="food compact-food" onclick="showRecipe('${f.id}')">
@@ -6763,4 +6763,108 @@ html body #listPopup .acc-foot .btn.danger:before,html body #listPopup .acc-foot
 .bulk-schedule-item{padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7fafd;min-width:0}
 .bulk-schedule-item b{display:block;font-size:16px;color:var(--d)}.bulk-schedule-item small{font-size:11px;color:var(--mut)}
 @media(max-width:520px){.bulkcalc-grid{grid-template-columns:1fr}.bulk-wide{grid-column:auto}.bulk-schedule-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<style id="dark-mode-final-fixes">
+/* ===== Chế độ Tối: đồng bộ tông navy cho popup/trang còn dùng màu sáng cứng ===== */
+html[data-theme="dark"]{
+  --dk-card:#0f1f3d;--dk-card2:#13264a;--dk-chip:#17335f;--dk-line:#2a4573;
+  --surface:#0f1f3d;--surface-alt:#13264a;--surface-hover:#17305a;--mut:#9db0cb;--d:#9fd2ff;--p:#17335f;
+}
+/* Nút Xóa cùng kiểu với nút khác (không còn viền/đáy đỏ lệch) */
+html body dialog .btn.danger,html body dialog .btn.danger.small,html body .view .btn.danger,html body .view .btn.danger.small{
+  background:var(--btn)!important;color:var(--danger)!important;text-shadow:none!important;
+  border:1px solid color-mix(in srgb,var(--danger) 45%,transparent)!important;
+  box-shadow:0 4px 0 var(--btnlip),0 10px 16px -6px var(--btnsh)!important;border-radius:16px!important}
+html body #recipeContent .recipe-footer .btn{min-height:44px;box-sizing:border-box}
+html[data-theme="dark"] .popup-close{background:var(--dk-chip)!important;color:var(--accent)!important;border:1px solid var(--dk-line)!important}
+
+/* Popup công thức */
+html[data-theme="dark"] #recipeDialog,html[data-theme="dark"] #recipeContent.modal,html[data-theme="dark"] .recipe-shell{background:#0c1a33!important;color:var(--ink)!important}
+html[data-theme="dark"] .recipe-title,html[data-theme="dark"] .recipe-section-title{color:var(--ink)!important}
+html[data-theme="dark"] .recipe-hero{background:var(--dk-card2)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .recipe-machine,html[data-theme="dark"] .recipe-count,html[data-theme="dark"] .recipe-qty{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .recipe-note{color:var(--ink2)!important}
+html[data-theme="dark"] .recipe-ingredient{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .recipe-ingredient-name{color:var(--ink)!important}
+html[data-theme="dark"] .recipe-footer{border-color:var(--dk-line)!important}
+
+/* Popup Food đã mở khóa */
+html[data-theme="dark"] #listPopup:has(.unlock-summary) .modal,html[data-theme="dark"] #listPopup:has(.unlock-summary) .popup-head{background:#0c1a33!important}
+html[data-theme="dark"] #listPopup .popup-head h2{color:var(--ink)!important}
+html[data-theme="dark"] .unlock-level-card{background:var(--dk-card2)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .unlock-level-card small{color:var(--ink2)!important}
+html[data-theme="dark"] .unlock-level-card strong{color:var(--accent)!important}
+html[data-theme="dark"] .unlock-count.unlocked{background:var(--dk-chip)!important;border-color:var(--dk-line)!important;color:var(--accent)!important}
+html[data-theme="dark"] .unlock-count.locked{background:#33270f!important;border-color:#6b5320!important;color:#f2c879!important}
+html[data-theme="dark"] .unlocked-head{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .locked-head{background:#33270f!important;color:#f2c879!important}
+html[data-theme="dark"] .unlocked-head .unlock-section-icon{background:#1f4175!important;color:var(--accent)!important}
+html[data-theme="dark"] .locked-head .unlock-section-icon{background:#4d3a14!important;color:#f2c879!important}
+html[data-theme="dark"] .unlock-section-head h3{color:inherit!important}
+html[data-theme="dark"] .unlock-section-head small{color:inherit!important;opacity:.85}
+html[data-theme="dark"] .unlock-food-card{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .unlock-food-main strong{color:var(--ink)!important}
+html[data-theme="dark"] .unlock-machine{color:var(--ink2)!important}
+html[data-theme="dark"] .unlock-level-pill{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .unlock-required-pill{background:#4d3a14!important;color:#f7d48f!important}
+html[data-theme="dark"] .unlock-note,html[data-theme="dark"] .unlock-empty{background:var(--dk-card2)!important;border-color:var(--dk-line)!important;color:var(--ink2)!important}
+html[data-theme="dark"] .unlock-note b{color:var(--ink)!important}
+
+/* Trang Tính số acc sản xuất */
+html[data-theme="dark"] .bulkcalc-note{background:var(--dk-card2)!important;border-color:var(--dk-line)!important;color:var(--ink2)!important}
+html[data-theme="dark"] .bulkcalc-note b{color:var(--ink)!important}
+html[data-theme="dark"] .bulkcalc-results .profit-result.highlight b{color:var(--accent)!important}
+html[data-theme="dark"] .bulk-schedule-status{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .bulk-schedule-status.warn{background:#33270f!important;color:#f2c879!important}
+html[data-theme="dark"] .bulk-schedule-item{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .bulk-schedule-item b{color:var(--ink)!important}
+html[data-theme="dark"] .bulk-schedule-item small{color:var(--ink2)!important}
+
+/* Popup chọn Food (Tính tiền Food) – cùng tông navy */
+html[data-theme="dark"] .money-picker-machine-group{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .money-picker-machine-toggle{background:var(--dk-card2)!important;color:var(--ink)!important}
+html[data-theme="dark"] .money-picker-machine-toggle:active{background:var(--surface-hover)!important}
+html[data-theme="dark"] .money-picker-machine-marker{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .money-picker-machine-label b{color:var(--ink)!important}
+html[data-theme="dark"] .money-picker-machine-label small{color:var(--ink2)!important}
+html[data-theme="dark"] .money-picker-machine-count{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .money-picker-machine-foods{background:#0c1a33!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .money-picker-machine-food-row{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .money-picker-machine-food-row>img{background:var(--tile)!important}
+html[data-theme="dark"] .money-picker-machine-food-copy b{color:var(--ink)!important}
+html[data-theme="dark"] .money-picker-machine-food-copy small,html[data-theme="dark"] .money-picker-machine-price label{color:var(--ink2)!important}
+html[data-theme="dark"] .money-picker-machine-price input{background:var(--field)!important;border-color:var(--dk-line)!important;color:var(--ink)!important}
+html[data-theme="dark"] .money-picker-machine-add{background:var(--dk-chip)!important;border-color:var(--dk-line)!important;color:var(--accent)!important}
+html[data-theme="dark"] .money-picker-machine-row-added{color:var(--accent)!important}
+html[data-theme="dark"] .money-picker-no-results{background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--ink2)!important}
+/* Tính tiền Food: các dòng đã chọn */
+html[data-theme="dark"] #v-moneycalc .moneycalc-workspace,html[data-theme="dark"] #v-moneycalc .money-food-row{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] #v-moneycalc .moneycalc-search{background:var(--dk-card2)!important;border-color:var(--dk-line)!important;color:var(--accent)!important}
+html[data-theme="dark"] #v-moneycalc .money-food-name img{background:var(--tile)!important}
+html[data-theme="dark"] #v-moneycalc .money-selected-badge,html[data-theme="dark"] #v-moneycalc .moneycalc-topline .calc-result-count{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] #v-moneycalc .money-price-input-wrap input,html[data-theme="dark"] #v-moneycalc .money-qty-control,html[data-theme="dark"] #v-moneycalc .money-food-field input{background:var(--field)!important;border-color:var(--dk-line)!important;color:var(--ink)!important}
+html[data-theme="dark"] #v-moneycalc .money-qty-control button{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] #v-moneycalc .money-price-line,html[data-theme="dark"] #v-moneycalc .money-line-total{border-color:var(--dk-line)!important}
+html[data-theme="dark"] #v-moneycalc .money-line-total b,html[data-theme="dark"] #v-moneycalc .money-price-input-wrap b{color:var(--ink)!important}
+html[data-theme="dark"] #v-moneycalc .money-line-total span,html[data-theme="dark"] #v-moneycalc .money-price-line,html[data-theme="dark"] #v-moneycalc .money-grand-total small{color:var(--ink2)!important}
+html[data-theme="dark"] #v-moneycalc .money-remove{background:#3a1d24!important;color:#ff9c91!important}
+html[data-theme="dark"] #v-moneycalc .money-grand-total{background:var(--dk-chip)!important;border-color:var(--dk-line)!important;color:var(--accent)!important}
+
+/* Khung ảnh: bỏ viền/nền sáng ở chế độ Tối */
+html[data-theme="dark"] .recipe-food-photo,html[data-theme="dark"] .recipe-ingredient-photo,html[data-theme="dark"] .unlock-food-photo,
+html[data-theme="dark"] .money-picker-card img,html[data-theme="dark"] .ingredient-compact-row img,html[data-theme="dark"] .plan-create-food>img,
+html[data-theme="dark"] .food-image-preview,html[data-theme="dark"] .ing-preview,html[data-theme="dark"] .inv-pick-image,
+html[data-theme="dark"] .timer-photo,html[data-theme="dark"] .calc-food-image,html[data-theme="dark"] .calc-total-image,
+html[data-theme="dark"] .food-board-picker-photo,html[data-theme="dark"] .food-board-plan-food img,html[data-theme="dark"] .plan-prep-row img{
+  background:var(--tile)!important;border:1px solid var(--dk-line)!important;box-shadow:none!important}
+html[data-theme="dark"] .food-board-picker-photo img,html[data-theme="dark"] .food-image-preview img{background:transparent!important;border:0!important}
+html[data-theme="dark"] .plan-prep-row,html[data-theme="dark"] .plan-prep-tab{background:var(--dk-card)!important;color:var(--ink)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .plan-prep-tab.active,html[data-theme="dark"] .plan-prep-row.is-checked{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .plan-prep-tab span{background:var(--dk-chip)!important}
+html[data-theme="dark"] body dialog .modal,html[data-theme="dark"] body dialog#listPopup,html[data-theme="dark"] body dialog#listPopup .modal{background:#0c1a33!important}
+html[data-theme="dark"] .food-board-search-wrap{background:var(--dk-card2)!important;border-color:var(--dk-line)!important;color:var(--ink2)!important}
+html[data-theme="dark"] .food-board-search-wrap input,html[data-theme="dark"] input.food-board-search{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
+html[data-theme="dark"] .food-board-search-count{color:var(--ink2)!important}
+html[data-theme="dark"] body dialog input.food-board-search{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
 </style>
