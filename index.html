@@ -2744,7 +2744,7 @@ function showToast(message, type = 'auto', duration = 3600) {
   }
   let resolvedType = type;
   if (resolvedType === 'auto') {
-    if (/lỗi|không thể|chưa có|chưa đủ|chưa chọn|chưa nhập|thất bại|trống|vượt|không hợp lệ|chặn|tồn tại|trùng|quá lớn/i.test(text)) {
+    if (/lỗi|không thể|chưa có|chưa đủ|chưa chọn|chưa nhập|thất bại|trống|vượt|không hợp lệ|chặn|tồn tại|đã được sử dụng|trùng|quá lớn/i.test(text)) {
       resolvedType = 'error';
     } else if (/cảnh báo|kiểm tra|hãy|cần|lưu ý|vui lòng/i.test(text)) {
       resolvedType = 'warn';
@@ -2757,6 +2757,10 @@ function showToast(message, type = 'auto', duration = 3600) {
   item.className = `toast-item ${resolvedType}`;
   item.innerHTML = `<span class="toast-icon">${icon}</span><div class="toast-body">${esc(text)}</div>`;
   container.appendChild(item);
+  if(container.showPopover&&document.querySelector('dialog[open]')){
+    container.setAttribute('popover','manual');
+    try{if(container.matches(':popover-open'))container.hidePopover();container.showPopover();}catch(e){}
+  }else if(container.hasAttribute('popover')){container.removeAttribute('popover');}
   while (container.children.length > 4) {
     container.firstElementChild.remove();
   }
@@ -4364,8 +4368,8 @@ let selectedAccountFilter = 'all';
 function openAccountDialog({account=null, preselectedRole='food'}={}) {
   editingAccountRoleId = account?.id || null;
   $('accountDialogTitle').textContent = account ? 'Thông tin tài khoản' : 'Thêm tài khoản';
-  $('accountDialogSubtitle').textContent = account ? `Cập nhật level, dung lượng kho và vai trò của ${account.name}. Số ô từng máy được cài riêng trong thẻ tài khoản.` : 'Nhập thông tin và chọn nhiệm vụ cho tài khoản Hay Day. Máy và số ô sẽ được thiết lập sau khi tạo acc.';
-  $('accountNameField').hidden = !!account;
+  $('accountDialogSubtitle').textContent = account ? `Cập nhật tên, level, dung lượng kho và vai trò của ${account.name}. Số ô từng máy được cài riêng trong thẻ tài khoản.` : 'Nhập thông tin và chọn nhiệm vụ cho tài khoản Hay Day. Máy và số ô sẽ được thiết lập sau khi tạo acc.';
+  $('accountNameField').hidden = false;
   $('accountDialogSubmit').textContent = account ? 'Lưu thay đổi' : 'Thêm tài khoản';
   $('accountNameInput').value = account?.name || '';
   $('accountLevelInput').value = account?.level ?? '';
@@ -4513,6 +4517,8 @@ function openAccountUnlockedFoods(accountId) {
     ${unknown.length?`<div class="unlock-note"><span>ⓘ</span><div><b>${unknown.length} Food chưa có Level mở khóa</b><small>Những Food này chưa được tính vào hai danh sách trên. Vào Kho → Sửa Food để bổ sung level.</small></div></div>`:''}`;
   $('listPopup').showModal();
 }
+const openAccountParts=new Set();
+function keepAccountPart(key,open){if(open)openAccountParts.add(key);else openAccountParts.delete(key);}
 function renderAccounts(renderForPopup=false) {
   if(!$('accountList'))return;
   db.accounts=db.accounts||[];
@@ -4537,33 +4543,37 @@ function renderAccounts(renderForPopup=false) {
       const ar=ready.filter(t=>t.accountId===a.id), rr=running.filter(t=>t.accountId===a.id);
       const productsReady=ar.reduce((n,t)=>n+(Number(t.completedQty)||Number(t.batchQty)||1),0);
       const next=rr.slice().sort((x,y)=>(x.nextItemAt||x.endsAt)-(y.nextItemAt||y.endsAt))[0];
-      const status=meta.kind==='food'?(ar.length?'<span class="status-ready">🔔 Cần thu hoạch</span>':rr.length?'<span class="status-running">⏳ Đang sản xuất</span>':'<span class="status-idle">○ Chưa có mẻ đang chạy</span>'):'<span class="status-idle">✓ Tài khoản đã sẵn sàng</span>';
-      let detailHtml = `<div class="account-purpose">${esc(meta.description||'Nhóm tài khoản tùy chỉnh.')}</div>`;
+      const level=Number(a.level)>0?Number(a.level):'Chưa nhập';
+      const cap=v=>v!==null&&v!==undefined&&v!==''?Number(v).toLocaleString('vi-VN'):'Chưa nhập';
+      const brief=meta.kind==='food'?(ar.length?`🔔 ${ar.length} mẻ cần thu hoạch`:rr.length?`⏳ ${rr.length} mẻ đang chạy`:'○ Chưa có mẻ đang chạy'):'';
+      let more='';
       if(meta.kind==='food'){
-        const foodStatus = ar.length
-          ? `<div class="muted account-note">${ar.map(t=>esc(t.foodName)+' × '+(t.completedQty||t.batchQty||1)).join(' · ')}</div><button class="btn primary small" style="margin-top:10px" onclick="collectAccount('${a.id}')">✓ Đã thu hoạch acc này</button>`
-          : next
-            ? `<div class="muted account-note">Món tiếp theo xong lúc ${new Date(next.nextItemAt||next.endsAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}: ${esc(next.foodName)}</div>`
-            : '<div class="muted account-note">Chưa có Food nào được giao cho tài khoản này.</div>';
-        detailHtml = `<div class="account-stats"><span class="account-stat">🔔 ${ar.length} mẻ chờ thu hoạch</span><span class="account-stat">📦 ${productsReady} sản phẩm sẵn sàng</span><span class="account-stat">⏳ ${rr.length} mẻ đang chạy</span></div>
-          <details class="account-machine-settings"><summary>🏭 Cấu hình máy & ô sản xuất <small>(${db.machines.filter(m=>accountMachineUnlockInfo(a,m).eligible).length} máy đã mở khóa theo Level)</small></summary><div class="muted" style="margin-top:8px;font-size:12px">Máy được mở khóa tự động theo Level của tài khoản. Chỉ cần nhập số ô sản xuất thực tế cho từng máy đã mở khóa.</div>${renderAccountMachineSettings(a)}</details>${foodStatus}`;
+        const note=ar.length?ar.map(t=>esc(t.foodName)+' × '+(t.completedQty||t.batchQty||1)).join(' · '):next?`Món tiếp theo xong lúc ${new Date(next.nextItemAt||next.endsAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}: ${esc(next.foodName)}`:'';
+        more=`<div class="account-stats"><span class="account-stat">🔔 ${ar.length} mẻ chờ thu hoạch</span><span class="account-stat">📦 ${productsReady} sản phẩm sẵn sàng</span><span class="account-stat">⏳ ${rr.length} mẻ đang chạy</span></div>${note?`<div class="muted account-note">${note}</div>`:''}
+          <details class="account-machine-settings" ${openAccountParts.has('m'+a.id)?'open':''} ontoggle="keepAccountPart('m${a.id}',this.open)"><summary>🏭 Cấu hình máy & ô sản xuất <small>(${db.machines.filter(m=>accountMachineUnlockInfo(a,m).eligible).length} máy đã mở khóa theo Level)</small></summary><div class="muted" style="margin-top:8px;font-size:12px">Máy được mở khóa tự động theo Level của tài khoản.</div>${renderAccountMachineSettings(a)}</details>`;
       }
-      const levelInfo=`<div class="account-stats"><span class="account-stat">⭐ Level ${Number(a.level)>0?Number(a.level):'Chưa nhập'}</span><span class="account-stat">📦 Barn: ${a.barnCapacity!==null&&a.barnCapacity!==undefined&&a.barnCapacity!==''?Number(a.barnCapacity).toLocaleString('vi-VN'):'Chưa nhập'}</span><span class="account-stat">🌾 Silo: ${a.siloCapacity!==null&&a.siloCapacity!==undefined&&a.siloCapacity!==''?Number(a.siloCapacity).toLocaleString('vi-VN'):'Chưa nhập'}</span><button class="btn soft small" type="button" onclick="openAccountUnlockedFoods('${a.id}')">🍞 Xem Food đã mở khóa</button></div>`;
-      return `<article class="account-card ${meta.className}">
-        <div class="account-card-head"><div class="account-name-wrap"><div class="account-avatar">${meta.icon||'🗂️'}</div><div class="account-name"><b>${esc(a.name)}</b><span>${status}</span></div></div>
-        <div class="account-actions"><button class="btn plain small" onclick="renameAccount('${a.id}')">Đổi tên</button><button class="btn soft small" onclick="changeAccountRole('${a.id}')">Thông tin acc</button><button class="btn danger small" onclick="deleteAccount('${a.id}')">Xóa</button></div></div>
-        ${levelInfo}
-        ${detailHtml}
+      return `<article class="acc-mini">
+        <details ${openAccountParts.has(a.id)?'open':''} ontoggle="keepAccountPart('${a.id}',this.open)">
+          <summary><span class="acc-ico">${meta.icon||'🗂️'}</span><span class="acc-text"><b>${esc(a.name)}</b><small>Lv.${level}${brief?' · '+brief:''}</small></span><span class="acc-arrow">▾</span></summary>
+          <div class="acc-body">
+            <div class="account-stats"><span class="account-stat">📦 Barn: ${cap(a.barnCapacity)}</span><span class="account-stat">🌾 Silo: ${cap(a.siloCapacity)}</span><button class="btn soft small" type="button" onclick="openAccountUnlockedFoods('${a.id}')">🍞 Food đã mở khóa</button></div>
+            ${more}
+            <div class="acc-foot"><button class="btn soft small" type="button" onclick="changeAccountRole('${a.id}')">Sửa</button><button class="btn danger small" type="button" onclick="deleteAccount('${a.id}')">Xóa</button></div>
+          </div>
+        </details>
+        ${meta.kind==='food'&&ar.length?`<div class="acc-quick"><button class="btn primary small" type="button" onclick="collectAccount('${a.id}')">✓ Đã thu hoạch acc này</button></div>`:''}
       </article>`;
     }).join('');
-    const showEmpty=selectedAccountFilter!=='harvest'||cards;
-    if(selectedAccountFilter==='harvest'&&!cards)return '';
-    return `<section class="account-group ${meta.className}"><header class="account-group-head"><div class="account-group-title"><span class="group-icon">${meta.icon||'🗂️'}</span><div><h2>${esc(meta.label)}</h2><p>${esc(descriptions[meta.kind]||meta.description||'Nhóm tài khoản tùy chỉnh.')}</p></div></div><div class="account-group-tools"><span class="group-count">${group.length} tài khoản</span><button class="btn soft small" onclick="addAccount('${esc(role)}')">＋ Thêm acc</button></div></header>
-      <div class="account-group-body">${cards||`<div class="account-group-empty"><span>${meta.icon||'🗂️'}</span><div><b>${selectedAccountFilter==='harvest'?'Không có acc nào cần thu hoạch':`Chưa có tài khoản ${esc(meta.label.toLowerCase())}`}</b><p>${esc(meta.description||'Thêm tài khoản vào nhóm này để bắt đầu quản lý.')}</p></div><button class="btn plain small" onclick="addAccount('${esc(role)}')">＋ Tạo tài khoản</button></div>`}</div></section>`;
-  }).join('')+(selectedAccountFilter==='harvest'&&!ready.length?'<div class="empty">Hiện không có tài khoản nào cần thu hoạch.</div>':'')+(selectedAccountFilter==='all'&&!db.accounts.length?`<div class="account-first-use"><span>👋</span><div><b>Bắt đầu thiết lập hệ thống tài khoản</b><p>Hãy tạo tài khoản theo từng nhóm ở trên.</p></div></div>`:'');
+    return cards?`<section class="account-group ${meta.className}"><div class="acc-title">${meta.icon||'🗂️'} ${esc(meta.label)} · ${(cards.match(/<article class="acc-mini">/g)||[]).length}</div>${cards}</section>`:'';
+  }).join('');
+  const emptyText=selectedAccountFilter==='harvest'?'Hiện không có tài khoản nào cần thu hoạch.':'Chưa có tài khoản.';
+  const listHtml=accountHtml||`<div class="empty">${emptyText}</div>`;
   // Trang chính luôn gọn: danh sách chỉ được hiển thị trong popup khi người dùng bấm một ô.
   $('accountList').innerHTML='';
-  if(renderForPopup || ($('listPopup')?.open && $('listPopup').dataset.contentType==='accounts')) $('listPopupContent').innerHTML=accountHtml;
+  if(renderForPopup || ($('listPopup')?.open && $('listPopup').dataset.contentType==='accounts')){
+    $('listPopupContent').innerHTML=listHtml;
+    const tt=$('listPopupTitle');tt.textContent=tt.textContent.replace(/\(\d+\)$/,'('+(selectedAccountFilter==='harvest'?ready.length:db.accounts.length)+')');
+  }
 }
 function collectAccount(accountId) {
   const list=(db.activeTimers||[]).filter(t=>t.accountId===accountId&&t.status==='done');
@@ -5682,6 +5692,10 @@ $('accountForm').addEventListener('submit', event => {
       alert('Acc đang có mẻ Food chạy hoặc chờ thu hoạch. Hãy thu hoạch/xử lý các mẻ trước khi đổi vai trò.');
       return;
     }
+    const newName = $('accountNameInput').value.trim();
+    if (!newName) { $('accountNameInput').focus(); alert('Tên tài khoản không được để trống.'); return; }
+    if (db.accounts.some(a=>a.id!==account.id&&a.name.toLowerCase()===newName.toLowerCase())) { alert('Tên này đã được sử dụng.'); $('accountNameInput').focus(); return; }
+    if (newName!==account.name) { account.name = newName; (db.activeTimers||[]).filter(t=>t.accountId===account.id).forEach(t=>t.accountName=newName); }
     account.role = role;
     account.level = $('accountLevelInput').value === '' ? null : Math.max(1, Number($('accountLevelInput').value)||1);
     account.barnCapacity = $('accountBarnInput').value === '' ? null : Math.max(0, Number($('accountBarnInput').value)||0);
@@ -6545,6 +6559,29 @@ html body .view .vip-hero em{font-style:normal;color:var(--ink2);font-size:13px}
   scan(document.body);
 })();
 </script>
+<style id="acc-compact">
+html body #listPopup .account-group.account-group{margin:0 0 14px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+html body #listPopup .acc-title{margin:0 2px 7px;font-size:13px;font-weight:800;color:var(--ink2)}
+html body #listPopup .acc-mini{margin:0 0 8px;border:1px solid var(--line);border-radius:16px;background:var(--inner);overflow:hidden}
+.acc-mini summary{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;list-style:none}
+.acc-mini summary::-webkit-details-marker{display:none}
+.acc-mini .acc-ico{font-size:22px;flex:none}
+.acc-mini .acc-text{flex:1;min-width:0}
+.acc-mini .acc-text b{display:block;overflow-wrap:anywhere;color:var(--ink)}
+.acc-mini .acc-text small{display:block;margin-top:2px;color:var(--ink2);font-size:12px}
+.acc-mini .acc-arrow{flex:none;color:var(--accent);transition:transform .2s}
+.acc-mini details[open]>summary .acc-arrow{transform:rotate(180deg)}
+.acc-body{padding:10px 12px 12px;border-top:1px solid var(--line)}
+.acc-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.acc-quick{padding:0 12px 12px}
+.acc-quick .btn{width:100%}
+html body #listPopup .account-machine-settings{border-color:var(--line)!important}
+html body #listPopup .acc-foot .btn{border-radius:14px!important}
+html body #listPopup .acc-foot .btn.danger{background:var(--btn)!important;color:var(--danger)!important;border:1px solid color-mix(in srgb,var(--danger) 45%,transparent)!important;box-shadow:0 4px 0 var(--btnlip),0 10px 16px -6px var(--btnsh)!important;text-shadow:none!important}
+html body #listPopup .acc-foot .btn.danger:before,html body #listPopup .acc-foot .btn.danger:after{display:none!important}
+#toastContainer[popover]{inset:auto 24px 24px auto;width:auto;height:auto;margin:0;border:0;padding:0;background:transparent;overflow:visible}
+@media(max-width:760px){#toastContainer[popover]{inset:auto 14px calc(74px + env(safe-area-inset-bottom)) 14px}}
+</style>
 </body>
 </html>
 
