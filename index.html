@@ -3291,7 +3291,7 @@ function openMachinesPopup() {
   $('listPopupContent').innerHTML = db.machines.length ? `
     <div class="machine-grid">
       ${machinesByUnlockLevel().map(m => `
-        <div class="machine machine-clickable" onclick="listPopup.close(); openMachineFoodsPopup('${m.id}')">
+        <div class="machine machine-clickable" data-name="${esc(m.name||'')}" data-level="${Number.isFinite(machineUnlockLevel(m))?machineUnlockLevel(m):''}" data-qty="${db.foods.filter(f=>f.machineId===m.id).length}" onclick="listPopup.close(); openMachineFoodsPopup('${m.id}')">
           <img src="${img(m.image)}">
           <h3>${esc(m.name)}</h3>
           <span class="muted">${db.foods.filter(f=>f.machineId===m.id).length} món ↗</span>
@@ -3305,13 +3305,29 @@ function openMachinesPopup() {
   $('listPopup').showModal();
 }
 
+function foodSortAttrs(f){
+  const order=machinesByUnlockLevel();
+  const mi=order.findIndex(m=>m.id===f.machineId);
+  return `data-name="${esc(f.name||'')}" data-level="${Number(f.unlockLevel)>0?Number(f.unlockLevel):''}" data-morder="${mi<0?9999:mi}"`;
+}
+function refreshOpenListPopup(){
+  const p=$('listPopup');if(!p||!p.open)return;
+  const t=p.dataset.contentType;
+  try{
+    if(t==='foods')renderFoodsPopupContent();
+    else if(t==='machine-foods')renderMachineFoodsPopupContent(p.dataset.machineId);
+    else if(t==='food-board-picker'){const free=(db.foods||[]).some(f=>!(db.foodBoard||[]).some(id=>String(id)===String(f.id)));if(free&&(db.foodBoard||[]).length<30)openFoodBoardPicker(true);else p.close();}
+    else if(t==='money-food-picker')renderMoneyFoodPickerContent(undefined,true);
+    else if(t==='account-foods'&&p.dataset.accountId)openAccountUnlockedFoods(p.dataset.accountId);
+  }catch(e){console.warn(e);}
+}
 function renderFoodsPopupContent() {
   // Luôn dựng danh sách từ db hiện tại để tên Food vừa sửa xuất hiện ngay.
   $('listPopupTitle').textContent = 'Tất cả Food (' + db.foods.length + ')';
   $('listPopupContent').innerHTML = db.foods.length ? `
     <div class="grid">
       ${db.foods.map(f => `
-        <div class="food compact-food" onclick="showRecipe('${f.id}')">
+        <div class="food compact-food" ${foodSortAttrs(f)} onclick="showRecipe('${f.id}')">
           <img src="${img(f.image)}" alt="${esc(f.name)}">
           <h3>${esc(f.name)}</h3>
           <span class="food-level ${Number(f.unlockLevel)>0?'':'unknown'}">${Number(f.unlockLevel)>0?`🔓 Mở ở Lv.${Number(f.unlockLevel)}`:'Chưa có thông tin Lv'}</span>
@@ -3366,7 +3382,7 @@ function renderMachineFoodsPopupContent(machineId) {
     ${foods.length ? `
       <div class="grid">
         ${foods.map(f => `
-          <div class="food compact-food" onclick="showRecipe('${f.id}')">
+          <div class="food compact-food" ${foodSortAttrs(f)} onclick="showRecipe('${f.id}')">
             <img src="${img(f.image)}" alt="${esc(f.name)}">
             <h3>${esc(f.name)}</h3>
             <span class="food-level ${Number(f.unlockLevel)>0?'':'unknown'}">${Number(f.unlockLevel)>0?`🔓 Mở ở Lv.${Number(f.unlockLevel)}`:'Chưa có thông tin Lv'}</span>
@@ -3399,12 +3415,13 @@ function openIngredientsPopup() {
     });
   });
   const ings = [...ingMap.values()];
+  ings.forEach(i=>{const k=i.name.trim().toLowerCase();i.uses=db.foods.filter(f=>(f.ingredients||[]).some(x=>String(x.name||'').trim().toLowerCase()===k)).length;});
 
   $('listPopupTitle').textContent = 'Danh sách Nguyên liệu (' + ings.length + ')';
   $('listPopupContent').innerHTML = ings.length ? `
     <div class="ingredient-compact-list">
       ${ings.map(i => `
-        <div class="ingredient-compact-row">
+        <div class="ingredient-compact-row" data-name="${esc(i.name)}" data-qty="${i.uses||0}">
           <img src="${img(i.image)}" alt="${esc(i.name)}">
           <span>${esc(i.name)}</span>
         </div>
@@ -3855,7 +3872,7 @@ function openFoodBoardPicker(keepScroll=false){
   const cards=matched.map(f=>{
     const machineName=db.machines.find(m=>m.id===f.machineId)?.name||'Chưa phân loại';
     const note=String(db.foodBoardNotes[f.id]||'');
-    return `<article class="food-board-picker-item" data-food-id="${esc(String(f.id))}" data-machine-name="${esc(machineName)}" onclick="addFoodBoardItem(this.dataset.foodId)" role="button" tabindex="0" aria-label="Thêm ${esc(f.name)} vào bảng" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addFoodBoardItem(this.dataset.foodId)}">
+    return `<article class="food-board-picker-item" data-food-id="${esc(String(f.id))}" data-machine-name="${esc(machineName)}" ${foodSortAttrs(f)} onclick="addFoodBoardItem(this.dataset.foodId)" role="button" tabindex="0" aria-label="Thêm ${esc(f.name)} vào bảng" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();addFoodBoardItem(this.dataset.foodId)}">
       <div class="food-board-picker-photo"><img src="${img(f.image)}" alt="${esc(f.name)}" loading="lazy"></div>
       <div class="food-board-picker-item-copy"><b>${esc(f.name)}</b><small>${esc(machineName)}</small></div>
       ${note?`<div class="food-board-picker-note-preview">📝 ${esc(note)}</div>`:''}
@@ -4094,12 +4111,7 @@ $('foodForm').addEventListener('submit', e => {
   ingredients.forEach(item=>{if(item.image)syncIngredientImage(item.name,item.image);});
   $('foodDialog').close();
   save();
-  const machinePopup = $('listPopup');
-  if (machinePopup?.open && machinePopup.dataset.contentType === 'machine-foods' && machinePopup.dataset.machineId) {
-    renderMachineFoodsPopupContent(machinePopup.dataset.machineId);
-  } else if (machinePopup?.open && machinePopup.dataset.contentType === 'foods') {
-    renderFoodsPopupContent();
-  }
+  refreshOpenListPopup();
 });
 
 function showRecipe(id) {
@@ -4146,10 +4158,11 @@ function deleteFood(id) {
   const warning=`Xóa Food “${food.name}”?\n${linkedTimers?`• Có ${linkedTimers} timer đang chạy (timer sẽ được giữ lại).\n`:''}Thao tác này có thể hoàn tác bằng Undo.`;
   if (!confirm(warning)) return;
   db.foods = db.foods.filter(f => f.id !== id);
+  if(Array.isArray(db.foodBoard))db.foodBoard=db.foodBoard.filter(x=>String(x)!==String(id));
+  if(typeof moneyFoodSelection==='object'&&moneyFoodSelection)delete moneyFoodSelection[id];
   save();
   recipeDialog.close();
-  const popup=$('listPopup');
-  if(popup?.open && popup.dataset.contentType==='foods') renderFoodsPopupContent();
+  refreshOpenListPopup();
 }
 
 function openMachine(id) {
@@ -4486,7 +4499,7 @@ function openAccountUnlockedFoods(accountId) {
         <b>${unlocked.length}</b>
       </div>
       ${unlocked.length?`<div class="unlock-food-list">${unlocked.map(f=>`
-        <article class="unlock-food-card">
+        <article class="unlock-food-card" ${foodSortAttrs(f)}>
           <div class="unlock-food-identity">
             <img class="unlock-food-photo" src="${img(f.image)}" alt="${esc(f.name)}" loading="lazy">
             <div class="unlock-food-main">
@@ -4503,7 +4516,7 @@ function openAccountUnlockedFoods(accountId) {
         <b>${locked.length}</b>
       </div>
       ${locked.length?`<div class="unlock-food-list">${locked.map(f=>`
-        <article class="unlock-food-card locked-food-card">
+        <article class="unlock-food-card locked-food-card" ${foodSortAttrs(f)}>
           <div class="unlock-food-identity">
             <img class="unlock-food-photo" src="${img(f.image)}" alt="${esc(f.name)}" loading="lazy">
             <div class="unlock-food-main">
@@ -4703,7 +4716,7 @@ function openInventoryStatPopup(type){
   const accountRows=(a,filtered=rows.filter(x=>String(x.accountId||'')===String(a.id)))=>{
     const total=filtered.reduce((n,x)=>n+qty(x),0);
     const active=filtered.filter(x=>qty(x)>0);
-    return `<div class="inventory-account-card" style="padding:13px">
+    return `<div class="inventory-account-card" data-name="${esc(a.name)}" data-qty="${total}" style="padding:13px">
       <div class="row between wrap"><div><b>👤 ${esc(a.name)}</b><div class="muted">${esc(roleName(a))}</div></div><b style="color:var(--d)">${total.toLocaleString('vi-VN')} tổng tồn</b></div>
       <div class="inventory-account-summary"><span class="inventory-summary-chip">${filtered.length} nguyên liệu theo dõi</span><span class="inventory-summary-chip">${active.length} loại có tồn</span><span class="inventory-summary-chip">${filtered.filter(x=>qty(x)<Number(x.minQty||0)).length} loại thiếu</span></div>
       ${active.length?`<div style="margin-top:10px">${active.map(x=>`<div class="row between" style="padding:7px 0;border-top:1px solid var(--line)"><span>${esc(x.name)}</span><b>${qty(x).toLocaleString('vi-VN')}</b></div>`).join('')}</div>`:'<div class="muted" style="margin-top:9px">Chưa có nguyên liệu tồn kho.</div>'}
@@ -4715,7 +4728,7 @@ function openInventoryStatPopup(type){
     body=accounts.length?accounts.map(a=>accountRows(a)).join(''):'<div class="empty">Chưa có Farm nào. Hãy thêm tài khoản trong mục Tài khoản.</div>';
   }else if(type==='ingredients'){
     title=`Các loại nguyên liệu (${catalog.length})`;description='Chọn nguyên liệu để xem những Farm đang giữ và số lượng tại từng acc.';
-    body=catalog.length?catalog.map(item=>{const matches=rows.filter(x=>ingredientKey(x.name)===ingredientKey(item.name));const total=matches.reduce((n,x)=>n+qty(x),0);const holders=matches.filter(x=>qty(x)>0);return `<div class="inventory-summary-item"><div class="inventory-emoji">${inventoryImage(item.image)}</div><div class="inventory-summary-copy"><b>${esc(item.name)}</b><small>${holders.length} acc có tồn · ${matches.length} kho đã thiết lập</small></div><div class="inventory-total">${total.toLocaleString('vi-VN')}<small>Tổng số lượng</small></div></div>${holders.length?`<div class="muted" style="padding:0 4px 10px">${holders.map(x=>`${esc(accountName(x.accountId))}: <b>${qty(x).toLocaleString('vi-VN')}</b>`).join('　·　')}</div>`:''}`}).join(''):'<div class="empty">Chưa có nguyên liệu trong danh mục.</div>';
+    body=catalog.length?catalog.map(item=>{const matches=rows.filter(x=>ingredientKey(x.name)===ingredientKey(item.name));const total=matches.reduce((n,x)=>n+qty(x),0);const holders=matches.filter(x=>qty(x)>0);return `<div class="inventory-summary-entry" data-name="${esc(item.name)}" data-qty="${total}"><div class="inventory-summary-item"><div class="inventory-emoji">${inventoryImage(item.image)}</div><div class="inventory-summary-copy"><b>${esc(item.name)}</b><small>${holders.length} acc có tồn · ${matches.length} kho đã thiết lập</small></div><div class="inventory-total">${total.toLocaleString('vi-VN')}<small>Tổng số lượng</small></div></div>${holders.length?`<div class="muted" style="padding:0 4px 10px">${holders.map(x=>`${esc(accountName(x.accountId))}: <b>${qty(x).toLocaleString('vi-VN')}</b>`).join('　·　')}</div>`:''}</div>`}).join(''):'<div class="empty">Chưa có nguyên liệu trong danh mục.</div>';
   }else{
     let filtered=rows;
     if(type==='stocked')filtered=rows.filter(x=>qty(x)>0);
@@ -5844,7 +5857,7 @@ function renderMoneyFoodPickerContent(query,keepScroll=false){
       const cards=group.foods.map(f=>{
         const added=selected.has(f.id);
         const price=Math.max(0,Number(f.unitPrice)||0);
-        return `<div class="money-picker-machine-food-row">
+        return `<div class="money-picker-machine-food-row" ${foodSortAttrs(f)}>
           <img src="${img(f.image)}" alt="${esc(f.name)}">
           <div class="money-picker-machine-food-copy">
             <b>${esc(f.name)}</b>
@@ -5858,7 +5871,9 @@ function renderMoneyFoodPickerContent(query,keepScroll=false){
           <button id="moneyPickerAdd_${esc(String(f.id))}" class="money-picker-machine-add" type="button" aria-label="Thêm ${esc(f.name)}" title="Thêm Food" ${added?'disabled':''} onmousedown="event.preventDefault()" onclick="addMoneyFood('${esc(f.id)}')">${added?'✓':'＋'}</button>
         </div>`;
       }).join('');
-      return `<section class="money-picker-machine-group ${open?'is-open':''}">
+      const gLv=group.foods.map(f=>Number(f.unlockLevel)).filter(n=>n>0);
+      const gMi=machinesByUnlockLevel().findIndex(m=>m.id===group.id);
+      return `<section class="money-picker-machine-group ${open?'is-open':''}" data-name="${esc(group.name)}" data-level="${gLv.length?Math.min(...gLv):''}" data-morder="${gMi<0?9999:gMi}">
         <button type="button" class="money-picker-machine-toggle" aria-expanded="${open}" onclick="toggleMoneyPickerMachine('${esc(String(group.id))}')">
           <span class="money-picker-machine-marker">▸</span>
           <span class="money-picker-machine-label"><b>${esc(group.name)}</b><small>${group.foods.length} Food</small></span>
@@ -6868,3 +6883,79 @@ html[data-theme="dark"] .food-board-search-wrap input,html[data-theme="dark"] in
 html[data-theme="dark"] .food-board-search-count{color:var(--ink2)!important}
 html[data-theme="dark"] body dialog input.food-board-search{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
 </style>
+
+<style id="list-sort-style">
+#listSortBar{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#listSortBar[hidden]{display:none!important}
+#listSortBar label{font-size:12px;font-weight:700;color:var(--mut,#578cbd);white-space:nowrap}
+#listSortBar select{flex:1;min-width:0;max-width:240px;padding:9px 12px;border-radius:12px;font:inherit;font-size:14px;border:1px solid var(--line);background:var(--field,#fff);color:var(--ink)}
+html[data-theme="dark"] #listSortBar select{background:#13264a;border-color:#2a4573;color:var(--ink)}
+</style>
+<script id="list-sort-js">
+(function(){
+  var LABEL={machine:'Theo máy',level:'Theo cấp',name:'Theo tên',qtyDesc:'Số lượng giảm',qtyAsc:'Số lượng tăng'};
+  var FOODS=['machine','level','name'];
+  var CFG={
+    'foods':{items:'.food.compact-food',opts:FOODS,def:'machine'},
+    'machine-foods':{items:'.food.compact-food',opts:['level','name'],def:'level'},
+    'machines':{items:'.machine.machine-clickable',opts:['level','name','qtyDesc','qtyAsc'],def:'level',qtyLabel:1},
+    'ingredients':{items:'.ingredient-compact-row',opts:['name','qtyDesc','qtyAsc'],def:'name'},
+    'account-foods':{items:'.unlock-food-card',opts:FOODS,def:'machine'},
+    'food-board-picker':{items:'.food-board-picker-item',opts:FOODS,def:'machine'},
+    'money-food-picker':{items:'.money-picker-machine-food-row',groups:'.money-picker-machine-group',opts:FOODS,def:'machine'},
+    'inventory-summary':{items:'.inventory-summary-entry,.inventory-account-card',opts:['name','qtyDesc','qtyAsc'],def:'name'}
+  };
+  var state={};
+  var content=document.getElementById('listPopupContent'),popup=document.getElementById('listPopup');
+  if(!content||!popup)return;
+  var bar=document.createElement('div');bar.id='listSortBar';bar.hidden=true;
+  bar.innerHTML='<label for="listSortSelect">Sắp xếp</label><select id="listSortSelect"></select>';
+  content.parentNode.insertBefore(bar,content);
+  var sel=bar.querySelector('select'),barType='';
+  function num(v,empty){var n=parseFloat(v);return isNaN(n)?empty:n;}
+  function cmp(mode){
+    return function(a,b){
+      var d=a.dataset,e=b.dataset,r=0;
+      var nm=(d.name||'').localeCompare(e.name||'','vi');
+      if(mode==='machine'){r=num(d.morder,9999)-num(e.morder,9999)||num(d.level,Infinity)-num(e.level,Infinity)||nm;}
+      else if(mode==='level'){var x=num(d.level,Infinity),y=num(e.level,Infinity);r=x===y?nm:(x<y?-1:1);}
+      else if(mode==='name'){r=nm;}
+      else if(mode==='qtyDesc'){r=num(e.qty,0)-num(d.qty,0)||nm;}
+      else if(mode==='qtyAsc'){r=num(d.qty,0)-num(e.qty,0)||nm;}
+      return r;
+    };
+  }
+  function reorder(list,mode){
+    if(list.length<2)return;
+    var parent=list[0].parentNode,ref=list[list.length-1].nextSibling;
+    list.slice().sort(cmp(mode)).forEach(function(el){parent.insertBefore(el,ref);});
+  }
+  function apply(){
+    var type=popup.dataset.contentType,cfg=CFG[type];
+    mo.disconnect();
+    try{
+      if(!cfg||!popup.open&&!content.children.length){bar.hidden=true;return;}
+      if(!cfg){bar.hidden=true;return;}
+      if(barType!==type){
+        barType=type;
+        sel.innerHTML=cfg.opts.map(function(o){return '<option value="'+o+'">'+LABEL[o]+'</option>';}).join('');
+      }
+      var mode=state[type]||cfg.def;if(cfg.opts.indexOf(mode)<0)mode=cfg.def;
+      sel.value=mode;
+      var has=content.querySelector(cfg.items);
+      bar.hidden=!has;
+      if(!has)return;
+      // gom theo phần tử cha để chỉ sắp xếp trong từng nhóm
+      var groups=new Map();
+      content.querySelectorAll(cfg.items).forEach(function(el){var k=el.parentNode;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(el);});
+      groups.forEach(function(list){reorder(list,mode);});
+      if(cfg.groups)reorder([].slice.call(content.querySelectorAll(cfg.groups)),mode);
+    }finally{mo.takeRecords();mo.observe(content,{childList:true,subtree:true});}
+  }
+  var mo=new MutationObserver(function(){apply();});
+  sel.addEventListener('change',function(){state[popup.dataset.contentType]=sel.value;apply();});
+  popup.addEventListener('close',function(){if(!popup.open)bar.hidden=true;});
+  mo.observe(content,{childList:true,subtree:true});
+  apply();
+})();
+</script>
