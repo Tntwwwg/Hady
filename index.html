@@ -2293,16 +2293,20 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
 <body>
 
 <header class="top">
-  <div class="topin">
-    <div>
-      <div class="brand">🍉 HD FOOD</div>
-      <div class="tag">FOOD & PRODUCTION MANAGER</div>
+  <div class="topin hd-topin">
+    <div class="hd-brand">
+      <svg class="hd-logo" width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path d="M4 15a15 15 0 0 0 30 0z" fill="#e8445a"/><path d="M4 15a15 15 0 0 0 30 0" fill="none" stroke="#3aa655" stroke-width="3" stroke-linecap="round"/><circle class="hd-seed" cx="14" cy="21" r="1.4"/><circle class="hd-seed" cx="19" cy="24" r="1.4"/><circle class="hd-seed" cx="24" cy="21" r="1.4"/></svg>
+      <div class="hd-brandtext">
+        <div class="brand">HD FOOD</div>
+        <div class="tag">Food &amp; Production</div>
+      </div>
     </div>
-    <div class="row wrap" style="justify-content:flex-end">
-      <button class="btn soft small" id="themeToggleBtn" type="button" onclick="toggleTheme()" title="Chuyển giao diện Sáng / Tối">🌙 Tối</button>
-      <button class="btn soft small" id="undoBtn" onclick="undoLastChange()" disabled title="Hoàn tác thay đổi gần nhất">↶ Undo</button>
-      <div class="pill" id="syncStatus">● Lưu trên thiết bị</div>
+    <div class="hd-actions">
+      <button class="hd-ib" id="themeToggleBtn" type="button" onclick="toggleTheme()" title="Chuyển giao diện Sáng / Tối" aria-label="Chuyển sang giao diện Tối"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+      <button class="hd-ib" id="undoBtn" type="button" onclick="undoLastChange()" disabled title="Hoàn tác thay đổi gần nhất" aria-label="Hoàn tác"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+      <button class="hd-ib hd-sound-toggle" id="soundToggleBtn" type="button" aria-pressed="false" title="Âm thanh: Tắt" aria-label="Bật âm thanh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg></button>
     </div>
+    <div class="hd-sync" role="status"><span id="syncStatus">Lưu trên thiết bị</span></div>
   </div>
 </header>
 
@@ -2684,7 +2688,13 @@ function applyTheme(theme) {
   const isDark = theme === 'dark';
   document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
   const btn = document.getElementById('themeToggleBtn');
-  if (btn) btn.textContent = isDark ? '☀️ Sáng' : '🌙 Tối';
+  if (btn) {
+    const ic = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+    btn.innerHTML = isDark
+      ? ic + '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+      : ic + '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+    btn.setAttribute('aria-label', isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối');
+  }
 }
 function toggleTheme() {
   const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -2984,13 +2994,13 @@ async function compactDatabaseImages(){
   return compactingStorage;
 }
 async function persistDbSafely(payload){
-  try{localStorage.setItem('hayday-v1',payload);lastPersisted=payload;const st=$('syncStatus');if(st)st.textContent='● Đã lưu trên thiết bị';if(cloudSyncReady&&!cloudApplyingRemote)scheduleCloudSync();return true;}
+  try{localStorage.setItem('hayday-v1',payload);lastPersisted=payload;const st=$('syncStatus');if(st)st.textContent='Đã lưu trên thiết bị';if(cloudSyncReady&&!cloudApplyingRemote)scheduleCloudSync();return true;}
   catch(firstError){
     try{
       const compact=await compactDatabaseImages();
       localStorage.setItem('hayday-v1',compact);
       lastPersisted=compact;
-      const st=$('syncStatus');if(st)st.textContent='● Đã lưu (đã tối ưu ảnh)';if(cloudSyncReady&&!cloudApplyingRemote)scheduleCloudSync();
+      const st=$('syncStatus');if(st)st.textContent='Đã lưu (đã tối ưu ảnh)';if(cloudSyncReady&&!cloudApplyingRemote)scheduleCloudSync();
       return true;
     }catch(secondError){
       try{
@@ -3011,7 +3021,7 @@ async function persistDbSafely(payload){
         visit(db);await Promise.all(tasks);
         const reduced=JSON.stringify(db);
         localStorage.setItem('hayday-v1',reduced);lastPersisted=reduced;
-        const st=$('syncStatus');if(st)st.textContent='● Đã lưu (đã dọn dữ liệu cũ)';if(cloudSyncReady&&!cloudApplyingRemote)scheduleCloudSync();
+        const st=$('syncStatus');if(st)st.textContent='Đã lưu (đã dọn dữ liệu cũ)';if(cloudSyncReady&&!cloudApplyingRemote)scheduleCloudSync();
         return true;
       }catch(finalError){
         const st=$('syncStatus');if(st)st.textContent='⚠ Bộ nhớ trình duyệt đã đầy';
@@ -5453,22 +5463,21 @@ calculateProfit();
       setTimeout(()=>el.remove(),3400);
     }
   };
+  const SI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/>';
+  const ICON_OFF=SI+'<path d="m16 9 5 6M21 9l-5 6"/></svg>';
+  const ICON_ON=SI+'<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
   const install=()=>{
-    const topin=document.querySelector('.topin');
-    if(topin&&!document.querySelector('.hd-sound-toggle')){
-      const toggle=document.createElement('button');
-      toggle.type='button';toggle.className='hd-sound-toggle';
-      toggle.setAttribute('aria-pressed','false');
-      toggle.setAttribute('aria-label','Bật hoặc tắt âm thanh giao diện');
-      toggle.innerHTML='<span aria-hidden="true">🔇</span><span>Âm thanh</span>';
-      toggle.addEventListener('click',()=>{
-        soundOn=!soundOn;
-        toggle.setAttribute('aria-pressed',String(soundOn));
-        toggle.innerHTML='<span aria-hidden="true">'+(soundOn?'🔊':'🔇')+'</span><span>Âm thanh '+(soundOn?'Bật':'Tắt')+'</span>';
-        if(soundOn)makeSound('reward');
-      });
-      topin.appendChild(toggle);
-    }
+    const toggle=document.getElementById('soundToggleBtn');
+    if(!toggle||toggle.dataset.bound)return;
+    toggle.dataset.bound='1';
+    const paint=()=>{
+      toggle.setAttribute('aria-pressed',String(soundOn));
+      toggle.setAttribute('aria-label',soundOn?'Tắt âm thanh':'Bật âm thanh');
+      toggle.title=soundOn?'Âm thanh: Bật':'Âm thanh: Tắt';
+      toggle.innerHTML=soundOn?ICON_ON:ICON_OFF;
+    };
+    paint();
+    toggle.addEventListener('click',()=>{soundOn=!soundOn;paint();if(soundOn)makeSound('reward');});
   };
   document.addEventListener('click',e=>{
     const target=e.target instanceof Element?e.target:null;
@@ -6368,4 +6377,28 @@ html[data-theme="dark"] body dialog .food-board-picker-status{background:var(--d
 html[data-theme="dark"] body dialog .food-board-picker-status b{color:var(--accent)!important}
 html[data-theme="dark"] body .food img,html[data-theme="dark"] body .machine img,html[data-theme="dark"] body .compact-food>img,html[data-theme="dark"] body dialog#listPopup .machine img{background:var(--tile)!important;border-color:var(--dk-line)!important}
 html[data-theme="dark"] body .role-option .role-option-icon{background:var(--dk-chip)!important;border:1px solid var(--dk-line)}
+
+/* ===== HEADER v2: nút tròn icon (mẫu A) ===== */
+html body header.top.top.top{border-radius:0 0 24px 24px!important;padding:14px 16px 12px!important}
+html body header.top.top.top .topin.hd-topin{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand actions" "sync sync";align-items:center!important;justify-content:stretch!important;gap:10px 12px!important}
+.hd-brand{grid-area:brand;display:flex;align-items:center;gap:10px;min-width:0}
+.hd-logo{flex:none}
+.hd-seed{fill:#0b2342}
+html[data-theme="dark"] .hd-seed{fill:#08132a}
+.hd-brandtext{min-width:0}
+html body header.top.top.top .hd-brand .brand{font-size:21px!important;font-weight:800!important;letter-spacing:-.4px!important;line-height:1.1!important;white-space:nowrap}
+html body header.top.top.top .topin .hd-brand .tag.tag{font-size:10px!important;font-weight:600!important;letter-spacing:.09em!important;text-transform:uppercase;white-space:nowrap;color:var(--ink2)!important;-webkit-text-fill-color:var(--ink2)!important;margin:0!important}
+.hd-actions{grid-area:actions;display:flex;gap:8px}
+html body header.top.top.top .hd-actions button.hd-ib{width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center;background:var(--btn)!important;border:1px solid var(--btnline)!important;box-shadow:0 3px 0 var(--btnlip),0 8px 12px -6px var(--btnsh)!important;color:var(--accent)!important;font-size:0!important;line-height:0;cursor:pointer;transition:transform .12s,box-shadow .12s}
+html body header.top.top.top .hd-actions button.hd-ib svg{display:block}
+html body header.top.top.top .hd-actions button.hd-ib:hover{transform:translateY(-1px)}
+html body header.top.top.top .hd-actions button.hd-ib:active{transform:translateY(2px);box-shadow:0 1px 0 var(--btnlip)!important}
+html body header.top.top.top .hd-actions button.hd-ib:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html body header.top.top.top .hd-actions button.hd-ib:disabled{opacity:.5!important;cursor:default;transform:none}
+html body header.top.top.top .hd-actions button.hd-ib:disabled *{color:var(--navoff)!important}
+html body header.top.top.top .hd-actions button.hd-ib[aria-pressed="true"]{border-color:var(--accent)!important}
+html body header.top.top.top .topin .hd-sync.hd-sync{grid-area:sync;display:flex;align-items:center;gap:8px;font-size:12px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+html body header.top.top.top .topin .hd-sync.hd-sync,html body header.top.top.top .topin .hd-sync.hd-sync #syncStatus{color:var(--ink2)!important;-webkit-text-fill-color:var(--ink2)!important}
+.hd-sync::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#2e9d5b}
+html[data-theme="dark"] .hd-sync::before{background:#4fd08a}
 </style>
