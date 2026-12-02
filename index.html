@@ -2416,7 +2416,7 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
           <label class="field">Thời gian sản xuất (phút / 1 Food)<input id="bulkItemMinutes" type="number" min="1" step="1" readonly><small class="muted" id="bulkFoodTimeHint">Tự lấy theo thời gian sản xuất đã lưu trong Food.</small></label>
           <label class="field">Số ô xếp hàng mỗi acc<input id="bulkSlots" type="number" min="1" step="1" value="" oninput="calculateBulkProduction()"></label>
           <label class="field">Số lần đăng nhập mỗi ngày<input id="bulkVisits" type="number" min="1" max="24" step="1" value="" oninput="calculateBulkProduction()"></label>
-          <label class="field bulk-wide">Giờ đăng nhập (không bắt buộc)<input id="bulkVisitTimes" type="text" placeholder="Để trống để hệ thống tự chia đều, ví dụ: 06:00, 12:00, 18:00, 23:00" oninput="calculateBulkProduction()"><small class="muted">Có thể nhập giờ tùy ý. Nếu để trống, hệ thống tự chia đều các lần đăng nhập trong ngày.</small></label>
+          <label class="field bulk-wide">Giờ đăng nhập (không bắt buộc)<input id="bulkVisitTimes" type="text" oninput="calculateBulkProduction()"><small class="muted">Có thể nhập giờ tùy ý. Nếu để trống, hệ thống tự chia đều các lần đăng nhập trong ngày.</small></label>
           <label class="field bulk-wide">Trạng thái lúc bắt đầu<select id="bulkStartingState" onchange="calculateBulkProduction()"><option value="empty">Acc mới: máy trống, lần đầu vào chỉ nạp Food</option><option value="ready">Đã có sẵn đủ Food hoàn thành ở lần đăng nhập đầu</option></select></label>
         </div>
         <div class="bulkcalc-note"><b>Quy tắc đang áp dụng:</b> các ô sản xuất chạy lần lượt. Thời gian mỗi Food tự lấy từ dữ liệu Food đã chọn. Sau mỗi lần đăng nhập, thu số Food đã hoàn thành rồi nạp lại các ô.</div>
@@ -2432,6 +2432,10 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
           <div class="profit-result"><small>Thời gian hoàn thành 1 lượt đủ ô</small><b id="bulkQueueTime">—</b></div>
         </div>
         <div class="profit-details" id="bulkDetails" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <div class="profit-result-head"><div><h3 style="margin:0">🥕 Nguyên liệu cần (thông tin)</h3><small class="muted">Lấy từ công thức Food, chỉ để tham khảo</small></div></div>
+        <div id="bulkIngredients" class="bulk-schedule-list"></div>
       </div>
       <div class="panel">
         <h3>Kiểm tra lịch đăng nhập</h3>
@@ -2584,8 +2588,8 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
       </div>
     </div>
     <div class="field"><label>Máy sản xuất</label><select id="fMachine"></select></div>
-    <div class="field"><label>Thời gian sản xuất (phút / 1 sản phẩm)</label><input id="fTime" type="number" min="0" step="1" placeholder="Ví dụ: 30"></div>
-    <div class="field"><label for="fUnlockLevel">Level mở khóa Food trong Hay Day</label><input id="fUnlockLevel" type="number" min="1" max="999" step="1" placeholder="Ví dụ: 35"><small class="muted">Nhập level yêu cầu để hệ thống xác định acc nào đã mở khóa Food này.</small></div>
+    <div class="field"><label>Thời gian sản xuất (phút / 1 sản phẩm)</label><input id="fTime" type="number" min="0" step="1"></div>
+    <div class="field"><label for="fUnlockLevel">Level mở khóa Food trong Hay Day</label><input id="fUnlockLevel" type="number" min="1" max="999" step="1"><small class="muted">Nhập level yêu cầu để hệ thống xác định acc nào đã mở khóa Food này.</small></div>
     <div class="field"><label>Nguyên liệu cần</label><div id="fIngredients"></div><button type="button" class="btn soft small" onclick="addIngredientRow()" style="margin-top:6px">＋ Thêm nguyên liệu</button></div>
     <div class="field"><label>Ghi chú</label><textarea id="fNote"></textarea></div>
     <div class="modalfoot">
@@ -2623,20 +2627,20 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
     <p class="account-form-subtitle" id="accountDialogSubtitle">Đặt tên và chọn nhiệm vụ cho tài khoản Hay Day.</p>
     <div class="field" id="accountNameField">
       <label for="accountNameInput">Tên tài khoản</label>
-      <input id="accountNameInput" type="text" maxlength="60" placeholder="Ví dụ: Acc 01" autocomplete="off" required>
+      <input id="accountNameInput" type="text" maxlength="60" autocomplete="off" required>
     </div>
     <div class="field">
       <label for="accountLevelInput">Level hiện tại của acc</label>
-      <input id="accountLevelInput" type="number" min="1" max="999" step="1" placeholder="Ví dụ: 45">
+      <input id="accountLevelInput" type="number" min="1" max="999" step="1">
       <small class="muted">Dùng level này để lọc những Food acc đã mở khóa.</small>
     </div>
     <div class="field">
       <label for="accountBarnInput">Dung lượng Barn</label>
-      <input id="accountBarnInput" type="number" min="0" max="999999" step="1" placeholder="Ví dụ: 3000">
+      <input id="accountBarnInput" type="number" min="0" max="999999" step="1">
     </div>
     <div class="field">
       <label for="accountSiloInput">Dung lượng Silo</label>
-      <input id="accountSiloInput" type="number" min="0" max="999999" step="1" placeholder="Ví dụ: 3000">
+      <input id="accountSiloInput" type="number" min="0" max="999999" step="1">
     </div>
     <div class="field">
       <label>Vai trò tài khoản</label>
@@ -2661,7 +2665,7 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
     <div class="field role-add-row">
       <label for="newRoleName">Thêm vai trò mới</label>
       <div class="role-add-controls">
-        <input id="newRoleName" maxlength="50" placeholder="Ví dụ: Acc chuyên trồng trọt">
+        <input id="newRoleName" maxlength="50">
         <button type="button" class="btn soft" onclick="addCustomAccountRole()">＋ Thêm</button>
       </div>
     </div>
@@ -5538,6 +5542,17 @@ calculateProfit();
       return {label:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'),minute:h*60+mi};
     });
   }
+  function renderBulkIngredients(food,perAcc,total,foodName){
+    const box=el('bulkIngredients');if(!box)return;
+    const ings=(Array.isArray(food?.ingredients)?food.ingredients:[]).filter(i=>String(i?.name||'').trim());
+    if(!food){box.innerHTML='';return;}
+    if(!ings.length){box.innerHTML='<small class="muted">Food này chưa có nguyên liệu trong mục Food.</small>';return;}
+    box.innerHTML=ings.map(i=>{
+      const q=Math.max(1,Number(i.qty)||1),esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return `<div class="bulk-schedule-item"><small>${esc(i.name)}</small><b>${fmt(q)} / 1 ${esc(foodName)}</b>`+
+        (perAcc>0?`<small>Mỗi acc trong kỳ: ${fmt(q*perAcc)} · Tổng cả acc: ${fmt(q*total)}</small>`:'<small>Nhập đủ thông số để xem số lượng theo acc.</small>')+`</div>`;
+    }).join('');
+  }
   window.refreshBulkFoodOptions=function(){
     const select=el('bulkFoodId');if(!select)return;
     const previous=select.value;
@@ -5558,6 +5573,18 @@ calculateProfit();
   window.calculateBulkProduction=function(){
     if(!el('bulkTarget'))return;
     const food=getSelectedFood(),foodName=food?.name||'Food';
+    // Chưa nhập đủ (hoặc nhập vượt giới hạn) thì không tính, tránh ra số từ giá trị mặc định
+    const rawNum=id=>Number(String(el(id)?.value??'').trim()===''?NaN:el(id).value);
+    const need=[['bulkTarget','số lượng mục tiêu'],['bulkDays','số ngày'],['bulkSlots','số ô xếp hàng'],['bulkVisits','số lần đăng nhập']].filter(([id])=>!(rawNum(id)>=1)).map(x=>x[1]);
+    const overLimit=rawNum('bulkVisits')>24?'Số lần đăng nhập tối đa là 24 lần mỗi ngày.':rawNum('bulkDays')>365?'Số ngày tối đa là 365.':'';
+    if(need.length||overLimit){
+      ['bulkPerDay','bulkPerAccount','bulkAccounts','bulkTotal','bulkExcess','bulkQueueTime'].forEach(id=>set(id,'—'));
+      set('bulkDetails',overLimit||('Nhập '+need.join(', ')+' để bắt đầu tính.'));
+      const st=el('bulkScheduleStatus');if(st){st.classList.remove('warn');st.textContent='';}
+      const ls=el('bulkScheduleList');if(ls)ls.innerHTML='';
+      renderBulkIngredients(food,0,0,foodName);
+      saveInputs();return;
+    }
     const target=Math.floor(num('bulkTarget',1)),days=Math.floor(num('bulkDays',1));
     const minutes=foodMinutes(food),slots=Math.floor(num('bulkSlots',1)),visits=Math.floor(num('bulkVisits',1));
     const times=parseTimes(el('bulkVisitTimes')?.value,visits).sort((a,b)=>(a?.minute??0)-(b?.minute??0));
@@ -5605,6 +5632,7 @@ calculateProfit();
     }
     const list=el('bulkScheduleList');
     if(list)list.innerHTML=validTimes&&minutes?intervalRows.map((x,i)=>`<div class="bulk-schedule-item"><small>Lần ${i+1} · ${x.time} → ${x.next}</small><b>${x.ready}/${slots} Food</b><small>${x.ready} Food hoàn thành cho lần kế tiếp · cách ${x.gap} phút</small></div>`).join(''):'';
+    renderBulkIngredients(food,accounts?totalPerAcc:0,accounts?total:0,foodName);
     saveInputs();
   };
   document.addEventListener('DOMContentLoaded',()=>{loadInputs();window.refreshBulkFoodOptions();});

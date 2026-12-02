@@ -1,5 +1,5 @@
 // Khi cập nhật ứng dụng, tăng số phiên bản bên dưới
-const PREFIX='hdfood-', CACHE=PREFIX+'v16';
+const PREFIX='hdfood-', CACHE=PREFIX+'v18';
 const SHELL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png'];
 const LIBS=['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'];
 const LIB_HOSTS=['cdn.jsdelivr.net','tessdata.projectnaptha.com'];
