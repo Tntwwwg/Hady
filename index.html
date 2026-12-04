@@ -3563,9 +3563,50 @@ function renderFoodBoard(){
     return `<div class="food-board-tile"><img src="${img(f.image)}" alt="${esc(f.name)}">${note?`<button type="button" class="food-board-note-badge" title="Bấm để sửa ghi chú" aria-label="Sửa ghi chú ${esc(f.name)}" data-food-id="${esc(String(f.id))}" onclick="event.stopPropagation();editFoodBoardNote(this.dataset.foodId)"><span class="food-board-note-icon">✎</span><span>${esc(note)}</span></button>`:''}<div class="food-board-name">${esc(f.name)}</div><button class="food-board-remove" title="Xóa khỏi bảng" onclick="event.stopPropagation();removeFoodBoardItem('${f.id}')">×</button></div>`;
   });
   while(tiles.length<30)tiles.push('<button type="button" class="food-board-empty" title="Bấm để thêm Food" aria-label="Thêm Food vào ô trống" onclick="openFoodBoardPicker()">＋</button>');
+  const prevIds=(grid.dataset.fbIds||'').split('|').filter(Boolean);
+  const nowIds=chosen.map(f=>String(f.id));
   grid.innerHTML=tiles.join('');
+  fbAnimateGrid(grid,prevIds,nowIds);
+  fbPulse($('foodBoardCount'),chosen.length);
+  fbPulse($('foodBoardTotalPrice'),totalPrice);
   renderShopFoodSlots(chosen);
 }
+/* Hiệu ứng Bảng bán Food */
+function fbReduced(){return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}
+function fbAnimateGrid(grid,prevIds,nowIds,all){
+  grid.dataset.fbIds=nowIds.join('|');
+  if(fbReduced())return;
+  const kids=[...grid.children];
+  const firstPaint=all||!prevIds.length&&nowIds.length>1;
+  let n=0;
+  kids.forEach((el,i)=>{
+    const isTile=el.classList.contains('food-board-tile');
+    const isNew=isTile&&(firstPaint||!prevIds.includes(nowIds[i]));
+    if(!isNew&&!(firstPaint&&!isTile))return;
+    el.style.setProperty('--fb-i',firstPaint?Math.min(i,29):n++);
+    el.classList.remove('fb-in','fb-in-soft');
+    void el.offsetWidth;
+    el.classList.add(isTile?'fb-in':'fb-in-soft');
+  });
+}
+function fbPulse(el,val){
+  if(!el||fbReduced())return;
+  if(el.dataset.fbVal===String(val))return;
+  const had=el.dataset.fbVal!==undefined;
+  el.dataset.fbVal=String(val);
+  if(!had)return;
+  el.classList.remove('fb-tick');void el.offsetWidth;el.classList.add('fb-tick');
+}
+(function(){
+  const v=document.getElementById('v-foodboard');
+  if(!v||!window.MutationObserver)return;
+  let was=v.classList.contains('active');
+  new MutationObserver(()=>{
+    const now=v.classList.contains('active');
+    if(now&&!was){const g=document.getElementById('foodBoardGrid');if(g)fbAnimateGrid(g,[],(g.dataset.fbIds||'').split('|').filter(Boolean),true);}
+    was=now;
+  }).observe(v,{attributes:true,attributeFilter:['class']});
+})();
 
 function renderShopFoodSlots(chosenFoods){
   const rack=$('shopFoodRack');
@@ -3941,7 +3982,18 @@ function addFoodBoardItem(id){
   }
 }
 function removeFoodBoardItem(id){
-  db.foodBoard=(db.foodBoard||[]).filter(x=>x!==id); save(); renderFoodBoard();
+  const doRemove=()=>{db.foodBoard=(db.foodBoard||[]).filter(x=>x!==id); save(); renderFoodBoard();};
+  const grid=$('foodBoardGrid');
+  const idx=(db.foodBoard||[]).indexOf(id);
+  const tile=grid&&idx>=0?grid.children[idx]:null;
+  if(!tile||fbReduced()){doRemove();return;}
+  if(tile.classList.contains('fb-out'))return;
+  tile.classList.remove('fb-in');
+  tile.classList.add('fb-out');
+  let done=false;
+  const fin=()=>{if(done)return;done=true;doRemove();};
+  tile.addEventListener('animationend',fin,{once:true});
+  setTimeout(fin,320);
 }
 
 function clearFoodBoard(){
@@ -7327,4 +7379,44 @@ html body header.top.top.top .topin .hd-sync.hd-sync{grid-area:sync;display:flex
 html body header.top.top.top .topin .hd-sync.hd-sync,html body header.top.top.top .topin .hd-sync.hd-sync #syncStatus{color:var(--ink2)!important;-webkit-text-fill-color:var(--ink2)!important}
 .hd-sync::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#2e9d5b}
 html[data-theme="dark"] .hd-sync::before{background:#4fd08a}
+</style>
+
+<style id="food-board-motion">
+/* Hiệu ứng mượt cho Bảng bán Food */
+#foodBoardGrid .food-board-tile,#foodBoardGrid .food-board-empty{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,border-color .25s,background .25s,color .25s,opacity .3s}
+#foodBoardGrid .food-board-tile{will-change:transform}
+#foodBoardGrid .food-board-tile:hover{transform:translateY(-5px) scale(1.04)}
+#foodBoardGrid .food-board-tile:active{transform:translateY(-1px) scale(.97);transition-duration:.12s}
+#foodBoardGrid .food-board-tile img{transition:transform .5s cubic-bezier(.22,1,.36,1),filter .4s}
+#foodBoardGrid .food-board-tile:hover img{transform:scale(1.1) translateY(-2px);filter:drop-shadow(0 6px 6px rgba(40,70,110,.22))}
+#foodBoardGrid .food-board-tile:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s ease}
+#foodBoardGrid .food-board-tile:hover:before{transform:translateX(120%)}
+#foodBoardGrid .food-board-tile .food-board-name{transition:padding .3s ease,background .3s ease}
+#foodBoardGrid .food-board-tile:hover .food-board-name{background:linear-gradient(transparent,rgba(30,50,80,.88))}
+#foodBoardGrid .food-board-remove{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,opacity .25s}
+#foodBoardGrid .food-board-remove:hover{transform:rotate(90deg) scale(1.2);background:#d9534f}
+#foodBoardGrid .food-board-remove:active{transform:rotate(90deg) scale(.9)}
+#foodBoardGrid .food-board-note-badge{transition:transform .2s,box-shadow .2s,opacity .3s}
+#foodBoardGrid .food-board-empty:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 8px 16px rgba(82,136,187,.18)}
+#foodBoardGrid .food-board-empty:active{transform:scale(.95)}
+#foodBoardGrid .food-board-tile.is-plan-selected:after{animation:fbCheck .4s cubic-bezier(.34,1.56,.64,1) both}
+#foodBoardTotalPrice,#foodBoardCount{display:inline-block;transform-origin:left center}
+#v-foodboard .food-board-toolbar-actions .btn{transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,filter .2s}
+@keyframes fbIn{0%{opacity:0;transform:translateY(18px) scale(.7) rotate(-4deg)}60%{opacity:1;transform:translateY(-3px) scale(1.05) rotate(.5deg)}100%{opacity:1;transform:none}}
+@keyframes fbInSoft{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes fbOut{to{opacity:0;transform:scale(.6) rotate(6deg);filter:blur(2px)}}
+@keyframes fbCheck{from{transform:scale(0) rotate(-90deg)}to{transform:none}}
+@keyframes fbTick{0%{transform:scale(1)}35%{transform:scale(1.14);color:#3f7fb8}100%{transform:scale(1)}}
+@keyframes fbEmptyPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  #foodBoardGrid .food-board-tile.fb-in{animation:fbIn .55s cubic-bezier(.22,1,.36,1) calc(var(--fb-i,0)*28ms) backwards}
+  #foodBoardGrid .fb-in-soft{animation:fbInSoft .45s ease calc(var(--fb-i,0)*18ms) backwards}
+  #foodBoardGrid .food-board-tile.fb-out{animation:fbOut .28s ease forwards;pointer-events:none}
+  .fb-tick{animation:fbTick .5s ease}
+  #foodBoardGrid .food-board-empty{animation-name:fbEmptyPulse;animation-duration:3.2s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+  #foodBoardGrid .food-board-empty.fb-in-soft{animation:fbInSoft .45s ease calc(var(--fb-i,0)*18ms) backwards,fbEmptyPulse 3.2s ease-in-out .6s infinite}
+  #foodBoardGrid .food-board-empty:hover{animation-play-state:paused}
+}
+@media(prefers-reduced-motion:reduce){#foodBoardGrid .food-board-tile:before{display:none}}
+@media(hover:none){#foodBoardGrid .food-board-tile:hover{transform:none}#foodBoardGrid .food-board-tile:hover img{transform:none}#foodBoardGrid .food-board-tile:hover:before{transform:translateX(-120%)}}
 </style>
