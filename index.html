@@ -2407,43 +2407,69 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
     <!-- VIEW: BULK PRODUCTION CALCULATOR -->
     <section class="view" id="v-bulkcalc">
       <div class="heading"><div><h1>🧮 Tính số acc sản xuất</h1><div class="muted">Ước tính số tài khoản và lịch đăng nhập để đạt mục tiêu Food</div></div></div>
-      <div class="panel">
-        <h3>Thiết lập sản xuất</h3>
-        <div class="bulkcalc-grid">
-          <label class="field">Chọn Food trong danh sách<select id="bulkFoodId" onchange="onBulkFoodChange()"></select><small class="muted">Tên Food được lấy trực tiếp từ mục Food của website.</small><small class="muted" id="bulkFoodLevelHint">Level mở khóa sẽ hiển thị theo Food đã chọn.</small></label>
-          <label class="field">Số lượng mục tiêu<input id="bulkTarget" type="number" min="1" step="1" value="" oninput="calculateBulkProduction()"></label>
-          <label class="field">Số ngày muốn hoàn thành<input id="bulkDays" type="number" min="1" max="365" step="1" value="" oninput="calculateBulkProduction()"></label>
-          <label class="field">Thời gian sản xuất (phút / 1 Food)<input id="bulkItemMinutes" type="number" min="1" step="1" readonly><small class="muted" id="bulkFoodTimeHint">Tự lấy theo thời gian sản xuất đã lưu trong Food.</small></label>
-          <label class="field">Số ô xếp hàng mỗi acc<input id="bulkSlots" type="number" min="1" step="1" value="" oninput="calculateBulkProduction()"></label>
-          <label class="field">Số lần đăng nhập mỗi ngày<input id="bulkVisits" type="number" min="1" max="24" step="1" value="" oninput="calculateBulkProduction()"></label>
-          <label class="field bulk-wide">Giờ đăng nhập (không bắt buộc)<input id="bulkVisitTimes" type="text" oninput="calculateBulkProduction()"><small class="muted">Có thể nhập giờ tùy ý. Nếu để trống, hệ thống tự chia đều các lần đăng nhập trong ngày.</small></label>
-          <label class="field bulk-wide">Trạng thái lúc bắt đầu<select id="bulkStartingState" onchange="calculateBulkProduction()"><option value="empty">Acc mới: máy trống, lần đầu vào chỉ nạp Food</option><option value="ready">Đã có sẵn đủ Food hoàn thành ở lần đăng nhập đầu</option></select></label>
+
+      <div class="panel bk-card">
+        <h3 class="bk-h">1 · Chọn Food</h3>
+        <select id="bulkFoodId" hidden onchange="onBulkFoodChange()"></select>
+        <input id="bulkItemMinutes" type="hidden">
+        <div id="bulkFoodHero"></div>
+        <button type="button" class="bk-swap" onclick="openBulkFoodPicker()">🔄 Đổi Food khác</button>
+        <small class="muted bk-hint" id="bulkFoodLevelHint">Level mở khóa sẽ hiển thị theo Food đã chọn.</small>
+        <small class="muted bk-hint" id="bulkFoodTimeHint">Tự lấy theo thời gian sản xuất đã lưu trong Food.</small>
+        <div id="bulkHeroIngredients" class="bk-ing"></div>
+      </div>
+
+      <div class="panel bk-card">
+        <h3 class="bk-h">2 · Mục tiêu</h3>
+        <div class="bk-grid">
+          <label class="bk-f"><span>🎯 Số lượng mục tiêu</span><div class="bk-in"><input id="bulkTarget" type="number" inputmode="numeric" min="1" step="1" value="" oninput="calculateBulkProduction()"><i>Food</i></div></label>
+          <label class="bk-f"><span>📅 Số ngày hoàn thành</span><div class="bk-in"><input id="bulkDays" type="number" inputmode="numeric" min="1" max="365" step="1" value="" oninput="calculateBulkProduction()"><i>ngày</i></div></label>
+          <label class="bk-f"><span>🧱 Số ô xếp hàng / acc</span><div class="bk-in"><input id="bulkSlots" type="number" inputmode="numeric" min="1" step="1" value="" oninput="calculateBulkProduction()"><i>ô</i></div></label>
+          <label class="bk-f"><span>🚪 Đăng nhập mỗi ngày</span><div class="bk-in"><input id="bulkVisits" type="number" inputmode="numeric" min="1" max="24" step="1" value="" oninput="calculateBulkProduction()"><i>lần</i></div></label>
         </div>
-        <div class="bulkcalc-note"><b>Quy tắc đang áp dụng:</b> các ô sản xuất chạy lần lượt. Thời gian mỗi Food tự lấy từ dữ liệu Food đã chọn. Sau mỗi lần đăng nhập, thu số Food đã hoàn thành rồi nạp lại các ô.</div>
-      </div>
-      <div class="panel">
-        <div class="profit-result-head"><div><h3 style="margin:0">Kết quả tính toán</h3><small class="muted">Tự cập nhật khi thay đổi thông số</small></div><span class="profit-live">● Đang tính</span></div>
-        <div class="profit-results bulkcalc-results">
-          <div class="profit-result"><small>Sản lượng mỗi acc/ngày (ổn định)</small><b id="bulkPerDay">—</b></div>
-          <div class="profit-result"><small>Sản lượng mỗi acc trong kỳ</small><b id="bulkPerAccount">—</b></div>
-          <div class="profit-result highlight"><small>Số acc tối thiểu cần có</small><b id="bulkAccounts">—</b></div>
-          <div class="profit-result"><small>Tổng sản lượng dự kiến</small><b id="bulkTotal">—</b></div>
-          <div class="profit-result"><small>Sản lượng vượt mục tiêu</small><b id="bulkExcess">—</b></div>
-          <div class="profit-result"><small>Thời gian hoàn thành 1 lượt đủ ô</small><b id="bulkQueueTime">—</b></div>
+        <label class="bk-f bk-block"><span>🕒 Giờ đăng nhập (không bắt buộc)</span><div class="bk-in"><input id="bulkVisitTimes" type="text" placeholder="VD: 08:00, 14:00, 20:00" oninput="calculateBulkProduction()"></div></label>
+        <div id="bulkTimeChips" class="bk-times"></div>
+        <small class="muted bk-hint">Để trống thì hệ thống tự chia đều các lần đăng nhập trong ngày. Nhập nhiều giờ thì cách nhau bằng dấu phẩy.</small>
+        <div class="bk-f bk-block"><span>Trạng thái lúc bắt đầu</span>
+          <select id="bulkStartingState" hidden onchange="calculateBulkProduction()"><option value="empty">Acc mới: máy trống, lần đầu vào chỉ nạp Food</option><option value="ready">Đã có sẵn đủ Food hoàn thành ở lần đăng nhập đầu</option></select>
+          <div class="bk-seg" id="bulkStartSeg"><button type="button" data-v="empty" onclick="setBulkStart('empty')">🆕 Acc mới<small>máy trống, lần đầu chỉ nạp Food</small></button><button type="button" data-v="ready" onclick="setBulkStart('ready')">📦 Có sẵn Food<small>đủ Food ở lần vào đầu</small></button></div>
         </div>
-        <div class="profit-details" id="bulkDetails" aria-live="polite"></div>
+        <div class="bk-rule"><b>Quy tắc:</b> các ô sản xuất chạy lần lượt. Sau mỗi lần đăng nhập, thu số Food đã hoàn thành rồi nạp lại các ô.</div>
       </div>
-      <div class="panel">
-        <div class="profit-result-head"><div><h3 style="margin:0">🥕 Nguyên liệu cần (thông tin)</h3><small class="muted">Lấy từ công thức Food, chỉ để tham khảo</small></div></div>
-        <div id="bulkIngredients" class="bulk-schedule-list"></div>
+
+      <div class="bk-big">
+        <img id="bulkResultImg" class="bk-ph" alt="">
+        <div><small>Số acc tối thiểu cần có</small><b id="bulkAccounts">—</b><p id="bulkBannerSub"></p></div>
       </div>
-      <div class="panel">
-        <h3>Kiểm tra lịch đăng nhập</h3>
+      <div class="bk-stats">
+        <div class="bk-stat"><small>📈 Sản lượng / acc / ngày</small><b id="bulkPerDay">—</b></div>
+        <div class="bk-stat"><small>🗓 Sản lượng / acc trong kỳ</small><b id="bulkPerAccount">—</b></div>
+        <div class="bk-stat"><small>📦 Tổng sản lượng dự kiến</small><b id="bulkTotal">—</b></div>
+        <div class="bk-stat"><small>➕ Vượt mục tiêu</small><b id="bulkExcess" class="ok">—</b></div>
+        <div class="bk-stat bk-wide"><small>⏳ Thời gian hoàn thành 1 lượt đủ ô</small><b id="bulkQueueTime">—</b></div>
+      </div>
+      <div class="bk-detail" id="bulkDetails" aria-live="polite"></div>
+
+      <div class="panel bk-card">
+        <h3 class="bk-h">🥕 Nguyên liệu cần <small class="muted">(tham khảo)</small></h3>
+        <div id="bulkIngredients" class="bk-list"></div>
+      </div>
+      <div class="panel bk-card">
+        <h3 class="bk-h">🕒 Kiểm tra lịch đăng nhập</h3>
         <div id="bulkScheduleStatus" class="bulk-schedule-status"></div>
-        <div id="bulkScheduleList" class="bulk-schedule-list"></div>
+        <div id="bulkScheduleList" class="bk-list"></div>
         <small class="muted">Nếu khoảng cách giữa hai lần vào ngắn hơn thời gian để hoàn thành các ô đang xếp hàng, số Food thu được ở lần đó sẽ giảm tương ứng.</small>
       </div>
     </section>
+
+    <dialog id="bulkFoodDialog">
+      <div class="bk-pick">
+        <div class="bk-pick-head"><b>Chọn Food</b><span class="bk-count" id="bulkPickCount"></span><button type="button" class="popup-close" onclick="bulkFoodDialog.close()">×</button></div>
+        <div class="bk-search"><span aria-hidden="true">⌕</span><input id="bulkPickSearch" type="search" placeholder="Tìm Food..." autocomplete="off" oninput="renderBulkPicker()"></div>
+        <div class="bk-filt" id="bulkPickFilter"></div>
+        <div class="bk-pick-list" id="bulkPickList"></div>
+      </div>
+    </dialog>
 
     <section class="view" id="v-moneycalc">
       <div class="moneycalc-topline">
@@ -5548,9 +5574,9 @@ calculateProfit();
     if(!food){box.innerHTML='';return;}
     if(!ings.length){box.innerHTML='<small class="muted">Food này chưa có nguyên liệu trong mục Food.</small>';return;}
     box.innerHTML=ings.map(i=>{
-      const q=Math.max(1,Number(i.qty)||1),esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-      return `<div class="bulk-schedule-item"><small>${esc(i.name)}</small><b>${fmt(q)} / 1 ${esc(foodName)}</b>`+
-        (perAcc>0?`<small>Mỗi acc trong kỳ: ${fmt(q*perAcc)} · Tổng cả acc: ${fmt(q*total)}</small>`:'<small>Nhập đủ thông số để xem số lượng theo acc.</small>')+`</div>`;
+      const q=Math.max(1,Number(i.qty)||1);
+      return `<div class="bk-row"><img class="bk-ph sm" src="${img(i.image)}" alt=""><div class="t"><b>${esc(i.name)}</b><small>${fmt(q)} / 1 ${esc(foodName)}`+(perAcc>0?` · ${fmt(q*perAcc)} / acc`:'')+`</small></div>`+
+        (total>0?`<div class="r"><b>${fmt(q*total)}</b><small>tổng cả acc</small></div>`:'')+`</div>`;
     }).join('');
   }
   window.refreshBulkFoodOptions=function(){
@@ -5564,14 +5590,16 @@ calculateProfit();
   };
   window.onBulkFoodChange=function(){
     const food=getSelectedFood(),minutes=foodMinutes(food);
+    if(window.renderBulkFoodHero)window.renderBulkFoodHero();
     if(el('bulkItemMinutes'))el('bulkItemMinutes').value=minutes||'';
-    set('bulkFoodTimeHint',minutes?'Đã lấy từ dữ liệu Food: '+minutes+' phút / sản phẩm.':'Food này chưa có thời gian sản xuất hợp lệ trong danh sách Food. Hãy bổ sung tại mục Food trước.');
+    set('bulkFoodTimeHint',minutes?'':'⚠ Food này chưa có thời gian sản xuất hợp lệ. Hãy bổ sung tại mục Food trước.');
     const requiredLevel=Number(food?.unlockLevel)||0;
-    set('bulkFoodLevelHint',requiredLevel?'⭐ Level acc tối thiểu cần đạt: '+requiredLevel+' (Food mở khóa ở Lv.'+requiredLevel+')':'⚠ Food này chưa có dữ liệu Level mở khóa. Hãy bổ sung trong mục Food.');
+    set('bulkFoodLevelHint',requiredLevel||!food?'':'⚠ Food này chưa có dữ liệu Level mở khóa. Hãy bổ sung trong mục Food.');
     window.calculateBulkProduction();
   };
   window.calculateBulkProduction=function(){
     if(!el('bulkTarget'))return;
+    syncBulkUI();
     const food=getSelectedFood(),foodName=food?.name||'Food';
     // Chưa nhập đủ (hoặc nhập vượt giới hạn) thì không tính, tránh ra số từ giá trị mặc định
     const rawNum=id=>Number(String(el(id)?.value??'').trim()===''?NaN:el(id).value);
@@ -5583,6 +5611,7 @@ calculateProfit();
       const st=el('bulkScheduleStatus');if(st){st.classList.remove('warn');st.textContent='';}
       const ls=el('bulkScheduleList');if(ls)ls.innerHTML='';
       renderBulkIngredients(food,0,0,foodName);
+      setBanner('');
       saveInputs();return;
     }
     const target=Math.floor(num('bulkTarget',1)),days=Math.floor(num('bulkDays',1));
@@ -5608,11 +5637,11 @@ calculateProfit();
     }
     const accounts=validTimes&&minutes>0&&totalPerAcc>0?Math.ceil(target/totalPerAcc):0;
     const total=accounts*totalPerAcc;
-    set('bulkPerDay',validTimes&&minutes?fmt(daily)+' '+foodName+'/ngày':'—');
-    set('bulkPerAccount',validTimes&&minutes?fmt(totalPerAcc)+' '+foodName:'—');
+    set('bulkPerDay',validTimes&&minutes?fmt(daily)+' Food/ngày':'—');
+    set('bulkPerAccount',validTimes&&minutes?fmt(totalPerAcc)+' Food':'—');
     set('bulkAccounts',accounts?fmt(accounts)+' acc':'—');
-    set('bulkTotal',accounts?fmt(total)+' '+foodName:'—');
-    set('bulkExcess',accounts?fmt(total-target)+' '+foodName:'—');
+    set('bulkTotal',accounts?fmt(total)+' Food':'—');
+    set('bulkExcess',accounts?'+'+fmt(total-target)+' Food':'—');
     set('bulkQueueTime',minutes?fmt(queueMinutes)+' phút':'—');
     let detail='';
     if(!food)detail='Danh sách Food đang trống. Hãy thêm Food trong mục Food trước.';
@@ -5631,12 +5660,189 @@ calculateProfit();
       status.textContent=!minutes?'Chưa thể kiểm tra: Food chưa có thời gian sản xuất trong danh sách.':!validTimes?'Lịch giờ chưa hợp lệ hoặc số mốc giờ không khớp số lần đăng nhập.':scheduleOK?`Lịch hợp lệ: mọi khoảng cách đều đủ ít nhất ${queueMinutes} phút để hoàn thành ${slots} ô.`:`Lịch chưa tối ưu: cần ít nhất ${queueMinutes} phút giữa hai lần đăng nhập để thu đủ ${slots} Food.`;
     }
     const list=el('bulkScheduleList');
-    if(list)list.innerHTML=validTimes&&minutes?intervalRows.map((x,i)=>`<div class="bulk-schedule-item"><small>Lần ${i+1} · ${x.time} → ${x.next}</small><b>${x.ready}/${slots} Food</b><small>${x.ready} Food hoàn thành cho lần kế tiếp · cách ${x.gap} phút</small></div>`).join(''):'';
+    if(list)list.innerHTML=validTimes&&minutes?intervalRows.map((x,i)=>`<div class="bk-row"><span class="bk-time">${x.time}</span><div class="t"><small>đến ${x.next} · cách ${gapText(x.gap)}</small></div><span class="bk-gain${x.ready<slots?' low':''}">+${x.ready}/${slots} ${esc(foodName)}</span></div>`).join(''):'';
     renderBulkIngredients(food,accounts?totalPerAcc:0,accounts?total:0,foodName);
+    setBanner(accounts?`${foodName} · ${fmt(target)} trong ${days} ngày`:'');
     saveInputs();
   };
-  document.addEventListener('DOMContentLoaded',()=>{loadInputs();window.refreshBulkFoodOptions();});
+
+  function gapText(m){const h=Math.floor(m/60),r=m%60;return h?h+' giờ'+(r?' '+r+' phút':''):r+' phút';}
+  function machineName(f){return (db.machines||[]).find(m=>m.id===f?.machineId)?.name||'Chưa phân loại';}
+  function durText(m){return typeof formatDuration==='function'?formatDuration(m):m+' phút';}
+  window.renderBulkFoodHero=function(){
+    const box=el('bulkFoodHero'),ingBox=el('bulkHeroIngredients'),f=getSelectedFood();
+    if(!box)return;
+    if(!f){box.innerHTML='<div class="bk-empty">Chưa có Food nào. Hãy thêm Food trong mục Food trước.</div>';if(ingBox)ingBox.innerHTML='';if(el('bulkResultImg'))el('bulkResultImg').removeAttribute('src');return;}
+    const lv=Number(f.unlockLevel)>0?Number(f.unlockLevel):0,mins=foodMinutes(f);
+    box.innerHTML=`<div class="bk-hero"><img class="bk-ph" src="${img(f.image)}" alt=""><div style="min-width:0"><h2>${esc(f.name)}</h2><div class="bk-chips">`+
+      `<span class="bk-chip">${lv?'🔓 Mở ở Lv.'+lv:'ℹ Chưa có Lv'}</span>`+
+      `<span class="bk-chip o">⏱ ${mins?durText(mins)+' / món':'Chưa có thời gian'}</span>`+
+      `<span class="bk-chip g">⚙ ${esc(machineName(f))}</span></div></div></div>`;
+    const ings=(Array.isArray(f.ingredients)?f.ingredients:[]).filter(i=>String(i?.name||'').trim());
+    if(ingBox)ingBox.innerHTML=ings.map(i=>`<span><img class="bk-ph xs" src="${img(i.image)}" alt="">${esc(i.name)} <em>×${Math.max(1,Number(i.qty)||1)}</em></span>`).join('');
+    const ri=el('bulkResultImg');if(ri)ri.src=img(f.image);
+  };
+  window.setBulkStart=function(v){const s=el('bulkStartingState');if(s)s.value=v;window.calculateBulkProduction();};
+  function syncBulkUI(){
+    const v=el('bulkStartingState')?.value||'empty';
+    document.querySelectorAll('#bulkStartSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+    const box=el('bulkTimeChips');if(!box)return;
+    const visits=Math.floor(Number(el('bulkVisits')?.value));
+    if(!(visits>=1&&visits<=24)){box.innerHTML='';return;}
+    const raw=String(el('bulkVisitTimes')?.value||'').trim(),times=parseTimes(raw,visits);
+    if(!times.length||!times.every(Boolean)){box.innerHTML='';return;}
+    box.innerHTML=times.slice().sort((a,b)=>a.minute-b.minute).map(t=>`<span class="bk-time${raw?'':' auto'}">${t.label}</span>`).join('')+(raw?'':'<small class="muted" style="align-self:center">tự chia đều</small>');
+  }
+  let pickMachine='';
+  const plain=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+  window.openBulkFoodPicker=function(){
+    const d=el('bulkFoodDialog');if(!d)return;
+    pickMachine='';if(el('bulkPickSearch'))el('bulkPickSearch').value='';
+    window.renderBulkPicker();d.showModal();
+  };
+  window.pickBulkMachine=function(id){pickMachine=id;window.renderBulkPicker();};
+  window.pickBulkFood=function(id){
+    const sel=el('bulkFoodId');if(sel){sel.value=String(id);}
+    el('bulkFoodDialog')?.close();window.onBulkFoodChange();
+  };
+  window.renderBulkPicker=function(){
+    const list=el('bulkPickList');if(!list)return;
+    const q=plain(el('bulkPickSearch')?.value).trim();
+    const all=(db.foods||[]).filter(f=>String(f.name||'').trim());
+    const machines=(db.machines||[]).filter(m=>all.some(f=>f.machineId===m.id));
+    const hasNone=all.some(f=>!machines.some(m=>m.id===f.machineId));
+    if(el('bulkPickCount'))el('bulkPickCount').textContent=all.length+' Food';
+    el('bulkPickFilter').innerHTML=`<button type="button" class="${pickMachine?'':'on'}" onclick="pickBulkMachine('')">Tất cả</button>`+
+      machines.map(m=>`<button type="button" class="${pickMachine===m.id?'on':''}" onclick="pickBulkMachine('${m.id}')">${esc(m.name)}</button>`).join('')+
+      (hasNone?`<button type="button" class="${pickMachine==='_none'?'on':''}" onclick="pickBulkMachine('_none')">Chưa phân loại</button>`:'');
+    const cur=String(el('bulkFoodId')?.value);
+    const groups=machines.map(m=>({m,name:m.name,img:m.image,foods:all.filter(f=>f.machineId===m.id)}));
+    if(hasNone)groups.push({m:null,name:'Chưa phân loại',img:'',foods:all.filter(f=>!machines.some(m=>m.id===f.machineId))});
+    const lvOf=f=>Number(f.unlockLevel)>0?Number(f.unlockLevel):Infinity;
+    const html=groups.filter(g=>!pickMachine||(g.m?g.m.id===pickMachine:pickMachine==='_none')).map(g=>{
+      const foods=g.foods.filter(f=>!q||plain(f.name).includes(q)).sort((a,b)=>lvOf(a)-lvOf(b)||String(a.name).localeCompare(String(b.name),'vi'));
+      if(!foods.length)return '';
+      return `<div class="bk-grp"><div class="bk-grp-head"><img class="bk-ph xs" src="${img(g.img)}" alt="">${esc(g.name)}<span>${foods.length} Food</span></div>`+
+        foods.map(f=>{const lv=Number(f.unlockLevel)>0?Number(f.unlockLevel):0,mins=foodMinutes(f),sel=String(f.id)===cur;
+          return `<div class="bk-row${sel?' sel':''}" onclick="pickBulkFood('${String(f.id).replace(/'/g,"\\'")}')"><img class="bk-ph sm" src="${img(f.image)}" alt=""><div class="t"><b>${esc(f.name)}</b><div class="bk-chips" style="margin-top:3px"><span class="bk-chip" style="padding:2px 7px">${lv?'🔓 Lv.'+lv:'Chưa có Lv'}</span><span class="bk-chip o" style="padding:2px 7px">⏱ ${mins?durText(mins):'—'}</span></div></div><span class="bk-pickbtn">${sel?'✓ Đang chọn':'Chọn'}</span></div>`;}).join('')+`</div>`;
+    }).join('');
+    list.innerHTML=html||'<div class="bk-empty">Không tìm thấy Food phù hợp.</div>';
+  };
+  function setBanner(txt){const e=el('bulkBannerSub');if(e)e.textContent=txt||'';}
+  document.addEventListener('DOMContentLoaded',()=>{loadInputs();window.refreshBulkFoodOptions();if(typeof enableBackdropClose==='function')enableBackdropClose(el('bulkFoodDialog'));});
 })();</script>
+<style id="bulkcalc-ui">
+/* Tính số acc sản xuất – đồng bộ với Food / Tính tiền Food */
+#v-bulkcalc .bk-card{padding:15px}
+.bk-h{margin:0 0 12px;font-size:13px;letter-spacing:.02em;color:#4a6d92;font-weight:800;text-transform:uppercase}
+.bk-h small{text-transform:none;font-weight:600;letter-spacing:0}
+.bk-hero{display:flex;gap:13px;align-items:center}
+.bk-ph{width:84px;height:84px;flex:0 0 84px;object-fit:contain;border-radius:14px;background:linear-gradient(160deg,#f7fafd,#e9f1f9);border:1px solid #e4ecf4;padding:4px}
+.bk-ph.sm{width:46px;height:46px;flex-basis:46px;border-radius:11px;padding:3px}
+.bk-ph.xs{width:30px;height:30px;flex-basis:30px;border-radius:8px;padding:2px}
+.bk-hero h2{margin:0 0 7px;font-size:18px;color:#343e4d;line-height:1.25}
+.bk-chips{display:flex;flex-wrap:wrap;gap:5px}
+.bk-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:999px;background:#ecf4fb;color:#4780b6;font-size:11px;font-weight:700;white-space:nowrap}
+.bk-chip.o{background:#fff4e3;color:#b5802c}.bk-chip.g{background:#e8f5ee;color:#3d8a62}
+.bk-swap{width:100%;margin-top:12px;padding:10px;border:1px solid #cfe0ef;border-radius:12px;background:linear-gradient(#fff,#eef5fb);color:#3f78ae;font:inherit;font-weight:800;font-size:13px;box-shadow:0 2px 0 #c9dcec;cursor:pointer}
+.bk-hint{display:block;margin-top:8px;font-size:11.5px;line-height:1.4}
+.bk-hint:empty{display:none}
+.bk-ing{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed #d8e5f1}
+.bk-ing:empty{display:none}
+.bk-ing span{display:flex;align-items:center;gap:7px;padding:4px 11px 4px 4px;border-radius:12px;background:#f7fafd;border:1px solid #e4ecf4;font-size:12px;font-weight:700;color:#445469}
+.bk-ing em{font-style:normal;color:#6394c1;font-weight:800}
+.bk-empty{padding:14px;border:1px dashed #cfe0ef;border-radius:12px;text-align:center;color:#6394c1;font-size:13px}
+.bk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bk-f{display:block;min-width:0}.bk-f>span{display:block;font-size:11px;color:#6394c1;font-weight:700;margin-bottom:5px}
+.bk-block{margin-top:13px}
+.bk-in{display:flex;align-items:center;gap:6px;height:46px;padding:0 13px;border:1px solid #d6e4f1;border-radius:12px;background:#fbfdff}
+.bk-in:focus-within{border-color:#5d8fbe;box-shadow:0 0 0 3px rgba(93,143,190,.15)}
+#v-bulkcalc .bk-in input,.bk-in input{border-radius:0!important;margin:0!important;flex:1;min-width:0;width:100%;height:100%;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font:inherit;font-size:17px;font-weight:800;color:#2f3a4a;outline:0}
+.bk-in input[type=text]{font-size:14px;font-weight:700}
+.bk-in input::placeholder{color:#a9c0d6;font-weight:600}
+.bk-in i{font-style:normal;font-size:12px;color:#7fa3c6;font-weight:700}
+.bk-times{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.bk-times:empty{display:none}
+.bk-time{padding:7px 12px;border-radius:11px;background:#ecf4fb;color:#3f78ae;font-weight:800;font-size:14px}
+.bk-time.auto{background:#f4f7fa;color:#7d98b3;border:1px dashed #cbdbe9}
+.bk-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:13px;background:#eef4fa}
+.bk-seg button{border:0;border-radius:10px;padding:9px 8px;background:transparent;color:#6394c1;font:inherit;font-size:12.5px;font-weight:800;line-height:1.3;cursor:pointer}
+.bk-seg button small{display:block;margin-top:2px;font-size:10.5px;font-weight:600;opacity:.85}
+.bk-seg button.on{background:#fff;color:#2f6ba3;box-shadow:0 2px 6px rgba(45,60,83,.12)}
+.bk-rule{margin-top:13px;padding:10px 12px;border-radius:11px;background:#f2f7fc;border:1px solid #d9e6f3;color:#4a83b8;font-size:12px;line-height:1.55}
+.bk-big{display:flex;align-items:center;gap:14px;padding:16px;margin:0 0 12px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#4f86b9,#3a6a9c);box-shadow:0 6px 16px rgba(58,106,156,.28)}
+.bk-big .bk-ph{background:rgba(255,255,255,.95);border:0}
+.bk-big>div{min-width:0}
+.bk-big small,#v-bulkcalc .bk-big small{display:block;font-size:12px;font-weight:700;opacity:.9;color:#fff!important}
+.bk-big b,#v-bulkcalc .bk-big b{display:block;font-size:34px;line-height:1.15;font-weight:900;color:#fff!important}
+.bk-big p,#v-bulkcalc .bk-big p{margin:3px 0 0;font-size:12px;color:#fff!important;opacity:.92}
+.bk-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.bk-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;min-width:0}
+.bk-stat small{display:block;font-size:11px;color:#6394c1;font-weight:700}
+.bk-stat b{display:block;margin-top:3px;font-size:18px;color:#2f3a4a;overflow-wrap:anywhere}
+.bk-stat b.ok{color:#3d8a62}
+.bk-wide{grid-column:1/-1}
+.bk-detail{margin:0 0 12px;padding:0 4px;font-size:12px;line-height:1.55;color:var(--mut)}
+.bk-detail:empty{display:none}
+.bk-list{display:block}
+.bk-row{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid #edf2f6}
+.bk-row:first-child{border-top:0}
+.bk-row .t{flex:1;min-width:0}.bk-row .t b{display:block;font-size:14px;color:#343e4d}.bk-row small{color:#6394c1;font-size:11.5px}
+.bk-row .r{text-align:right}.bk-row .r b{display:block;font-size:15px;color:#343e4d}
+.bk-row .bk-time{min-width:66px;text-align:center;padding:6px 8px;font-size:13px}
+.bk-gain{padding:4px 9px;border-radius:999px;background:#e8f5ee;color:#3d8a62;font-weight:800;font-size:12px;white-space:nowrap}
+.bk-gain.low{background:#fff4e3;color:#b5802c}
+#v-bulkcalc .bulk-schedule-status{display:flex;gap:6px;background:#e8f5ee;color:#3d8a62;font-weight:800;font-size:12.5px;border-radius:12px;padding:10px 12px}
+#v-bulkcalc .bulk-schedule-status:empty{display:none}
+#v-bulkcalc .bulk-schedule-status.warn{background:#fff5e9;color:#925d17}
+/* Popup chọn Food */
+#bulkFoodDialog{width:min(560px,calc(100% - 20px));max-height:88vh;padding:0;border:1px solid #dfe9f2;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(38,52,73,.22);overflow:hidden}
+#bulkFoodDialog::backdrop{background:rgba(39,48,62,.48);backdrop-filter:blur(3px)}
+.bk-pick{display:flex;flex-direction:column;max-height:88vh;padding:16px 14px 12px}
+.bk-pick-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.bk-pick-head b{font-size:17px;color:#343e4d}
+.bk-count{margin-left:auto;padding:4px 10px;border-radius:999px;background:#ecf4fb;color:#4f86b9;font-size:11px;font-weight:800}
+.bk-search{display:flex;gap:8px;align-items:center;height:44px;padding:0 13px;border:1px solid #d6e4f1;border-radius:12px;background:#f7fafd;color:#7fa3c6;margin-bottom:10px}
+#bulkFoodDialog .bk-search input,.bk-search input{border-radius:0!important;margin:0!important;height:100%;width:100%;flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;outline:0;font:inherit;font-size:14px;padding:0!important;min-height:0!important}
+.bk-filt{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+.bk-filt button{flex:0 0 auto;border:0;padding:6px 12px;border-radius:999px;background:#eef4fa;color:#5a86b1;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.bk-filt button.on{background:#5d8fbe;color:#fff}
+.bk-pick-list{overflow-y:auto;flex:1;min-height:120px;padding-bottom:6px}
+.bk-grp{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:9px;background:#fff}
+.bk-grp-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f4f8fc;font-weight:800;font-size:13px;color:#384250}
+.bk-grp-head span{margin-left:auto;font-size:11px;background:#e5eef7;color:#4f86b9;padding:3px 9px;border-radius:999px}
+.bk-grp .bk-row{padding:9px 12px;cursor:pointer}
+.bk-grp .bk-row:hover{background:#f6fafd}
+.bk-grp .bk-row.sel{background:#eef5fc;box-shadow:inset 3px 0 0 #5d8fbe}
+.bk-pickbtn{padding:7px 13px;border-radius:10px;background:#ecf4fb;color:#3f78ae;font-weight:800;font-size:12px;white-space:nowrap}
+.bk-row.sel .bk-pickbtn{background:#5d8fbe;color:#fff}
+@media(max-width:380px){.bk-grid{grid-template-columns:1fr}.bk-ph{width:72px;height:72px;flex-basis:72px}}
+/* Chế độ Tối */
+html[data-theme="dark"] .bk-h,html[data-theme="dark"] .bk-hero h2,html[data-theme="dark"] .bk-row .t b,html[data-theme="dark"] .bk-row .r b,html[data-theme="dark"] .bk-pick-head b,html[data-theme="dark"] .bk-stat b,html[data-theme="dark"] .bk-grp-head{color:var(--ink)!important}
+html[data-theme="dark"] .bk-h{color:var(--accent)!important}
+html[data-theme="dark"] .bk-ph{background:var(--tile)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] .bk-big .bk-ph{background:var(--tile)!important}
+html[data-theme="dark"] .bk-chip,html[data-theme="dark"] .bk-time,html[data-theme="dark"] .bk-count,html[data-theme="dark"] .bk-pickbtn{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .bk-chip.o{background:#33270f!important;color:#f2c879!important}
+html[data-theme="dark"] .bk-chip.g,html[data-theme="dark"] .bk-gain,html[data-theme="dark"] #v-bulkcalc .bulk-schedule-status{background:#12301f!important;color:#7fd3a0!important}
+html[data-theme="dark"] .bk-gain.low,html[data-theme="dark"] #v-bulkcalc .bulk-schedule-status.warn{background:#33270f!important;color:#f2c879!important}
+html[data-theme="dark"] .bk-time.auto{background:var(--dk-card2)!important;border-color:var(--dk-line)!important;color:var(--ink2)!important}
+html[data-theme="dark"] .bk-swap{background:var(--dk-chip)!important;border-color:var(--dk-line)!important;color:var(--accent)!important;box-shadow:0 2px 0 #0d131d!important}
+html[data-theme="dark"] .bk-ing span,html[data-theme="dark"] .bk-stat,html[data-theme="dark"] .bk-grp,html[data-theme="dark"] #bulkFoodDialog{background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--ink)!important}
+html[data-theme="dark"] .bk-ing{border-color:var(--dk-line)!important}
+html[data-theme="dark"] .bk-in,html[data-theme="dark"] .bk-search{background:var(--field)!important;border-color:var(--dk-line)!important;color:var(--ink)!important}
+html[data-theme="dark"] .bk-in input,html[data-theme="dark"] .bk-search input{color:var(--ink)!important}
+html[data-theme="dark"] .bk-seg,html[data-theme="dark"] .bk-filt button{background:var(--dk-card2)!important;color:var(--ink2)!important}
+html[data-theme="dark"] .bk-seg button{color:var(--ink2)!important}
+html[data-theme="dark"] .bk-seg button.on,html[data-theme="dark"] .bk-filt button.on{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .bk-rule,html[data-theme="dark"] .bk-empty{background:var(--dk-card2)!important;border-color:var(--dk-line)!important;color:var(--ink2)!important}
+html[data-theme="dark"] .bk-grp-head{background:var(--dk-card2)!important}
+html[data-theme="dark"] .bk-grp .bk-row.sel{background:var(--dk-card2)!important}
+html[data-theme="dark"] .bk-row{border-color:var(--dk-line)!important}
+html[data-theme="dark"] .bk-row small,html[data-theme="dark"] .bk-stat small,html[data-theme="dark"] .bk-ing em,html[data-theme="dark"] .bk-detail{color:var(--ink2)!important}
+html[data-theme="dark"] .bk-ing span{color:var(--ink)!important}
+html[data-theme="dark"] .bk-big{background:linear-gradient(135deg,#2c4a72,#1f3553)!important;box-shadow:none!important}
+</style>
 <style id="pwa-fx-style">
 @keyframes fxNav{0%{transform:scale(1)}40%{transform:scale(1.35) translateY(-4px)}70%{transform:scale(.92)}100%{transform:scale(1)}}
 @keyframes fxPop{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
