@@ -5971,6 +5971,14 @@ html[data-theme="dark"] .bk-big{background:linear-gradient(135deg,#2c4a72,#1f355
 .gs-gh{display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .gs-name{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #d6e4f1;border-radius:12px;background:#fbfdff;font:inherit;font-size:16px;font-weight:800;color:#2f3a4a}
 .gs-x{flex:0 0 auto;width:38px;height:38px;border:1px solid #e4d3d0;border-radius:11px;background:#fff;color:#b84d40;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.gs-chk{display:flex;align-items:center;gap:8px;flex:0 0 auto;font-size:13px;font-weight:800;color:#4a6d92;cursor:pointer}
+.gs-chk input{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:#3f78ae;cursor:pointer}
+.gs-selrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 13px;border-radius:14px;background:#f4f8fc;border:1px solid var(--line);margin-bottom:10px;font-size:13px;color:#445469;font-weight:700}
+.gs-delbar{position:sticky;bottom:calc(78px + env(safe-area-inset-bottom));z-index:5;display:flex;gap:8px;padding:10px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px rgba(45,60,83,.18);margin-top:4px}
+.gs-delbar .gs-btn{flex:1}
+.gs-danger{color:#b84d40!important;border-color:#e4d3d0!important;background:linear-gradient(#fff,#fbefed)!important;box-shadow:0 2px 0 #ecd2cd!important}
+.gs-btn:disabled{opacity:.45;cursor:default}
+html[data-theme="dark"] .gs-delbar,html[data-theme="dark"] .gs-selrow{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
 .gs-sec{margin:10px 0 6px;font-size:12px;font-weight:800;color:#4a6d92}
 .gs-m{display:flex;gap:8px;align-items:center;margin-top:8px}
 .gs-msel{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -6733,14 +6741,25 @@ function sTab(){
     <label class="gs-f"><span>Đến</span><div class="bk-in"><input type="time" value="${esc(s.night.to)}" onchange="GS.setGen('to',this.value)"></div></label></div>
     <div class="muted" style="font-size:11.5px;margin-top:8px">Một vòng đi hết ${s.groups.reduce((a,g)=>a+accsOf(g).length,0)} acc mất khoảng ${dur(totalSpan())}. Giờ bận đột xuất thì dùng nút “Tôi bận từ bây giờ” ở tab Lịch vào.</div></div>`;
   const last=s.groups.reduce((a,g)=>Math.max(a,Number(g.to)||0),0);
+  selGroups.forEach(id=>{if(!s.groups.some(g=>g.id===id))selGroups.delete(id);});
+  const used=new Set();s.groups.forEach(g=>accsOf(g).forEach(a=>used.add(a)));
+  let gap=0,gapEnd=0;
+  for(let a=1;a<last;a++){if(!used.has(a)){gap=a;break;}}
+  if(gap){gapEnd=gap;while(gapEnd+1<last&&!used.has(gapEnd+1))gapEnd++;}
   h+=`<div class="gs-card"><h4>Tạo nhóm tự động</h4><div class="gs-grid">
     <label class="gs-f"><span>👥 Thêm bao nhiêu acc</span><div class="bk-in"><input id="gsAutoTotal" type="number" min="1" value="100"><i>acc</i></div></label>
     <label class="gs-f"><span>📦 Tối đa acc / nhóm</span><div class="bk-in"><input id="gsAutoMax" type="number" min="1" value="10"><i>acc</i></div></label></div>
+    <label class="gs-f" style="margin-top:10px"><span>📍 Bắt đầu từ acc</span><div class="bk-in"><input id="gsAutoFrom" type="number" min="1" value="${last+1}"><i>acc</i></div></label>
+    ${last?`<div class="muted" style="font-size:11.5px;margin-top:8px">Acc cao nhất hiện có: ${last}.${gap?` Đang trống acc ${gap}${gapEnd>gap?'–'+gapEnd:''} · <button type="button" class="gs-link" onclick="GS.fillGap(${gap},${gapEnd})">Điền vào chỗ trống</button>`:''}</div>`:''}
     <button type="button" class="gs-go alt" onclick="GS.auto()">➕ Tạo nhóm${last?` (tiếp từ acc ${last+1})`:''}</button></div>`;
+  if(s.groups.length){
+    const k=selGroups.size,n=s.groups.length;
+    h+=`<div class="gs-selrow"><label class="gs-chk"><input id="gsSelAll" type="checkbox" ${k===n?'checked':''} onchange="GS.tickAllG(this.checked)"><span>Chọn tất cả</span></label><span id="gsSelInfo">Đã chọn ${k}/${n} nhóm</span></div>`;
+  }
   s.groups.forEach((g,gi)=>{
     const n=accsOf(g).length,ov=Object.keys(g.over||{}).length;
     const dup=s.groups.some((o,i)=>i!==gi&&accsOf(o).some(a=>a>=g.from&&a<=g.to));
-    h+=`<div class="gs-card"><div class="gs-gh"><input class="gs-name" value="${esc(g.name)}" onchange="GS.gName('${g.id}',this.value)" aria-label="Tên nhóm"><button type="button" class="gs-x" title="Xóa nhóm" onclick="GS.gDel('${g.id}')">🗑</button></div>
+    h+=`<div class="gs-card"><div class="gs-gh"><label class="gs-chk" title="Chọn nhóm này để xóa"><input class="gs-pick" type="checkbox" ${selGroups.has(g.id)?'checked':''} onchange="GS.tickG('${g.id}',this.checked)" aria-label="Chọn ${esc(g.name)}"></label><input class="gs-name" value="${esc(g.name)}" onchange="GS.gName('${g.id}',this.value)" aria-label="Tên nhóm"><button type="button" class="gs-x" title="Xóa nhóm" onclick="GS.gDel('${g.id}')">🗑</button></div>
      <div class="gs-grid"><label class="gs-f"><span>Acc từ</span><div class="bk-in"><input type="number" min="1" value="${g.from}" onchange="GS.gRange('${g.id}','from',this.value)"></div></label>
      <label class="gs-f"><span>Đến acc</span><div class="bk-in"><input type="number" min="1" value="${g.to}" onchange="GS.gRange('${g.id}','to',this.value)"></div></label></div>
      <div class="gs-chips" style="margin:8px 0"><span class="bk-chip">${n} acc</span>${n>10?'<span class="bk-chip o">⚠ nhiều hơn 10 acc</span>':''}${dup?'<span class="bk-chip r">⚠ trùng số acc với nhóm khác</span>':''}${ov?`<span class="bk-chip n">${ov} acc sửa riêng</span>`:''}</div>
@@ -6748,6 +6767,10 @@ function sTab(){
      (g.machines.length?g.machines.map((m,mi)=>`<div class="gs-m"><img class="bk-ph xs" src="${img(food(m.foodId)?.image)}" alt=""><div class="gs-msel"><select aria-label="Máy sản xuất" onchange="GS.mMach('${g.id}','${m.id}',this.value)">${machOpts(srcOf(m))}</select><select aria-label="Food của máy (mỗi máy chỉ 1 Food)" onchange="GS.mFood('${g.id}','${m.id}',this.value)"${srcOf(m)?'':' disabled'}>${foodOpts(m.foodId,srcOf(m))}</select></div><div class="gs-slot"><input type="number" min="1" value="${m.slots||''}" placeholder="ô" onchange="GS.mSlots('${g.id}','${m.id}',this.value)"><i>ô</i></div><button type="button" class="gs-x" title="Xóa máy" onclick="GS.mDel('${g.id}','${m.id}')">×</button></div><div class="gs-mh"><b>Máy ${mi+1}</b> ${machineHint(g,m)}</div>`).join(''):'<div class="muted" style="font-size:13px;margin-bottom:6px">Chưa có máy nào.</div>')+
      `<div class="gs-actions" style="margin-top:8px"><button type="button" class="gs-btn" onclick="GS.mAdd('${g.id}')">＋ Thêm máy</button><button type="button" class="gs-btn" onclick="GS.openOver('${g.id}')">✏ Sửa riêng acc</button><button type="button" class="gs-btn" onclick="GS.gReset('${g.id}')">↺ Đặt lại tiến độ</button></div></div>`;
   });
+  if(s.groups.length){
+    const k=selGroups.size;
+    h+=`<div class="gs-delbar"><button type="button" id="gsDelSel" class="gs-btn gs-danger" ${k?'':'disabled'} onclick="GS.delSel()">🗑 Xóa đã chọn${k?` (${k})`:''}</button><button type="button" class="gs-btn gs-danger" onclick="GS.delAll()">🗑 Xóa tất cả (${s.groups.length})</button></div>`;
+  }
   return h;
 }
 
@@ -6770,11 +6793,50 @@ function newGroup(from,to,copy){
 function auto(){
   const s=S(),total=Math.floor(Number($('gsAutoTotal').value)),mx=Math.floor(Number($('gsAutoMax').value));
   if(!(total>=1&&mx>=1))return;
-  const lastG=s.groups[s.groups.length-1];let from=s.groups.reduce((a,g)=>Math.max(a,Number(g.to)||0),0)+1,left=total;
-  while(left>0){const c=Math.min(mx,left),g=newGroup(from,from+c-1,lastG);g.name='Nhóm '+(s.groups.length+1);s.groups.push(g);from+=c;left-=c;}
+  const lastG=s.groups[s.groups.length-1];
+  let from=Math.floor(Number($('gsAutoFrom')&&$('gsAutoFrom').value));
+  if(!(from>=1))from=s.groups.reduce((a,g)=>Math.max(a,Number(g.to)||0),0)+1;
+  const end=from+total-1;
+  if(s.groups.some(g=>Number(g.from)<=end&&Number(g.to)>=from)&&!confirm(`Dải acc ${from}–${end} trùng với nhóm đang có. Vẫn tạo?`))return;
+  let left=total,num=s.groups.reduce((a,g)=>{const m=/^Nhóm (\d+)$/.exec(g.name||'');return m?Math.max(a,+m[1]):a;},s.groups.length);
+  while(left>0){const c=Math.min(mx,left),g=newGroup(from,from+c-1,lastG);g.name='Nhóm '+(++num);s.groups.push(g);from+=c;left-=c;}
   commit();
 }
-function gDel(id){const g=G(id);if(!g||!confirm(`Xóa “${g.name}”? Tiến độ của nhóm này sẽ mất (sản lượng đã ghi theo ngày vẫn giữ).`))return;S().groups=S().groups.filter(x=>x.id!==id);commit();}
+const selGroups=new Set();
+function updSel(){
+  const s=S(),k=selGroups.size,n=s.groups.length;
+  const a=$('gsSelAll');if(a){a.checked=n>0&&k===n;a.indeterminate=k>0&&k<n;}
+  const i=$('gsSelInfo');if(i)i.textContent=`Đã chọn ${k}/${n} nhóm`;
+  const b=$('gsDelSel');if(b){b.disabled=!k;b.textContent=k?`🗑 Xóa đã chọn (${k})`:'🗑 Xóa đã chọn';}
+}
+function tickG(id,v){v?selGroups.add(id):selGroups.delete(id);updSel();}
+function tickAllG(v){
+  selGroups.clear();if(v)S().groups.forEach(g=>selGroups.add(g.id));
+  document.querySelectorAll('#gsBody .gs-pick').forEach(e=>{e.checked=!!v;});updSel();
+}
+function fillGap(a,b){
+  const t=$('gsAutoTotal'),f=$('gsAutoFrom');
+  if(f)f.value=a;if(t)t.value=Math.max(1,b-a+1);
+}
+const hasProg=g=>Object.values(g.st||{}).some(o=>o&&Object.keys(o).length);
+function removeGroups(ids){
+  const s=S();s.groups=s.groups.filter(g=>!ids.has(g.id));
+  ids.forEach(id=>selGroups.delete(id));commit();
+}
+function delSel(){
+  const list=S().groups.filter(g=>selGroups.has(g.id));if(!list.length)return;
+  const prog=list.filter(hasProg).length;
+  if(!confirm(`Xóa ${list.length} nhóm đã chọn?`+(prog?`\n⚠ ${prog} nhóm đã có tiến độ, tiến độ của các nhóm này sẽ mất (sản lượng đã ghi theo ngày vẫn giữ).`:'')+`\nBạn có thể bấm Hoàn tác ngay sau khi xóa.`))return;
+  removeGroups(new Set(list.map(g=>g.id)));
+}
+function delAll(){
+  const s=S(),n=s.groups.length;if(!n)return;
+  const prog=s.groups.filter(hasProg).length;
+  if(!confirm(`Xóa TẤT CẢ ${n} nhóm?`+(prog?`\n⚠ ${prog} nhóm đã có tiến độ, tiến độ sẽ mất (sản lượng đã ghi theo ngày vẫn giữ).`:'')+`\nBạn có thể bấm Hoàn tác ngay sau khi xóa.`))return;
+  if(prog){const t=prompt('Có nhóm đang có tiến độ. Gõ XOA để xác nhận xóa tất cả:');if(String(t||'').trim().toUpperCase()!=='XOA')return;}
+  removeGroups(new Set(s.groups.map(g=>g.id)));
+}
+function gDel(id){const g=G(id);if(!g||!confirm(`Xóa “${g.name}”? Tiến độ của nhóm này sẽ mất (sản lượng đã ghi theo ngày vẫn giữ).`))return;S().groups=S().groups.filter(x=>x.id!==id);selGroups.delete(id);commit();}
 function gReset(id){const g=G(id);if(!g||!confirm(`Đặt lại tiến độ “${g.name}”? Lần xác nhận kế tiếp sẽ coi như nạp lần đầu (không thu áo).`))return;g.st={};commit();}
 function gName(id,v){const g=G(id);if(g){g.name=String(v).trim()||'Nhóm';commit();}}
 function gRange(id,k,v){const g=G(id),n=Math.floor(Number(v));if(!g||!(n>=1))return;g[k]=n;if(g.to<g.from){if(k==='from')g.to=n;else g.from=n;}commit();}
@@ -6845,7 +6907,7 @@ window.GS={
   togAcc:a=>{if(!cfx)return;cfx.sel.has(a)?cfx.sel.delete(a):cfx.sel.add(a);updConfirm();},
   selAll:v=>{if(!cfx)return;const g=G(cfx.gid);cfx.sel=new Set(v?accsOf(g):[]);updConfirm();},
   doConfirm,undo:undoLast,openBusy,setBusy,endBusy,dayDetail,
-  setGen,auto,gDel,gReset,gName,gRange,mAdd,mDel,mMach,mFood,mSlots,suggest,pick,openOver,ovAcc:a=>{ovx.acc=a;renderOver();},ovSave,ovClear
+  setGen,auto,tickG,tickAllG,delSel,delAll,fillGap,gDel,gReset,gName,gRange,mAdd,mDel,mMach,mFood,mSlots,suggest,pick,openOver,ovAcc:a=>{ovx.acc=a;renderOver();},ovSave,ovClear
 };
 if(typeof enableBackdropClose==='function')document.addEventListener('DOMContentLoaded',()=>enableBackdropClose($('gsDlg')));
 })();
