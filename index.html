@@ -2462,6 +2462,19 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
       </div>
     </section>
 
+    <!-- VIEW: GROUP VISIT SCHEDULE -->
+    <section class="view" id="v-sched">
+      <div class="heading"><div><h1>📋 Lịch vào nhóm</h1><div class="muted">Xếp thứ tự vào acc theo giờ cạn hàng, tự tính sản lượng và số máy nghỉ</div></div></div>
+      <div class="gs-tabs" id="gsTabs"></div>
+      <div id="gsBody"></div>
+    </section>
+    <dialog id="gsDlg">
+      <div class="gs-dlg">
+        <div class="gs-dlg-head"><b id="gsDlgTitle"></b><button type="button" class="popup-close" onclick="gsDlg.close()">×</button></div>
+        <div id="gsDlgBody"></div>
+      </div>
+    </dialog>
+
     <dialog id="bulkFoodDialog">
       <div class="bk-pick">
         <div class="bk-pick-head"><b>Chọn Food</b><span class="bk-count" id="bulkPickCount"></span><button type="button" class="popup-close" onclick="bulkFoodDialog.close()">×</button></div>
@@ -2783,7 +2796,7 @@ window.alert = (msg) => showToast(msg, 'auto');
 
 const $ = id => document.getElementById(id);
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random();
-const NAV = [['dashboard','⌂','Tổng quan'],['foods','🍎','Food'],['machines','⚙','Máy sản xuất'],['accounts','👥','Tài khoản'],['profit','💰','Tính lợi nhuận'],['moneycalc','🧾','Tính tổng tiền Food'],['bulkcalc','🧮','Tính số acc SX'],['foodboard','▦','Bảng bán Food'],['settings','☁','Sao lưu']];
+const NAV = [['dashboard','⌂','Tổng quan'],['foods','🍎','Food'],['machines','⚙','Máy sản xuất'],['accounts','👥','Tài khoản'],['profit','💰','Tính lợi nhuận'],['moneycalc','🧾','Tính tổng tiền Food'],['sched','📋','Lịch vào nhóm'],['bulkcalc','🧮','Tính số acc SX'],['foodboard','▦','Bảng bán Food'],['settings','☁','Sao lưu']];
 
 // ===== Google Sheets cloud sync (LocalStorage remains the local source/cache) =====
 const CLOUD_SYNC_KEY = 'hayday-cloud-sync-v1';
@@ -3144,6 +3157,7 @@ function openMoreNav() {
   const items = [
     ['profit','💰','Tính lợi nhuận','Tính giá vốn, doanh thu và lãi khi bán Food'],
     ['moneycalc','🧾','Tính tổng tiền Food','Chọn nhiều loại Food, nhập số lượng và cộng tổng tiền'],
+    ['sched','📋','Lịch vào nhóm','Thứ tự vào acc theo nhóm, tự tính thu hoạch và máy nghỉ'],
     ['bulkcalc','🧮','Tính số acc sản xuất','Tính số acc, sản lượng và lịch đăng nhập theo mục tiêu'],
     ['accounts','👥','Tài khoản','Theo dõi từng acc Hay Day'],
     ['foodboard','▦','Bảng bán Food','Chọn tối đa 30 loại Food hiển thị dạng lưới'],
@@ -3165,6 +3179,7 @@ let moneyDefaultQty = 10;
 
 function render() {
   if(window.refreshBulkFoodOptions) window.refreshBulkFoodOptions();
+  if(window.renderSched) window.renderSched();
   renderDashboard();
   renderFoods();
   renderMachines();
@@ -5915,6 +5930,120 @@ html[data-theme="dark"] .bk-big{background:linear-gradient(135deg,#2c4a72,#1f355
 #bulkFoodDialog[open] .bk-pick{animation:bkUp .3s both}
 }
 </style>
+<style id="sched-ui">
+/* Lịch vào nhóm */
+.gs-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:14px;background:#eef4fa;margin:0 0 12px}
+.gs-tabs button{border:0;border-radius:11px;padding:10px 6px;background:transparent;color:#6394c1;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.gs-tabs button.on{background:#fff;color:#2f6ba3;box-shadow:0 2px 6px rgba(45,60,83,.12)}
+.gs-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 2px 9px rgba(45,60,83,.04)}
+.gs-card h4,.gs-h4{margin:0 0 10px;font-size:13px;letter-spacing:.02em;color:#4a6d92;font-weight:800;text-transform:uppercase}
+.gs-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;border-radius:14px;background:#f4f8fc;border:1px solid var(--line);margin-bottom:10px;font-size:13px;color:#445469}
+.gs-bar b{font-size:20px;color:#2f3a4a;margin-left:4px}
+.gs-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.gs-btn{padding:9px 13px;border:1px solid #cfe0ef;border-radius:12px;background:linear-gradient(#fff,#eef5fb);color:#3f78ae;font:inherit;font-size:12.5px;font-weight:800;box-shadow:0 2px 0 #c9dcec;cursor:pointer}
+.gs-btn:active{transform:translateY(2px);box-shadow:none}
+.bk-chip.r{background:#fdecea;color:#b84d40}.bk-chip.n{background:#eceefb;color:#5b60b3}
+.gs-next{border-radius:18px;padding:16px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#4f86b9,#3a6a9c);box-shadow:0 6px 16px rgba(58,106,156,.28)}
+#v-sched .gs-next small,#v-sched .gs-next h2,#v-sched .gs-next p,#v-sched .gs-next span,#v-sched .gs-next .gs-sub{color:#fff!important}
+.gs-next small{opacity:.85;font-weight:800;font-size:11px;letter-spacing:.06em}
+.gs-tp{display:flex;gap:12px;align-items:center;margin:10px 0 12px}
+.gs-imgs{display:flex;flex:0 0 auto}.gs-imgs .bk-ph{background:rgba(255,255,255,.95);border:0;margin-left:-14px;box-shadow:0 2px 6px rgba(0,0,0,.18)}.gs-imgs .bk-ph:first-child{margin-left:0}
+.gs-next h2{margin:0;font-size:21px;line-height:1.2}
+.gs-next p{margin:3px 0 0;font-size:12px;opacity:.92}
+.gs-count{display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px}
+.gs-track{height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}.gs-track i{display:block;height:100%;border-radius:99px;background:#ffd98a;transition:width .5s}
+.gs-go,#v-sched .gs-go{width:100%;margin-top:14px;padding:13px;border:0;border-radius:14px;background:#fff;color:#2f6ba3!important;font:inherit;font-size:15px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer}
+#v-sched .gs-go.alt{color:#fff!important}
+.gs-go:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.gs-go:disabled{opacity:.5}
+.gs-go.alt{background:linear-gradient(135deg,#5d8fbe,#3f78ae);color:#fff!important;box-shadow:0 3px 0 #2f5f8d}
+.gs-sub{display:block;width:100%;margin-top:8px;padding:8px;border:0;background:transparent;color:#fff!important;font:inherit;font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;opacity:.9}
+.gs-toast{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:#e8f5ee;color:#3d8a62;font-weight:800;font-size:12.5px;margin-bottom:12px}
+.gs-toast u{margin-left:auto;text-decoration:none;color:#3f78ae;background:#fff;padding:5px 11px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.gs-warn{padding:10px 12px;border-radius:12px;background:#fff5e9;color:#925d17;font-weight:700;font-size:12.5px;line-height:1.5;margin-bottom:10px}
+.gs-okbox{padding:10px 12px;border-radius:12px;background:#e8f5ee;color:#3d8a62;font-weight:800;font-size:12.5px}
+.gs-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.gs-row{cursor:pointer}
+.gs-no{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:#eef4fa;color:#5a86b1;font-weight:900;font-size:12px;flex:0 0 26px}
+.gs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gs-f{display:block;min-width:0}.gs-f>span,.gs-lbl{display:block;font-size:11px;color:#6394c1;font-weight:700;margin-bottom:5px}
+.gs-sw input{flex:0 0 auto;width:22px!important;height:22px!important}
+.gs-gh{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.gs-name{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid #d6e4f1;border-radius:12px;background:#fbfdff;font:inherit;font-size:16px;font-weight:800;color:#2f3a4a}
+.gs-x{flex:0 0 auto;width:38px;height:38px;border:1px solid #e4d3d0;border-radius:11px;background:#fff;color:#b84d40;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+.gs-sec{margin:10px 0 6px;font-size:12px;font-weight:800;color:#4a6d92}
+.gs-m{display:flex;gap:8px;align-items:center;margin-top:8px}
+.gs-m select{flex:1;min-width:0;height:42px;padding:0 8px;border:1px solid #d6e4f1;border-radius:11px;background:#fbfdff;font:inherit;font-size:13px;font-weight:700;color:#2f3a4a}
+.gs-slot{display:flex;align-items:center;gap:4px;flex:0 0 76px;height:42px;padding:0 8px;border:1px solid #d6e4f1;border-radius:11px;background:#fbfdff}
+.gs-slot input{width:100%;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;min-height:0!important;font:inherit;font-size:15px;font-weight:800;color:#2f3a4a;outline:0}
+.gs-slot i{font-style:normal;font-size:11px;color:#7fa3c6;font-weight:700}
+.gs-mh{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0 2px 38px;font-size:11.5px;color:#6394c1}
+.gs-link{border:0;background:transparent;color:#3f78ae;font:inherit;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer;padding:2px 4px}
+.gs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.gs-stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 11px;min-width:0}
+.gs-stat small{display:block;font-size:11px;color:#6394c1;font-weight:700}.gs-stat b{display:block;font-size:20px;color:#2f3a4a;margin-top:2px}.gs-stat em{font-style:normal;font-size:11px;color:#b5802c;font-weight:700}
+.gs-chart{display:flex;gap:3px;align-items:flex-end;height:150px}
+.gs-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;cursor:pointer}
+.gs-v{font-size:9px;color:#6394c1;font-weight:800;height:12px;white-space:nowrap}
+.gs-barw{width:100%;flex:1;display:flex;align-items:flex-end}
+.gs-barw i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(#7aa7d1,#4f86b9);transition:height .5s}
+.gs-col.today .gs-barw i{background:linear-gradient(#ffcf7a,#e8a23c)}
+.gs-d{font-size:9px;color:#8aa6c1;font-weight:700;margin-top:3px}
+.gs-day{padding:10px 0;border-top:1px solid #edf2f6;cursor:pointer}.gs-day:first-of-type{border-top:0}
+.gs-day-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.gs-day-h b{font-size:14px;color:#343e4d;margin-right:auto}
+.gs-accs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.gs-acc{min-width:44px;height:44px;border:1px solid #d6e4f1;border-radius:12px;background:#fbfdff;color:#5a86b1;font:inherit;font-size:15px;font-weight:800;cursor:pointer;transition:transform .12s,background .2s,color .2s}
+.gs-acc.wide{padding:0 14px}
+.gs-acc.on{background:linear-gradient(135deg,#5d8fbe,#3f78ae);color:#fff;border-color:transparent;box-shadow:0 2px 0 #2f5f8d}
+.gs-acc.has{box-shadow:inset 0 -3px 0 #e8a23c}
+.gs-acc:active{transform:scale(.93)}
+.gs-selrow{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-size:12px;color:#6394c1;font-weight:700}.gs-selrow span{margin-left:auto}
+.gs-sim{padding:11px 12px;border-radius:13px;background:#f7fafd;border:1px solid #e4ecf4;margin-bottom:12px}
+.gs-sim-t{font-size:11px;font-weight:800;color:#6394c1;text-transform:uppercase;letter-spacing:.04em}
+#gsDlg{width:min(540px,calc(100% - 20px));max-height:90vh;padding:0;border:1px solid #dfe9f2;border-radius:20px;background:#fff;box-shadow:0 24px 70px rgba(38,52,73,.22);overflow:hidden}
+#gsDlg::backdrop{background:rgba(39,48,62,.48);backdrop-filter:blur(3px)}
+.gs-dlg{max-height:90vh;overflow-y:auto;padding:16px 14px 16px}
+.gs-dlg-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}.gs-dlg-head b{font-size:17px;color:#343e4d;flex:1}
+#gsDlgBody .bk-in{margin-bottom:10px}
+#v-sched .bk-in input:not([type=checkbox]),#gsDlg .bk-in input{flex:1;min-width:0;width:100%;height:100%;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0;font:inherit;font-size:17px;font-weight:800;color:#2f3a4a}
+#v-sched .gs-slot input,#gsDlg .gs-slot input{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;height:100%!important;width:100%!important}
+#v-sched .bk-in input[type=time]{font-size:15px}
+#v-sched .gs-grid .bk-in{height:46px}
+html[data-theme="dark"] #v-sched .bk-in input,html[data-theme="dark"] #gsDlg .bk-in input{color:var(--ink)!important}
+@media(max-width:380px){.gs-grid{grid-template-columns:1fr}.gs-stats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){
+@keyframes gsUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gs-anim>*{animation:gsUp .42s cubic-bezier(.2,.8,.3,1) both}
+.gs-anim>*:nth-child(2){animation-delay:.05s}.gs-anim>*:nth-child(3){animation-delay:.1s}.gs-anim>*:nth-child(4){animation-delay:.15s}.gs-anim>*:nth-child(5){animation-delay:.2s}.gs-anim>*:nth-child(n+6){animation-delay:.25s}
+#gsDlg[open] .gs-dlg{animation:gsUp .3s both}
+.gs-bar,.gs-btn,.gs-row,.gs-stat{transition:transform .15s,box-shadow .15s}
+.gs-stat:hover{transform:translateY(-2px)}
+.gs-col:hover .gs-barw i{filter:brightness(1.1)}
+}
+/* Tối */
+html[data-theme="dark"] .gs-tabs,html[data-theme="dark"] .gs-no{background:var(--dk-card2)!important;color:var(--ink2)!important}
+html[data-theme="dark"] .gs-tabs button{color:var(--ink2)!important}
+html[data-theme="dark"] .gs-tabs button.on{background:var(--dk-chip)!important;color:var(--accent)!important;box-shadow:none!important}
+html[data-theme="dark"] .gs-card,html[data-theme="dark"] .gs-stat,html[data-theme="dark"] #gsDlg{background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--ink)!important}
+html[data-theme="dark"] .gs-bar,html[data-theme="dark"] .gs-sim{background:var(--dk-card2)!important;border-color:var(--dk-line)!important;color:var(--ink2)!important}
+html[data-theme="dark"] .gs-bar b,html[data-theme="dark"] .gs-stat b,html[data-theme="dark"] .gs-day-h b,html[data-theme="dark"] .gs-dlg-head b{color:var(--ink)!important}
+html[data-theme="dark"] .gs-card h4,html[data-theme="dark"] .gs-h4,html[data-theme="dark"] .gs-sec{color:var(--accent)!important}
+html[data-theme="dark"] .gs-f>span,html[data-theme="dark"] .gs-lbl,html[data-theme="dark"] .gs-stat small,html[data-theme="dark"] .gs-sim-t,html[data-theme="dark"] .gs-mh,html[data-theme="dark"] .gs-selrow,html[data-theme="dark"] .gs-d,html[data-theme="dark"] .gs-v{color:var(--ink2)!important}
+html[data-theme="dark"] .gs-btn,html[data-theme="dark"] .gs-x{background:var(--dk-chip)!important;border-color:var(--dk-line)!important;color:var(--accent)!important;box-shadow:none!important}
+html[data-theme="dark"] .gs-name,html[data-theme="dark"] .gs-m select,html[data-theme="dark"] .gs-slot,html[data-theme="dark"] .gs-acc{background:var(--field)!important;border-color:var(--dk-line)!important;color:var(--ink)!important}
+html[data-theme="dark"] .gs-slot input{color:var(--ink)!important}
+html[data-theme="dark"] .gs-acc.on{background:var(--dk-chip)!important;color:var(--accent)!important;border-color:var(--accent)!important}
+html[data-theme="dark"] .gs-toast,html[data-theme="dark"] .gs-okbox{background:#12301f!important;color:#7fd3a0!important}
+html[data-theme="dark"] .gs-toast u{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] .gs-warn{background:#33270f!important;color:#f2c879!important}
+html[data-theme="dark"] .gs-stat em{color:#f2c879!important}
+html[data-theme="dark"] .bk-chip.r{background:#3a1b18!important;color:#f0a198!important}
+html[data-theme="dark"] .bk-chip.n{background:#25274a!important;color:#aeb2f0!important}
+html[data-theme="dark"] .gs-day,html[data-theme="dark"] .gs-dlg .bk-row{border-color:var(--dk-line)!important}
+html[data-theme="dark"] .gs-next{background:linear-gradient(135deg,#2c4a72,#1f3553)!important;box-shadow:none!important}
+html[data-theme="dark"] .gs-go.alt{background:var(--dk-chip)!important;color:var(--accent)!important;box-shadow:none!important}
+html[data-theme="dark"] .gs-link{color:var(--accent)!important}
+</style>
 <style id="pwa-fx-style">
 @keyframes fxNav{0%{transform:scale(1)}40%{transform:scale(1.35) translateY(-4px)}70%{transform:scale(.92)}100%{transform:scale(1)}}
 @keyframes fxPop{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
@@ -6302,6 +6431,419 @@ html body #listPopup .acc-foot .btn.danger:before,html body #listPopup .acc-foot
 #toastContainer[popover]{inset:auto 24px 24px auto;width:auto;height:auto;margin:0;border:0;padding:0;background:transparent;overflow:visible}
 @media(max-width:760px){#toastContainer[popover]{inset:auto 14px calc(74px + env(safe-area-inset-bottom)) 14px}}
 </style>
+<script id="sched-js">
+/* Lịch vào nhóm: quản lý hàng chờ máy theo nhóm acc, tự tính thu hoạch, máy nghỉ, sản lượng theo ngày */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const MIN=60000;
+let tab=(()=>{try{return localStorage.getItem('hd-sched-tab')||'queue';}catch(e){return 'queue';}})();
+if(!['queue','out','setup'].includes(tab))tab='queue';
+let anim=false;
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- dữ liệu ---------- */
+function S(){
+  const s=db.sched=(db.sched&&typeof db.sched==='object')?db.sched:{};
+  s.minPerAcc=Number(s.minPerAcc)>0?Number(s.minPerAcc):1.5;
+  s.night=(s.night&&typeof s.night==='object')?s.night:{on:true,from:'00:00',to:'11:40'};
+  if(typeof s.night.on!=='boolean')s.night.on=true;
+  if(!s.night.from)s.night.from='00:00';
+  if(!s.night.to)s.night.to='11:40';
+  if(!Array.isArray(s.groups))s.groups=[];
+  if(!Array.isArray(s.log))s.log=[];
+  if(!s.days||typeof s.days!=='object')s.days={};
+  if(s.busy&&!(s.busy.until>Date.now()))s.busy=null;
+  s.groups.forEach(g=>{if(!Array.isArray(g.machines))g.machines=[];if(!g.over)g.over={};if(!g.st)g.st={};});
+  return s;
+}
+const food=id=>(db.foods||[]).find(f=>f.id===id);
+const tOf=f=>Number(f&&f.productionMinutes)>0?Number(f.productionMinutes):0;
+const accsOf=g=>{const a=[],lo=Math.floor(Number(g.from)||0),hi=Math.floor(Number(g.to)||0);for(let i=lo;i<=hi&&a.length<500;i++)a.push(i);return a;};
+function slotsOf(g,acc,m){const o=g.over&&g.over[acc]&&g.over[acc][m.id];return o!==undefined&&o!==null&&o!==''?Number(o)||0:Number(m.slots)||0;}
+const fmt=n=>Math.round(n).toLocaleString('vi-VN');
+const pad=n=>String(n).padStart(2,'0');
+const hm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes());};
+const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+const dur=m=>{m=Math.max(0,Math.round(m));if(m<60)return m+' phút';const h=Math.floor(m/60),r=m%60;return h+' giờ'+(r?' '+r+' phút':'');};
+const durS=m=>{m=Math.max(0,Math.round(m));if(m<60)return m+' phút';const h=Math.floor(m/60),r=m%60;return h+'g'+(r?pad(r):'');};
+const parseHM=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(s||'').trim());if(!m)return null;const h=+m[1],mi=+m[2];return h>23||mi>59?null:h*60+mi;};
+const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+const nameOf=id=>esc(food(id)?.name||'Food đã xóa');
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+
+function nightMinutes(){const n=S().night;if(!n.on)return 0;const a=parseHM(n.from),b=parseHM(n.to);if(a==null||b==null||a===b)return 0;let d=b-a;if(d<0)d+=1440;return d;}
+function totalSpan(){return S().groups.reduce((s,g)=>s+accsOf(g).length,0)*S().minPerAcc;}
+function nightWins(now){
+  const n=S().night;if(!n.on)return[];
+  const a=parseHM(n.from),b=parseHM(n.to);if(a==null||b==null||a===b)return[];
+  const base=new Date(now);base.setHours(0,0,0,0);const out=[];
+  for(let d=-1;d<=2;d++){const st=base.getTime()+d*864e5+a*MIN;let en=base.getTime()+d*864e5+b*MIN;if(b<=a)en+=864e5;out.push({s:st,e:en,night:true});}
+  return out;
+}
+function wins(now){const w=nightWins(now);const b=S().busy;if(b&&b.until>now)w.push({s:b.from,e:b.until,night:false});return w;}
+
+/* ---------- mô phỏng hàng chờ ---------- */
+/* D = thời điểm hàng chờ của máy cạn (ms). Thu = số cái đã xong, nạp lại cho đầy ô. */
+function simulate(g,accs,T){
+  const r={c:{},l:{},idle:0,idleN:0,upd:{},prev:{}};
+  for(const a of accs){for(const m of g.machines||[]){
+    const t=tOf(food(m.foodId)),s=slotsOf(g,a,m);if(!(t>0&&s>0))continue;
+    const D=g.st&&g.st[a]&&g.st[a][m.id];const pv=(D===undefined||D===null)?null:D;
+    let col=0,idle=0,nd;
+    if(pv===null){nd=T+s*t*MIN;}
+    else if(T>=pv){col=s;idle=(T-pv)/MIN;nd=T+s*t*MIN;}
+    else{const x=(pv-T)/MIN,k=Math.ceil(x/t-1e-9);col=clamp(s-k,0,s);nd=Math.min(pv+col*t*MIN,T+s*t*MIN);}
+    (r.upd[a]=r.upd[a]||{})[m.id]=nd;(r.prev[a]=r.prev[a]||{})[m.id]=pv;
+    if(col)r.c[m.foodId]=(r.c[m.foodId]||0)+col;
+    if(idle>0){r.l[m.foodId]=(r.l[m.foodId]||0)+idle/t;r.idle+=idle;r.idleN++;}
+  }}
+  return r;
+}
+function gInfo(g,now){
+  const accs=accsOf(g),list=[];let minD=Infinity,fresh=false,qmin=Infinity;
+  for(const a of accs){
+    let d=Infinity,nul=false,any=false;
+    for(const m of g.machines){const t=tOf(food(m.foodId)),s=slotsOf(g,a,m);if(!(t>0&&s>0))continue;any=true;qmin=Math.min(qmin,s*t);const D=g.st[a]&&g.st[a][m.id];if(D===undefined||D===null)nul=true;else d=Math.min(d,D);}
+    if(!any)continue;
+    const eff=nul?now:d;list.push({a,D:eff,fresh:nul});minD=Math.min(minD,eff);if(nul)fresh=true;
+  }
+  if(!list.length)return null;
+  let due=minD,kind='';
+  if(!fresh){const w=wins(now).find(w=>minD>=w.s&&minD<w.e);if(w){if(w.s>now){due=w.s;kind=w.night?'night':'busy';}else kind='inbusy';}}
+  const urgent=list.filter(x=>x.D<=minD+MIN).map(x=>x.a);
+  return {g,minD,due,kind,fresh,urgent,list,n:list.length,qmin};
+}
+function infos(now){
+  const s=S(),out=[],bad=[];
+  s.groups.forEach((g,i)=>{const x=gInfo(g,now);if(x){x.idx=i;out.push(x);}else bad.push(g);});
+  out.sort((a,b)=>a.due-b.due||a.idx-b.idx);
+  return {out,bad};
+}
+function busyForecast(now,until){
+  const res={groups:[],l:{},idle:0};
+  for(const g of S().groups){
+    const mm={};
+    for(const a of accsOf(g)){for(const m of g.machines){
+      const t=tOf(food(m.foodId)),s=slotsOf(g,a,m);if(!(t>0&&s>0))continue;
+      const D=g.st[a]&&g.st[a][m.id];if(D===undefined||D===null)continue;
+      const eff=Math.max(D,now);if(eff<until){const idle=(until-eff)/MIN,x=mm[m.id]=mm[m.id]||{m,idle:0,n:0,lost:0};x.idle+=idle;x.n++;x.lost+=idle/t;res.l[m.foodId]=(res.l[m.foodId]||0)+idle/t;res.idle+=idle;}
+    }}
+    const ms=Object.values(mm);
+    if(ms.length)res.groups.push({g,ms,lost:ms.reduce((a,x)=>a+x.lost,0)});
+  }
+  return res;
+}
+function idealPerDay(){
+  const r={};
+  for(const g of S().groups){for(const a of accsOf(g)){for(const m of g.machines){const t=tOf(food(m.foodId)),s=slotsOf(g,a,m);if(t>0&&s>0)r[m.foodId]=(r[m.foodId]||0)+1440/t;}}}
+  return r;
+}
+
+/* ---------- hành động xác nhận ---------- */
+function applyConfirm(g,accs){
+  const T=Date.now(),r=simulate(g,accs,T),s=S();
+  for(const a of accs)g.st[a]=Object.assign(g.st[a]||{},r.upd[a]);
+  s.log.forEach(e=>{delete e.prev;});
+  s.log.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),t:T,g:g.id,gn:g.name,n:accs.length,c:r.c,l:r.l,idle:r.idleN?Math.round(r.idle/r.idleN):0,prev:r.prev});
+  if(s.log.length>300)s.log.splice(0,s.log.length-300);
+  const k=dayKey(T),d=s.days[k]=s.days[k]||{c:{},l:{}};
+  for(const f in r.c)d.c[f]=(d.c[f]||0)+r.c[f];
+  for(const f in r.l)d.l[f]=(d.l[f]||0)+r.l[f];
+  anim=true;save();
+  if(window.showToast){const parts=Object.keys(r.c).map(f=>fmt(r.c[f])+' '+(food(f)?.name||'')).join(', ');showToast(`${g.name}: ${parts?'thu '+parts:'đã nạp lần đầu'}${r.idle>0?' · mất '+fmt(sum(r.l))+' cái do máy nghỉ':''}`,'success');}
+}
+function undoLast(){
+  const s=S(),e=s.log[s.log.length-1];if(!e||!e.prev)return;
+  const g=s.groups.find(x=>x.id===e.g);
+  if(g){for(const a in e.prev){g.st[a]=g.st[a]||{};for(const mid in e.prev[a]){const pv=e.prev[a][mid];if(pv===null)delete g.st[a][mid];else g.st[a][mid]=pv;}}}
+  const k=dayKey(e.t),d=s.days[k];
+  if(d){for(const f in e.c){d.c[f]=Math.max(0,(d.c[f]||0)-e.c[f]);}for(const f in e.l){d.l[f]=Math.max(0,(d.l[f]||0)-e.l[f]);}}
+  s.log.pop();anim=true;save();
+}
+
+/* ---------- giao diện: dùng chung ---------- */
+function foodChips(c,cls){return Object.keys(c||{}).filter(f=>c[f]>0.0001).map(f=>`<span class="bk-chip ${cls||''}">${nameOf(f)} ${fmt(c[f])}</span>`).join('')||'<span class="bk-chip">—</span>';}
+function foodImgs(g,max){return (g.machines||[]).slice(0,max||3).map(m=>`<img class="bk-ph sm" src="${img(food(m.foodId)?.image)}" alt="">`).join('');}
+function openDlg(title,html){$('gsDlgTitle').textContent=title;$('gsDlgBody').innerHTML=html;if(!$('gsDlg').open)$('gsDlg').showModal();}
+function closeDlg(){if($('gsDlg').open)$('gsDlg').close();}
+
+/* ---------- tab: LỊCH VÀO ---------- */
+function qTab(now){
+  const s=S();let h='';
+  const b=s.busy&&s.busy.until>now?s.busy:null;
+  h+=`<div class="gs-bar"><span>🕚 Bây giờ<b>${hm(now)}</b></span>${b?`<span class="bk-chip r">🔴 Bận đến ${hm(b.until)}</span>`:(s.night.on?`<span class="bk-chip n">🌙 Giờ bận ${esc(s.night.from)}–${esc(s.night.to)}</span>`:'')}</div>`;
+  h+=`<div class="gs-actions">${b?`<button type="button" class="gs-btn" onclick="GS.endBusy()">✅ Hết bận</button>`:`<button type="button" class="gs-btn" onclick="GS.openBusy()">🙋 Tôi bận từ bây giờ</button>`}</div>`;
+  if(b){
+    const f=busyForecast(now,b.until);
+    h+=`<div class="gs-card"><h4>Dự báo trong lúc bận (đến ${hm(b.until)})</h4>`+(f.idle>0
+      ?`<div class="gs-warn">⚠ ${f.groups.length} nhóm sẽ cạn hàng · tổng mất khoảng <b>${fmt(sum(f.l))} cái</b></div><div class="gs-chips">${foodChips(f.l,'o')}</div>`+f.groups.map(x=>`<div class="bk-row"><div class="t"><b>${esc(x.g.name)}</b>${x.ms.map(y=>`<small style="display:block">Máy ${x.g.machines.indexOf(y.m)+1} · ${nameOf(y.m.foodId)}: nghỉ ~${dur(y.idle/y.n)} (${y.n} acc) → mất ${fmt(y.lost)} cái</small>`).join('')}</div><span class="bk-chip o">mất ${fmt(x.lost)}</span></div>`).join('')
+      :`<div class="gs-okbox">✅ Không có máy nào cạn hàng trong lúc bạn bận.</div>`)+`</div>`;
+  }
+  if(!s.groups.length){
+    return h+`<div class="gs-card"><h4>Chưa có nhóm nào</h4><div class="muted" style="font-size:13px;line-height:1.6">Vào <b>Thiết lập</b> để tạo nhóm acc (ví dụ 100 acc chia thành 10 nhóm), gán Food và số ô cho từng máy.</div><button type="button" class="gs-go alt" onclick="GS.tab('setup')">⚙ Đi tới Thiết lập</button></div>`;
+  }
+  const {out,bad}=infos(now);
+  if(!out.length)return h+`<div class="gs-card"><h4>Chưa có máy hợp lệ</h4><div class="muted" style="font-size:13px">Các nhóm chưa có máy nào gán Food có thời gian sản xuất. Hãy chọn Food cho máy trong Thiết lập.</div><button type="button" class="gs-go alt" onclick="GS.tab('setup')">⚙ Đi tới Thiết lập</button></div>`;
+  const first=out[0],rest=out.slice(1);
+  const e=s.log[s.log.length-1];
+  if(e&&e.prev)h+=`<div class="gs-toast"><span>✓ ${esc(e.gn)} · ${e.n} acc · ${hm(e.t)}${sum(e.c)?` · thu ${fmt(sum(e.c))}`:' · nạp lần đầu'}</span><u onclick="GS.undo()">Hoàn tác</u></div>`;
+  h+=nextCard(first,now);
+  h+=`<div class="gs-card"><h4>Hàng đợi (xếp theo giờ cạn hàng)</h4>`+(rest.length?rest.map((x,i)=>qRow(x,i+2,now)).join(''):'<div class="muted" style="font-size:13px">Chỉ có một nhóm.</div>')+`</div>`;
+  if(bad.length)h+=`<div class="gs-warn">⚠ ${bad.length} nhóm chưa có máy hợp lệ (${bad.map(g=>esc(g.name)).join(', ')}). Vào Thiết lập để gán Food.</div>`;
+  return h;
+}
+function chipFor(x,now){
+  const left=(x.due-now)/MIN;
+  if(x.fresh)return {cls:'n',txt:'Chưa nạp lần đầu'};
+  if(x.kind==='night')return {cls:'n',txt:`🌙 vào trước ${hm(x.due)}`};
+  if(x.kind==='busy')return {cls:'n',txt:`vào trước ${hm(x.due)} (lúc bận)`};
+  if(x.kind==='inbusy')return {cls:'n',txt:`cạn lúc ${hm(x.minD)} · đang bận`};
+  if(left<=0)return {cls:'r',txt:`${hm(x.due)} · quá ${dur(-left)}`};
+  return {cls:left<=10?'r':left<=30?'o':'g',txt:`${hm(x.due)} · ${dur(left)}`};
+}
+function subText(x){
+  const g=x.g;let t=`acc ${g.from}–${g.to}`;
+  if(x.fresh){const k=x.list.filter(i=>i.fresh).length;t+=k===x.n?' · chưa vào lần nào':` · ${k} acc chưa nạp`;}
+  else if(x.urgent.length<x.n)t+=` · cạn sớm: acc ${x.urgent.slice(0,4).join(', ')}${x.urgent.length>4?'…':''}`;
+  return t;
+}
+function nextCard(x,now){
+  const g=x.g,c=chipFor(x,now),left=(x.due-now)/MIN;
+  const pct=x.fresh?0:Math.round(clamp(1-left/Math.max(1,x.qmin),0,1)*100);
+  const lt=x.fresh?'Cần nạp lần đầu':left<=0?`Quá hạn ${dur(-left)}`:`Còn ${dur(left)}`;
+  const due=x.fresh?'vào ngay':x.kind==='night'||x.kind==='busy'?`vào trước ${hm(x.due)}`:x.kind==='inbusy'?`cạn lúc ${hm(x.minD)}`:`vào trước ${hm(x.due)}`;
+  return `<div class="gs-next" data-gid="${g.id}"><small>TIẾP THEO · ${x.fresh?'NẠP LẦN ĐẦU':'VÀO NGAY'}</small>
+   <div class="gs-tp"><div class="gs-imgs">${foodImgs(g,3)||'<div class="bk-ph">🍞</div>'}</div><div style="min-width:0"><h2>${esc(g.name)}</h2><p>${esc(subText(x))}</p></div></div>
+   <div class="gs-count"><span>⏳ ${lt}</span><span>${due}</span></div><div class="gs-track"><i style="width:${pct}%"></i></div>
+   <button type="button" class="gs-go" onclick="GS.quick('${g.id}')">✓ Xác nhận đã vào ${esc(g.name)}</button>
+   <button type="button" class="gs-sub" onclick="GS.openConfirm('${g.id}')">Chọn acc đã vào…</button></div>`;
+}
+function qRow(x,n,now){
+  const g=x.g,c=chipFor(x,now);
+  return `<div class="bk-row gs-row" data-gid="${g.id}" onclick="GS.openConfirm('${g.id}')"><span class="gs-no">${n}</span><div class="t"><b>${esc(g.name)}</b><small>${esc(subText(x))}</small></div><span class="bk-chip ${c.cls}">${c.txt}</span></div>`;
+}
+
+/* ---------- hộp thoại xác nhận ---------- */
+let cfx=null;
+function openConfirm(gid){
+  const g=S().groups.find(x=>x.id===gid);if(!g)return;
+  cfx={gid,sel:new Set(accsOf(g))};
+  renderConfirm();
+}
+function renderConfirm(){
+  const g=S().groups.find(x=>x.id===cfx.gid);if(!g)return closeDlg();
+  const accs=accsOf(g);
+  openDlg('Xác nhận đã vào · '+g.name,`<div class="muted" style="font-size:12px;margin-bottom:8px">Bấm acc để bỏ chọn nếu bạn chưa vào. Acc bỏ chọn giữ nguyên giờ cạn cũ.</div>
+   <div class="gs-accs">${accs.map(a=>`<button type="button" class="gs-acc${cfx.sel.has(a)?' on':''}" data-a="${a}" onclick="GS.togAcc(${a})">${a}</button>`).join('')}</div>
+   <div class="gs-selrow"><button type="button" class="gs-link" onclick="GS.selAll(true)">Chọn tất cả</button><button type="button" class="gs-link" onclick="GS.selAll(false)">Bỏ tất cả</button><span id="gsSelCnt"></span></div>
+   <div id="gsSim"></div>
+   <button type="button" class="gs-go alt" id="gsDoBtn" onclick="GS.doConfirm()">✓ Xác nhận</button>`);
+  updConfirm();
+}
+function updConfirm(){
+  const g=S().groups.find(x=>x.id===cfx.gid);if(!g)return;
+  const accs=accsOf(g).filter(a=>cfx.sel.has(a));
+  document.querySelectorAll('#gsDlgBody .gs-acc').forEach(b=>b.classList.toggle('on',cfx.sel.has(Number(b.dataset.a))));
+  $('gsSelCnt').textContent=`Đã chọn ${accs.length}/${accsOf(g).length}`;
+  const r=simulate(g,accs,Date.now());
+  let h=`<div class="gs-sim"><div class="gs-sim-t">Dự kiến thu được</div><div class="gs-chips">${sum(r.c)?foodChips(r.c,'g'):'<span class="bk-chip">chưa thu (lần đầu nạp hoặc chưa xong cái nào)</span>'}</div>`;
+  if(r.idle>0)h+=`<div class="gs-warn" style="margin-top:8px">⚠ Có máy đã cạn hàng, nghỉ trung bình ${dur(r.idle/r.idleN)} mỗi máy · mất khoảng <b>${fmt(sum(r.l))} cái</b></div><div class="gs-chips">${foodChips(r.l,'o')}</div>`;
+  h+='</div>';$('gsSim').innerHTML=h;$('gsDoBtn').disabled=!accs.length;
+}
+function doConfirm(){
+  const g=S().groups.find(x=>x.id===cfx.gid);if(!g)return;
+  const accs=accsOf(g).filter(a=>cfx.sel.has(a));if(!accs.length)return;
+  closeDlg();applyConfirm(g,accs);cfx=null;
+}
+
+/* ---------- bận đột xuất ---------- */
+function openBusy(){
+  openDlg('Tôi bận từ bây giờ',`<div class="muted" style="font-size:12px;margin-bottom:10px">Chọn thời gian bận, app sẽ báo nhóm nào cạn hàng, máy nghỉ bao lâu và mất bao nhiêu cái.</div>
+   <div class="gs-accs">${[[30,'30 phút'],[60,'1 giờ'],[120,'2 giờ'],[180,'3 giờ'],[240,'4 giờ']].map(([m,l])=>`<button type="button" class="gs-acc wide" onclick="GS.setBusy(${m})">${l}</button>`).join('')}</div>
+   <label class="gs-lbl">Hoặc nhập số phút</label><div class="bk-in"><input id="gsBusyMin" type="number" inputmode="numeric" min="1" step="1" placeholder="VD: 90"><i>phút</i></div>
+   <button type="button" class="gs-go alt" onclick="GS.setBusy(Number($('gsBusyMin').value))">Bắt đầu bận</button>`);
+}
+function setBusy(m){
+  m=Number(m);if(!(m>0))return;
+  closeDlg();const now=Date.now();S().busy={from:now,until:now+Math.round(m)*MIN};anim=true;save();
+}
+function endBusy(){S().busy=null;anim=true;save();}
+
+/* ---------- tab: SẢN LƯỢNG ---------- */
+const WD=['CN','T2','T3','T4','T5','T6','T7'];
+function oTab(now){
+  const s=S(),days=s.days;let h='';
+  const keyOf=i=>dayKey(now-i*864e5);
+  const tot=ks=>{const r={c:0,l:0};ks.forEach(k=>{const d=days[k];if(d){r.c+=sum(d.c);r.l+=sum(d.l);}});return r;};
+  const k0=keyOf(0),t0=tot([k0]);
+  const k7=[...Array(7)].map((_,i)=>keyOf(i)),t7=tot(k7);
+  const ym=k0.slice(0,7),tm=tot(Object.keys(days).filter(k=>k.startsWith(ym)));
+  const ideal=sum(idealPerDay());
+  h+=`<div class="gs-stats">
+    <div class="gs-stat"><small>Hôm nay</small><b>${fmt(t0.c)}</b><em>mất ${fmt(t0.l)}</em></div>
+    <div class="gs-stat"><small>7 ngày</small><b>${fmt(t7.c)}</b><em>mất ${fmt(t7.l)}</em></div>
+    <div class="gs-stat"><small>Tháng này</small><b>${fmt(tm.c)}</b><em>mất ${fmt(tm.l)}</em></div></div>`;
+  const cols=[...Array(14)].map((_,i)=>{const k=keyOf(13-i),d=days[k];return {k,c:d?sum(d.c):0,l:d?sum(d.l):0,dt:new Date(now-(13-i)*864e5)};});
+  const mx=Math.max(1,...cols.map(c=>c.c));
+  h+=`<div class="gs-card"><h4>14 ngày gần nhất</h4><div class="gs-chart">${cols.map((c,i)=>`<div class="gs-col${i===13?' today':''}" onclick="GS.dayDetail('${c.k}')"><span class="gs-v">${c.c?fmt(c.c):''}</span><div class="gs-barw"><i style="height:${Math.max(c.c?4:0,Math.round(c.c/mx*100))}%"></i></div><span class="gs-d">${pad(c.dt.getDate())}/${pad(c.dt.getMonth()+1)}</span></div>`).join('')}</div>
+   <div class="muted" style="font-size:11.5px;margin-top:6px">Số trên cột là số cái thu được trong ngày. Bấm vào cột để xem chi tiết.</div></div>`;
+  const list=Object.keys(days).sort().reverse().slice(0,30);
+  h+=`<div class="gs-card"><h4>Theo ngày (theo từng loại Food)</h4>`+(list.length?list.map(k=>{
+    const d=days[k],c=sum(d.c),l=sum(d.l),dt=new Date(k+'T00:00:00');
+    const pct=ideal>0?Math.round(c/ideal*100):null;
+    return `<div class="gs-day" onclick="GS.dayDetail('${k}')"><div class="gs-day-h"><b>${WD[dt.getDay()]} ${pad(dt.getDate())}/${pad(dt.getMonth()+1)}</b><span class="bk-chip g">thu ${fmt(c)}</span>${l>0.5?`<span class="bk-chip o">mất ${fmt(l)}</span>`:''}${pct!==null?`<span class="bk-chip">${pct}% lý tưởng</span>`:''}</div><div class="gs-chips">${foodChips(d.c,'')}</div></div>`;
+  }).join(''):'<div class="muted" style="font-size:13px">Chưa có dữ liệu. Mỗi lần bấm Xác nhận ở tab Lịch vào, số thu được sẽ được cộng vào đây.</div>')+`</div>`;
+  if(ideal>0)h+=`<div class="muted" style="font-size:11.5px;padding:0 4px 8px">Sản lượng lý tưởng mỗi ngày theo cấu hình hiện tại (máy chạy liên tục 24 giờ): <b>${fmt(ideal)}</b> cái. “Thu” tính theo ngày bạn bấm Xác nhận.</div>`;
+  return h;
+}
+function dayDetail(k){
+  const s=S(),d=s.days[k]||{c:{},l:{}},es=s.log.filter(e=>dayKey(e.t)===k);
+  const dt=new Date(k+'T00:00:00');
+  openDlg(`${WD[dt.getDay()]} ${pad(dt.getDate())}/${pad(dt.getMonth()+1)}`,`<div class="gs-sim"><div class="gs-sim-t">Thu được</div><div class="gs-chips">${foodChips(d.c,'g')}</div>${sum(d.l)>0.5?`<div class="gs-sim-t" style="margin-top:8px">Máy nghỉ, đã mất</div><div class="gs-chips">${foodChips(d.l,'o')}</div>`:''}</div>
+   <h4 class="gs-h4">Các lần xác nhận</h4>`+(es.length?es.slice().reverse().map(e=>`<div class="bk-row"><span class="bk-time">${hm(e.t)}</span><div class="t"><b>${esc(e.gn)}</b><small>${e.n} acc${e.idle>0?` · máy nghỉ TB ${fmt(e.idle)} phút`:''}</small><div class="gs-chips" style="margin-top:4px">${sum(e.c)?foodChips(e.c,''):'<span class="bk-chip">nạp lần đầu</span>'}</div></div></div>`).join(''):'<div class="muted" style="font-size:13px">Không có chi tiết cho ngày này (chỉ lưu chi tiết 300 lần xác nhận gần nhất).</div>'));
+}
+
+/* ---------- tab: THIẾT LẬP ---------- */
+function foodOpts(sel){
+  const fs=(db.foods||[]).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'vi'));
+  return `<option value="">— chọn Food —</option>`+fs.map(f=>`<option value="${f.id}"${f.id===sel?' selected':''}>${esc(f.name)} (${tOf(f)?dur(tOf(f)):'chưa có thời gian'})</option>`).join('');
+}
+function machineHint(g,m){
+  const t=tOf(food(m.foodId)),sl=Number(m.slots)||0;
+  if(!m.foodId)return '<span class="bk-chip">Chọn Food cho máy này</span>';
+  if(!(t>0))return '<span class="bk-chip o">⚠ Food này chưa có thời gian sản xuất (nhập ở mục Food)</span>';
+  if(!(sl>0))return '<span class="bk-chip o">Nhập số ô</span>';
+  const q=sl*t,nm=nightMinutes();let h=`<span class="bk-chip">Hàng chờ đầy ${dur(q)}</span>`;
+  if(nm>0){const gap=nm+totalSpan(),need=Math.ceil(gap/sl);
+    h+=q>=gap?`<span class="bk-chip g">✓ Phủ đủ qua đêm</span>`:`<span class="bk-chip o">Qua đêm nghỉ ~${dur(gap-q)}</span><button type="button" class="gs-link" onclick="GS.suggest('${g.id}','${m.id}')">💡 Gợi ý Food ≥ ${dur(need)}</button>`;}
+  return h;
+}
+function sTab(){
+  const s=S();let h='';
+  h+=`<div class="gs-card"><h4>Chung</h4><div class="gs-grid">
+    <label class="gs-f"><span>🚪 Phút vào 1 acc</span><div class="bk-in"><input type="number" min="0.1" step="0.1" value="${s.minPerAcc}" onchange="GS.setGen('min',this.value)"><i>phút</i></div></label>
+    <label class="gs-f"><span>🌙 Giờ bận ban đêm</span><div class="bk-in gs-sw"><input type="checkbox" ${s.night.on?'checked':''} onchange="GS.setGen('on',this.checked)"><i>${s.night.on?'Đang bật':'Đang tắt'}</i></div></label>
+    <label class="gs-f"><span>Từ</span><div class="bk-in"><input type="time" value="${esc(s.night.from)}" onchange="GS.setGen('from',this.value)"></div></label>
+    <label class="gs-f"><span>Đến</span><div class="bk-in"><input type="time" value="${esc(s.night.to)}" onchange="GS.setGen('to',this.value)"></div></label></div>
+    <div class="muted" style="font-size:11.5px;margin-top:8px">Một vòng đi hết ${s.groups.reduce((a,g)=>a+accsOf(g).length,0)} acc mất khoảng ${dur(totalSpan())}. Giờ bận đột xuất thì dùng nút “Tôi bận từ bây giờ” ở tab Lịch vào.</div></div>`;
+  const last=s.groups.reduce((a,g)=>Math.max(a,Number(g.to)||0),0);
+  h+=`<div class="gs-card"><h4>Tạo nhóm tự động</h4><div class="gs-grid">
+    <label class="gs-f"><span>👥 Thêm bao nhiêu acc</span><div class="bk-in"><input id="gsAutoTotal" type="number" min="1" value="100"><i>acc</i></div></label>
+    <label class="gs-f"><span>📦 Tối đa acc / nhóm</span><div class="bk-in"><input id="gsAutoMax" type="number" min="1" value="10"><i>acc</i></div></label></div>
+    <button type="button" class="gs-go alt" onclick="GS.auto()">➕ Tạo nhóm${last?` (tiếp từ acc ${last+1})`:''}</button></div>`;
+  s.groups.forEach((g,gi)=>{
+    const n=accsOf(g).length,ov=Object.keys(g.over||{}).length;
+    const dup=s.groups.some((o,i)=>i!==gi&&accsOf(o).some(a=>a>=g.from&&a<=g.to));
+    h+=`<div class="gs-card"><div class="gs-gh"><input class="gs-name" value="${esc(g.name)}" onchange="GS.gName('${g.id}',this.value)" aria-label="Tên nhóm"><button type="button" class="gs-x" title="Xóa nhóm" onclick="GS.gDel('${g.id}')">🗑</button></div>
+     <div class="gs-grid"><label class="gs-f"><span>Acc từ</span><div class="bk-in"><input type="number" min="1" value="${g.from}" onchange="GS.gRange('${g.id}','from',this.value)"></div></label>
+     <label class="gs-f"><span>Đến acc</span><div class="bk-in"><input type="number" min="1" value="${g.to}" onchange="GS.gRange('${g.id}','to',this.value)"></div></label></div>
+     <div class="gs-chips" style="margin:8px 0"><span class="bk-chip">${n} acc</span>${n>10?'<span class="bk-chip o">⚠ nhiều hơn 10 acc</span>':''}${dup?'<span class="bk-chip r">⚠ trùng số acc với nhóm khác</span>':''}${ov?`<span class="bk-chip n">${ov} acc sửa riêng</span>`:''}</div>
+     <div class="gs-sec">Máy của nhóm</div>`+
+     (g.machines.length?g.machines.map((m,mi)=>`<div class="gs-m"><img class="bk-ph xs" src="${img(food(m.foodId)?.image)}" alt=""><select onchange="GS.mFood('${g.id}','${m.id}',this.value)">${foodOpts(m.foodId)}</select><div class="gs-slot"><input type="number" min="1" value="${m.slots||''}" placeholder="ô" onchange="GS.mSlots('${g.id}','${m.id}',this.value)"><i>ô</i></div><button type="button" class="gs-x" title="Xóa máy" onclick="GS.mDel('${g.id}','${m.id}')">×</button></div><div class="gs-mh"><b>Máy ${mi+1}</b> ${machineHint(g,m)}</div>`).join(''):'<div class="muted" style="font-size:13px;margin-bottom:6px">Chưa có máy nào.</div>')+
+     `<div class="gs-actions" style="margin-top:8px"><button type="button" class="gs-btn" onclick="GS.mAdd('${g.id}')">＋ Thêm máy</button><button type="button" class="gs-btn" onclick="GS.openOver('${g.id}')">✏ Sửa riêng acc</button><button type="button" class="gs-btn" onclick="GS.gReset('${g.id}')">↺ Đặt lại tiến độ</button></div></div>`;
+  });
+  return h;
+}
+
+/* ---------- thao tác thiết lập ---------- */
+const G=id=>S().groups.find(x=>x.id===id);
+function commit(){save();}
+function setGen(k,v){
+  const s=S();
+  if(k==='min'){const n=Number(v);if(n>0)s.minPerAcc=n;}
+  else if(k==='on')s.night.on=!!v;
+  else if(k==='from'&&parseHM(v)!=null)s.night.from=v;
+  else if(k==='to'&&parseHM(v)!=null)s.night.to=v;
+  commit();
+}
+function newGroup(from,to,copy){
+  const g={id:uid(),name:'',from,to,machines:[],over:{},st:{}};
+  if(copy)g.machines=copy.machines.map(m=>({id:uid(),foodId:m.foodId,slots:m.slots}));
+  return g;
+}
+function auto(){
+  const s=S(),total=Math.floor(Number($('gsAutoTotal').value)),mx=Math.floor(Number($('gsAutoMax').value));
+  if(!(total>=1&&mx>=1))return;
+  const lastG=s.groups[s.groups.length-1];let from=s.groups.reduce((a,g)=>Math.max(a,Number(g.to)||0),0)+1,left=total;
+  while(left>0){const c=Math.min(mx,left),g=newGroup(from,from+c-1,lastG);g.name='Nhóm '+(s.groups.length+1);s.groups.push(g);from+=c;left-=c;}
+  commit();
+}
+function gDel(id){const g=G(id);if(!g||!confirm(`Xóa “${g.name}”? Tiến độ của nhóm này sẽ mất (sản lượng đã ghi theo ngày vẫn giữ).`))return;S().groups=S().groups.filter(x=>x.id!==id);commit();}
+function gReset(id){const g=G(id);if(!g||!confirm(`Đặt lại tiến độ “${g.name}”? Lần xác nhận kế tiếp sẽ coi như nạp lần đầu (không thu áo).`))return;g.st={};commit();}
+function gName(id,v){const g=G(id);if(g){g.name=String(v).trim()||'Nhóm';commit();}}
+function gRange(id,k,v){const g=G(id),n=Math.floor(Number(v));if(!g||!(n>=1))return;g[k]=n;if(g.to<g.from){if(k==='from')g.to=n;else g.from=n;}commit();}
+function mAdd(id){const g=G(id);if(!g)return;const l=g.machines[g.machines.length-1];g.machines.push({id:uid(),foodId:'',slots:l?l.slots:''});commit();}
+function mDel(id,mid){const g=G(id);if(!g)return;g.machines=g.machines.filter(m=>m.id!==mid);Object.values(g.st).forEach(o=>delete o[mid]);Object.values(g.over).forEach(o=>delete o[mid]);commit();}
+function mFood(id,mid,v){const g=G(id),m=g&&g.machines.find(x=>x.id===mid);if(!m)return;m.foodId=v;Object.values(g.st).forEach(o=>delete o[mid]);commit();}
+function mSlots(id,mid,v){const g=G(id),m=g&&g.machines.find(x=>x.id===mid),n=Math.floor(Number(v));if(!m)return;m.slots=n>0?n:'';commit();}
+
+/* gợi ý Food phủ qua đêm */
+function suggest(id,mid){
+  const g=G(id),m=g&&g.machines.find(x=>x.id===mid);if(!m)return;
+  const sl=Number(m.slots)||1,need=Math.ceil((nightMinutes()+totalSpan())/sl);
+  const fs=(db.foods||[]).filter(f=>tOf(f)>=need).sort((a,b)=>tOf(a)-tOf(b));
+  openDlg('Gợi ý Food qua đêm',`<div class="muted" style="font-size:12px;margin-bottom:8px">Máy ${sl} ô cần Food làm từ <b>${dur(need)}</b> trở lên để phủ ${dur(nightMinutes())} giờ bận + ${dur(totalSpan())} đi hết các nhóm. Danh sách xếp từ ngắn đến dài (chọn cái gần mức cần nhất để đỡ phí).</div>`+
+   (fs.length?fs.slice(0,40).map(f=>`<div class="bk-row gs-row" onclick="GS.pick('${id}','${mid}','${f.id}')"><img class="bk-ph sm" src="${img(f.image)}" alt=""><div class="t"><b>${esc(f.name)}</b><small>${dur(tOf(f))} / cái · hàng chờ ${dur(tOf(f)*sl)}</small></div><span class="bk-pickbtn">Chọn</span></div>`).join(''):'<div class="gs-warn">Không có Food nào đủ dài trong mục Food của bạn. Máy này sẽ nghỉ một đoạn ban đêm, app vẫn báo số phút nghỉ và số cái mất.</div>'));
+}
+function pick(id,mid,fid){closeDlg();mFood(id,mid,fid);}
+
+/* sửa riêng acc */
+let ovx=null;
+function openOver(id){const g=G(id);if(!g)return;ovx={gid:id,acc:null};renderOver();}
+function renderOver(){
+  const g=G(ovx.gid);if(!g)return closeDlg();
+  const ms=g.machines.filter(m=>m.foodId);
+  let h=`<div class="muted" style="font-size:12px;margin-bottom:8px">Chọn acc có số ô khác với mặc định của nhóm rồi nhập số ô riêng cho từng máy. Để trống = dùng số mặc định.</div>
+   <div class="gs-accs">${accsOf(g).map(a=>`<button type="button" class="gs-acc${ovx.acc===a?' on':''}${g.over[a]?' has':''}" onclick="GS.ovAcc(${a})">${a}</button>`).join('')}</div>`;
+  if(ovx.acc!=null){
+    const a=ovx.acc;
+    h+=`<div class="gs-sec">Acc ${a}</div>`+ms.map((m,i)=>{const o=g.over[a]&&g.over[a][m.id];return `<div class="gs-m"><img class="bk-ph xs" src="${img(food(m.foodId)?.image)}" alt=""><div class="t" style="flex:1;min-width:0"><b style="font-size:13px">Máy ${g.machines.indexOf(m)+1} · ${nameOf(m.foodId)}</b><small class="muted">mặc định ${m.slots||0} ô</small></div><div class="gs-slot"><input type="number" min="0" id="gsOv_${m.id}" value="${o===undefined?'':o}" placeholder="${m.slots||''}"><i>ô</i></div></div>`;}).join('')+
+      `<button type="button" class="gs-go alt" onclick="GS.ovSave()">Lưu acc ${a}</button>`;
+  }
+  const keys=Object.keys(g.over).filter(a=>Object.keys(g.over[a]).length);
+  if(keys.length)h+=`<div class="gs-sec">Acc đã sửa riêng</div>`+keys.map(a=>`<div class="bk-row"><div class="t"><b>Acc ${a}</b><small>${Object.keys(g.over[a]).map(mid=>{const m=g.machines.find(x=>x.id===mid);return m?`${nameOf(m.foodId)}: ${g.over[a][mid]} ô`:'';}).filter(Boolean).join(' · ')}</small></div><button type="button" class="gs-x" onclick="GS.ovClear(${a})">×</button></div>`).join('');
+  openDlg('Sửa riêng acc · '+g.name,h);
+}
+function ovSave(){
+  const g=G(ovx.gid),a=ovx.acc;if(!g||a==null)return;
+  const o={};g.machines.forEach(m=>{const el=$('gsOv_'+m.id);if(!el)return;const v=el.value.trim();if(v!==''&&Number(v)>=0&&Math.floor(Number(v))!==Number(m.slots))o[m.id]=Math.floor(Number(v));});
+  if(Object.keys(o).length)g.over[a]=o;else delete g.over[a];
+  anim=false;save();renderOver();
+}
+function ovClear(a){const g=G(ovx.gid);if(!g)return;delete g.over[a];save();renderOver();}
+
+/* ---------- vẽ ---------- */
+let prevPos={};
+function capture(){const m={};document.querySelectorAll('#gsBody [data-gid]').forEach(e=>{m[e.dataset.gid]=e.getBoundingClientRect().top;});return m;}
+function renderSched(){
+  const body=$('gsBody');if(!body)return;
+  if(typeof view!=='undefined'&&view!=='sched'){return;}
+  const now=Date.now();
+  $('gsTabs').innerHTML=[['queue','📋 Lịch vào'],['out','📊 Sản lượng'],['setup','⚙ Thiết lập']].map(([k,l])=>`<button type="button" class="${tab===k?'on':''}" onclick="GS.tab('${k}')">${l}</button>`).join('');
+  const before=tab==='queue'?capture():{};
+  const sy=window.scrollY;
+  body.innerHTML=tab==='queue'?qTab(now):tab==='out'?oTab(now):sTab();
+  if(anim&&!reduce){
+    body.classList.remove('gs-anim');void body.offsetWidth;body.classList.add('gs-anim');
+    if(tab==='queue')body.querySelectorAll('[data-gid]').forEach(e=>{const o=before[e.dataset.gid];if(o==null||!e.animate)return;const d=o-e.getBoundingClientRect().top;if(Math.abs(d)>2)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.8,.3,1)'});});
+  }
+  anim=false;
+}
+window.renderSched=renderSched;
+setInterval(()=>{if(typeof view!=='undefined'&&view==='sched'&&tab==='queue'&&!$('gsDlg').open&&!document.activeElement?.closest?.('#gsBody input'))renderSched();},15000);
+
+window.GS={
+  tab:t=>{tab=t;try{localStorage.setItem('hd-sched-tab',t);}catch(e){}anim=true;renderSched();window.scrollTo({top:0});},
+  openConfirm,quick:id=>{const g=G(id);if(g)applyConfirm(g,accsOf(g));},
+  togAcc:a=>{if(!cfx)return;cfx.sel.has(a)?cfx.sel.delete(a):cfx.sel.add(a);updConfirm();},
+  selAll:v=>{if(!cfx)return;const g=G(cfx.gid);cfx.sel=new Set(v?accsOf(g):[]);updConfirm();},
+  doConfirm,undo:undoLast,openBusy,setBusy,endBusy,dayDetail,
+  setGen,auto,gDel,gReset,gName,gRange,mAdd,mDel,mFood,mSlots,suggest,pick,openOver,ovAcc:a=>{ovx.acc=a;renderOver();},ovSave,ovClear
+};
+if(typeof enableBackdropClose==='function')document.addEventListener('DOMContentLoaded',()=>enableBackdropClose($('gsDlg')));
+})();
+</script>
 </body>
 </html>
 
