@@ -3252,8 +3252,47 @@ function renderDashboard() {
     moreWrap.style.display = machineTotal > 4 ? 'block' : 'none';
     toggle.textContent = showAllDashboardMachines ? 'Thu gọn ↑' : `Xem thêm ${machineTotal - 4} máy ↓`;
   }
-
+  dbAnimateDashboard();
 }
+/* Hiệu ứng Tổng quan */
+const dbPrevStats={}, dbPrevMachines=new Set();
+function dbAnimateDashboard(replayAll){
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stats=[...document.querySelectorAll('#stats .stat')];
+  stats.forEach((el,i)=>{
+    const b=el.querySelector('b'),label=el.querySelector('span')?.textContent||i;
+    const to=Number(b.textContent);
+    const from=replayAll||dbPrevStats[label]===undefined?0:dbPrevStats[label];
+    dbPrevStats[label]=to;
+    if(reduced||!Number.isFinite(to)||from===to)return;
+    const t0=performance.now()+i*80,dur=900;
+    (function step(now){
+      const k=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-k,3);
+      b.textContent=Math.round(from+(to-from)*e);
+      if(k<1)requestAnimationFrame(step);else b.textContent=to;
+    })(performance.now());
+  });
+  const cards=[...document.querySelectorAll('#machineStats .machine')];
+  let n=0;
+  cards.forEach(el=>{
+    const id=(el.getAttribute('onclick')||'').match(/'([^']+)'/)?.[1]||'';
+    const isNew=replayAll||!dbPrevMachines.has(id);
+    dbPrevMachines.add(id);
+    if(reduced||!isNew)return;
+    el.style.setProperty('--db-i',n++);
+    el.classList.remove('db-in');void el.offsetWidth;el.classList.add('db-in');
+  });
+}
+(function(){
+  const v=document.getElementById('v-dashboard');
+  if(!v||!window.MutationObserver)return;
+  let was=v.classList.contains('active');
+  new MutationObserver(()=>{
+    const now=v.classList.contains('active');
+    if(now&&!was)dbAnimateDashboard(true);
+    was=now;
+  }).observe(v,{attributes:true,attributeFilter:['class']});
+})();
 
 
 function toggleDashboardMachines() {
@@ -4020,6 +4059,7 @@ function renderFoods() {
       <small class="food-machine-note">${esc(db.machines.find(m=>m.id===f.machineId)?.name||'Chưa phân loại')}</small>
       <small class="food-inline-ingredients">${esc(foodIngredientsSummary(f))}</small>
     </div>`).join('') : '<div class="empty">Chưa có Food phù hợp.</div>');
+  lmAnimateList('foodGrid','.food','fm-food');
 }
 
 function renderMachines() {
@@ -4038,7 +4078,40 @@ function renderMachines() {
         <button class="btn danger small" onclick="event.stopPropagation();deleteMachine('${m.id}')">Xóa</button>
       </div>
     </div>`).join('') : '<div class="empty">Chưa có máy. Bấm “Thêm máy” để bắt đầu.</div>');
+  lmAnimateList('machineGrid','.machine','fm-machine');
 }
+
+/* Hiệu ứng danh sách Food / Máy sản xuất */
+const lmSeen={};
+function lmAnimateList(gridId,sel,key,replayAll){
+  const grid=document.getElementById(gridId);if(!grid)return;
+  const seen=lmSeen[key]||(lmSeen[key]=new Set());
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let n=0;
+  grid.querySelectorAll(sel).forEach(el=>{
+    const id=(el.getAttribute('onclick')||'').match(/'([^']+)'/)?.[1]||'';
+    const isNew=replayAll||!seen.has(id);
+    seen.add(id);
+    if(reduced||!isNew)return;
+    el.style.setProperty('--lm-i',Math.min(n++,14));
+    el.classList.remove('lm-in');void el.offsetWidth;el.classList.add('lm-in');
+  });
+  const empty=grid.querySelector('.empty');
+  if(empty&&!reduced){empty.classList.remove('lm-in');void empty.offsetWidth;empty.classList.add('lm-in');}
+}
+(function(){
+  if(!window.MutationObserver)return;
+  [['v-foods','foodGrid','.food','fm-food'],['v-machines','machineGrid','.machine','fm-machine']].forEach(([vid,gid,sel,key])=>{
+    const v=document.getElementById(vid);if(!v)return;
+    let was=v.classList.contains('active');
+    new MutationObserver(()=>{
+      const now=v.classList.contains('active');
+      if(now&&!was)lmAnimateList(gid,sel,key,true);
+      was=now;
+    }).observe(v,{attributes:true,attributeFilter:['class']});
+  });
+})();
+
 
 function getFoodIngredientCatalog(){
   const map=new Map();
@@ -7419,4 +7492,67 @@ html[data-theme="dark"] .hd-sync::before{background:#4fd08a}
 }
 @media(prefers-reduced-motion:reduce){#foodBoardGrid .food-board-tile:before{display:none}}
 @media(hover:none){#foodBoardGrid .food-board-tile:hover{transform:none}#foodBoardGrid .food-board-tile:hover img{transform:none}#foodBoardGrid .food-board-tile:hover:before{transform:translateX(-120%)}}
+</style>
+
+<style id="dashboard-motion">
+/* Hiệu ứng mượt cho Tổng quan */
+#v-dashboard .stat{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .25s,background .25s}
+#v-dashboard .stat:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s ease}
+#v-dashboard .stat:hover:before{transform:translateX(120%)}
+#v-dashboard .stat:hover{transform:translateY(-5px) scale(1.025)}
+#v-dashboard .stat:active{transform:translateY(-1px) scale(.97);transition-duration:.12s}
+#v-dashboard .stat b{font-variant-numeric:tabular-nums;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+#v-dashboard .stat:hover b{transform:scale(1.1);transform-origin:left center}
+#v-dashboard .stat span{transition:letter-spacing .3s,color .3s}
+#v-dashboard .stat:hover span{letter-spacing:.4px;color:var(--d)}
+#v-dashboard .machine{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .25s}
+#v-dashboard .machine:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s ease,opacity .25s}
+#v-dashboard .machine:hover:before{transform:translateX(120%)}
+#v-dashboard .machine:active{transform:translateY(-1px) scale(.97);transition-duration:.12s}
+#v-dashboard .machine img{transition:transform .5s cubic-bezier(.22,1,.36,1),filter .4s}
+#v-dashboard .machine:hover img{transform:translateY(-4px) scale(1.1) rotate(-2deg)}
+#v-dashboard .machine .muted{display:inline-block;transition:transform .3s,color .3s}
+#v-dashboard .machine:hover .muted{transform:translateX(3px);color:var(--d)}
+#machineStatsToggle{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+@keyframes dbUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes dbCardIn{0%{opacity:0;transform:translateY(20px) scale(.85)}65%{opacity:1;transform:translateY(-3px) scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes dbFloat{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:no-preference){
+  #v-dashboard.active>.panel{animation:dbUp .6s cubic-bezier(.22,1,.36,1) .2s backwards}
+  #v-dashboard .machine.db-in{animation:dbCardIn .55s cubic-bezier(.22,1,.36,1) calc(var(--db-i,0)*70ms + .3s) backwards}
+  #v-dashboard .machine.db-in img{animation:dbFloat 3.6s ease-in-out calc(var(--db-i,0)*.3s + 1s) infinite}
+  #v-dashboard .machine:hover img{animation:none}
+}
+@media(prefers-reduced-motion:reduce){#v-dashboard .stat:before,#v-dashboard .machine:before{display:none}}
+@media(hover:none){#v-dashboard .stat:hover,#v-dashboard .machine:hover{transform:none}#v-dashboard .stat:hover:before,#v-dashboard .machine:hover:before{transform:translateX(-120%)}}
+</style>
+
+<style id="foods-machines-motion">
+/* Hiệu ứng mượt cho Food và Máy sản xuất */
+#foodGrid .food,#machineGrid .machine{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .25s,background .25s}
+#foodGrid .food:before,#machineGrid .machine:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s ease,opacity .25s}
+#foodGrid .food:hover:before,#machineGrid .machine:hover:before{transform:translateX(120%)}
+#foodGrid .food:hover,#machineGrid .machine:hover{transform:translateY(-6px) scale(1.025)}
+#foodGrid .food:active,#machineGrid .machine:active{transform:translateY(-1px) scale(.97);transition-duration:.12s}
+#foodGrid .food img,#machineGrid .machine img{transition:transform .5s cubic-bezier(.22,1,.36,1),filter .4s}
+#foodGrid .food:hover img,#machineGrid .machine:hover img{transform:translateY(-4px) scale(1.1) rotate(-2deg);filter:drop-shadow(0 8px 6px rgba(50,90,140,.2))}
+#foodGrid .food h3,#machineGrid .machine h3{transition:color .25s,transform .3s}
+#foodGrid .food:hover h3,#machineGrid .machine:hover h3{color:var(--d);transform:translateY(-1px)}
+#foodGrid .food-level{display:inline-block;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+#foodGrid .food:hover .food-level{transform:scale(1.07)}
+#machineGrid .machine-actions .btn{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,filter .2s}
+#machineGrid .machine-actions .btn:hover{transform:translateY(-2px) scale(1.06)}
+#v-foods .food-filter-bar .search{transition:box-shadow .3s,border-color .25s,transform .3s}
+#v-foods .food-filter-bar .search:focus{transform:translateY(-1px);box-shadow:0 0 0 4px rgba(89,141,190,.18),0 6px 14px rgba(61,110,156,.12)}
+@keyframes lmIn{0%{opacity:0;transform:translateY(22px) scale(.88)}65%{opacity:1;transform:translateY(-3px) scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes lmFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes lmFloat{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:no-preference){
+  #foodGrid .lm-in,#machineGrid .lm-in{animation:lmIn .55s cubic-bezier(.22,1,.36,1) calc(var(--lm-i,0)*45ms) backwards}
+  #foodGrid .empty.lm-in,#machineGrid .empty.lm-in{animation:lmFade .5s ease backwards}
+  #machineGrid .machine.lm-in img{animation:lmFloat 3.8s ease-in-out calc(var(--lm-i,0)*.25s + 1s) infinite}
+  #machineGrid .machine:hover img{animation:none}
+}
+@media(prefers-reduced-motion:reduce){#foodGrid .food:before,#machineGrid .machine:before{display:none}}
+@media(hover:none){#foodGrid .food:hover,#machineGrid .machine:hover{transform:none}#foodGrid .food:hover:before,#machineGrid .machine:hover:before{transform:translateX(-120%)}}
 </style>
