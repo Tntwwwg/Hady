@@ -5573,11 +5573,11 @@ calculateProfit();
     const ings=(Array.isArray(food?.ingredients)?food.ingredients:[]).filter(i=>String(i?.name||'').trim());
     if(!food){box.innerHTML='';return;}
     if(!ings.length){box.innerHTML='<small class="muted">Food này chưa có nguyên liệu trong mục Food.</small>';return;}
-    box.innerHTML=ings.map(i=>{
+    bkSet(box,ings.map(i=>{
       const q=Math.max(1,Number(i.qty)||1);
       return `<div class="bk-row"><img class="bk-ph sm" src="${img(i.image)}" alt=""><div class="t"><b>${esc(i.name)}</b><small>${fmt(q)} / 1 ${esc(foodName)}`+(perAcc>0?` · ${fmt(q*perAcc)} / acc`:'')+`</small></div>`+
         (total>0?`<div class="r"><b>${fmt(q*total)}</b><small>tổng cả acc</small></div>`:'')+`</div>`;
-    }).join('');
+    }).join(''));
   }
   window.refreshBulkFoodOptions=function(){
     const select=el('bulkFoodId');if(!select)return;
@@ -5606,7 +5606,7 @@ calculateProfit();
     const need=[['bulkTarget','số lượng mục tiêu'],['bulkDays','số ngày'],['bulkSlots','số ô xếp hàng'],['bulkVisits','số lần đăng nhập']].filter(([id])=>!(rawNum(id)>=1)).map(x=>x[1]);
     const overLimit=rawNum('bulkVisits')>24?'Số lần đăng nhập tối đa là 24 lần mỗi ngày.':rawNum('bulkDays')>365?'Số ngày tối đa là 365.':'';
     if(need.length||overLimit){
-      ['bulkPerDay','bulkPerAccount','bulkAccounts','bulkTotal','bulkExcess','bulkQueueTime'].forEach(id=>set(id,'—'));
+      ['bulkPerDay','bulkPerAccount','bulkAccounts','bulkTotal','bulkExcess','bulkQueueTime'].forEach(id=>{set(id,'—');if(el(id)){cancelAnimationFrame(el(id)._raf);el(id).dataset.v='';}});
       set('bulkDetails',overLimit||('Nhập '+need.join(', ')+' để bắt đầu tính.'));
       const st=el('bulkScheduleStatus');if(st){st.classList.remove('warn');st.textContent='';}
       const ls=el('bulkScheduleList');if(ls)ls.innerHTML='';
@@ -5660,9 +5660,10 @@ calculateProfit();
       status.textContent=!minutes?'Chưa thể kiểm tra: Food chưa có thời gian sản xuất trong danh sách.':!validTimes?'Lịch giờ chưa hợp lệ hoặc số mốc giờ không khớp số lần đăng nhập.':scheduleOK?`Lịch hợp lệ: mọi khoảng cách đều đủ ít nhất ${queueMinutes} phút để hoàn thành ${slots} ô.`:`Lịch chưa tối ưu: cần ít nhất ${queueMinutes} phút giữa hai lần đăng nhập để thu đủ ${slots} Food.`;
     }
     const list=el('bulkScheduleList');
-    if(list)list.innerHTML=validTimes&&minutes?intervalRows.map((x,i)=>`<div class="bk-row"><span class="bk-time">${x.time}</span><div class="t"><small>đến ${x.next} · cách ${gapText(x.gap)}</small></div><span class="bk-gain${x.ready<slots?' low':''}">+${x.ready}/${slots} ${esc(foodName)}</span></div>`).join(''):'';
+    if(list)bkSet(list,validTimes&&minutes?intervalRows.map((x,i)=>`<div class="bk-row"><span class="bk-time">${x.time}</span><div class="t"><small>đến ${x.next} · cách ${gapText(x.gap)}</small></div><span class="bk-gain${x.ready<slots?' low':''}">+${x.ready}/${slots} ${esc(foodName)}</span></div>`).join(''):'');
     renderBulkIngredients(food,accounts?totalPerAcc:0,accounts?total:0,foodName);
     setBanner(accounts?`${foodName} · ${fmt(target)} trong ${days} ngày`:'');
+    animateBulkResults();
     saveInputs();
   };
 
@@ -5691,14 +5692,14 @@ calculateProfit();
     if(!(visits>=1&&visits<=24)){box.innerHTML='';return;}
     const raw=String(el('bulkVisitTimes')?.value||'').trim(),times=parseTimes(raw,visits);
     if(!times.length||!times.every(Boolean)){box.innerHTML='';return;}
-    box.innerHTML=times.slice().sort((a,b)=>a.minute-b.minute).map(t=>`<span class="bk-time${raw?'':' auto'}">${t.label}</span>`).join('')+(raw?'':'<small class="muted" style="align-self:center">tự chia đều</small>');
+    bkSet(box,times.slice().sort((a,b)=>a.minute-b.minute).map(t=>`<span class="bk-time${raw?'':' auto'}">${t.label}</span>`).join('')+(raw?'':'<small class="muted" style="align-self:center">tự chia đều</small>'));
   }
   let pickMachine='';
   const plain=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
   window.openBulkFoodPicker=function(){
     const d=el('bulkFoodDialog');if(!d)return;
     pickMachine='';if(el('bulkPickSearch'))el('bulkPickSearch').value='';
-    window.renderBulkPicker();d.showModal();
+    window.renderBulkPicker();const pl=el('bulkPickList');pl.classList.remove('fresh');void pl.offsetWidth;if(!bkReduce)pl.classList.add('fresh');d.showModal();
   };
   window.pickBulkMachine=function(id){pickMachine=id;window.renderBulkPicker();};
   window.pickBulkFood=function(id){
@@ -5728,6 +5729,44 @@ calculateProfit();
     }).join('');
     list.innerHTML=html||'<div class="bk-empty">Không tìm thấy Food phù hợp.</div>';
   };
+
+  const bkReduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function bkSet(box,html){
+    if(!box)return;
+    if(box.dataset.sig===html)return;
+    box.dataset.sig=html;box.innerHTML=html;
+    if(bkReduce||!html)return;
+    box.classList.remove('fresh');void box.offsetWidth;box.classList.add('fresh');
+    clearTimeout(box._fx);box._fx=setTimeout(()=>box.classList.remove('fresh'),1100);
+  }
+  function bkCount(e){
+    if(!e)return;
+    const m=String(e.textContent).match(/^(\D*?)(\d[\d.]*)(.*)$/);
+    if(!m){e.dataset.v='';return;}
+    const to=parseInt(m[2].replace(/\./g,''),10),prev=Number(e.dataset.v),from=Number.isFinite(prev)&&e.dataset.v!==''&&e.dataset.v!==undefined?prev:0;
+    e.dataset.v=String(to);
+    cancelAnimationFrame(e._raf);
+    if(bkReduce||!Number.isFinite(to)||from===to)return false;
+    const t0=performance.now(),dur=650;
+    const step=now=>{
+      const k=Math.min(1,(now-t0)/dur),ease=1-Math.pow(1-k,3);
+      e.textContent=m[1]+Math.round(from+(to-from)*ease).toLocaleString('vi-VN')+m[3];
+      if(k<1)e._raf=requestAnimationFrame(step);else e.textContent=m[1]+to.toLocaleString('vi-VN')+m[3];
+    };
+    e._raf=requestAnimationFrame(step);
+    return true;
+  }
+  function animateBulkResults(){
+    ['bulkAccounts','bulkPerDay','bulkPerAccount','bulkTotal','bulkExcess','bulkQueueTime'].forEach(id=>{
+      const e=el(id);if(!e)return;
+      const changed=bkCount(e);
+      if(changed&&e.animate){
+        const card=e.closest('.bk-stat,.bk-big');
+        if(card&&card.classList.contains('bk-stat'))card.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
+        if(id==='bulkAccounts'&&card){card.classList.remove('shine');void card.offsetWidth;card.classList.add('shine');clearTimeout(card._fx);card._fx=setTimeout(()=>card.classList.remove('shine'),1000);}
+      }
+    });
+  }
   function setBanner(txt){const e=el('bulkBannerSub');if(e)e.textContent=txt||'';}
   document.addEventListener('DOMContentLoaded',()=>{loadInputs();window.refreshBulkFoodOptions();if(typeof enableBackdropClose==='function')enableBackdropClose(el('bulkFoodDialog'));});
 })();</script>
@@ -5842,6 +5881,39 @@ html[data-theme="dark"] .bk-row{border-color:var(--dk-line)!important}
 html[data-theme="dark"] .bk-row small,html[data-theme="dark"] .bk-stat small,html[data-theme="dark"] .bk-ing em,html[data-theme="dark"] .bk-detail{color:var(--ink2)!important}
 html[data-theme="dark"] .bk-ing span{color:var(--ink)!important}
 html[data-theme="dark"] .bk-big{background:linear-gradient(135deg,#2c4a72,#1f3553)!important;box-shadow:none!important}
+
+@media(prefers-reduced-motion:no-preference){
+@keyframes bkUp{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes bkPop{0%{opacity:0;transform:scale(.6)}60%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+@keyframes bkSlide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes bkShine{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+@keyframes bkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.bk-hero{animation:bkUp .45s cubic-bezier(.2,.8,.3,1.1) both}
+.bk-hero .bk-ph{animation:bkPop .5s .05s cubic-bezier(.2,.9,.3,1.3) both}
+.bk-hero h2{animation:bkSlide .4s .1s both}
+.bk-hero .bk-chip{animation:bkPop .4s both}
+.bk-hero .bk-chip:nth-child(1){animation-delay:120ms}.bk-hero .bk-chip:nth-child(2){animation-delay:210ms}.bk-hero .bk-chip:nth-child(3){animation-delay:300ms}
+.bk-ing span{animation:bkPop .4s both}
+.bk-ing span:nth-child(1){animation-delay:80ms}.bk-ing span:nth-child(2){animation-delay:140ms}.bk-ing span:nth-child(3){animation-delay:200ms}.bk-ing span:nth-child(4){animation-delay:260ms}.bk-ing span:nth-child(5){animation-delay:320ms}.bk-ing span:nth-child(6){animation-delay:380ms}.bk-ing span:nth-child(7){animation-delay:440ms}.bk-ing span:nth-child(8){animation-delay:500ms}
+.bk-list.fresh>.bk-row{animation:bkSlide .4s both}
+.bk-list.fresh>.bk-row:nth-child(1){animation-delay:0ms}.bk-list.fresh>.bk-row:nth-child(2){animation-delay:55ms}.bk-list.fresh>.bk-row:nth-child(3){animation-delay:110ms}.bk-list.fresh>.bk-row:nth-child(4){animation-delay:165ms}.bk-list.fresh>.bk-row:nth-child(5){animation-delay:220ms}.bk-list.fresh>.bk-row:nth-child(6){animation-delay:275ms}.bk-list.fresh>.bk-row:nth-child(7){animation-delay:330ms}.bk-list.fresh>.bk-row:nth-child(8){animation-delay:385ms}.bk-list.fresh>.bk-row:nth-child(9){animation-delay:440ms}.bk-list.fresh>.bk-row:nth-child(10){animation-delay:495ms}
+.bk-times.fresh .bk-time{animation:bkPop .35s both}
+.bk-times.fresh .bk-time:nth-child(1){animation-delay:0ms}.bk-times.fresh .bk-time:nth-child(2){animation-delay:45ms}.bk-times.fresh .bk-time:nth-child(3){animation-delay:90ms}.bk-times.fresh .bk-time:nth-child(4){animation-delay:135ms}.bk-times.fresh .bk-time:nth-child(5){animation-delay:180ms}.bk-times.fresh .bk-time:nth-child(6){animation-delay:225ms}.bk-times.fresh .bk-time:nth-child(7){animation-delay:270ms}.bk-times.fresh .bk-time:nth-child(8){animation-delay:315ms}.bk-times.fresh .bk-time:nth-child(9){animation-delay:360ms}.bk-times.fresh .bk-time:nth-child(10){animation-delay:405ms}
+.bk-pick-list.fresh .bk-grp{animation:bkUp .42s both}
+.bk-pick-list.fresh .bk-grp:nth-child(1){animation-delay:0ms}.bk-pick-list.fresh .bk-grp:nth-child(2){animation-delay:70ms}.bk-pick-list.fresh .bk-grp:nth-child(3){animation-delay:140ms}.bk-pick-list.fresh .bk-grp:nth-child(4){animation-delay:210ms}.bk-pick-list.fresh .bk-grp:nth-child(5){animation-delay:280ms}.bk-pick-list.fresh .bk-grp:nth-child(6){animation-delay:350ms}.bk-pick-list.fresh .bk-grp:nth-child(7){animation-delay:420ms}.bk-pick-list.fresh .bk-grp:nth-child(8){animation-delay:490ms}
+.bk-big{position:relative;overflow:hidden}
+.bk-big.shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);animation:bkShine .9s ease-out;pointer-events:none}
+.bk-big .bk-ph{animation:bkFloat 3.6s ease-in-out infinite}
+.bk-swap,.bk-seg button,.bk-pickbtn,.bk-filt button,.bk-stat,.bk-chip,.bk-time{transition:transform .15s,box-shadow .15s,background .2s,color .2s}
+.bk-swap:active{transform:translateY(2px);box-shadow:0 0 0 #c9dcec}
+.bk-seg button:active,.bk-filt button:active,.bk-pickbtn:active{transform:scale(.95)}
+.bk-stat:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(56,110,161,.1)}
+.bk-grp .bk-row{transition:background .2s,padding .2s}
+.bk-grp .bk-row:active{transform:scale(.99)}
+.bk-row.sel .bk-pickbtn{animation:bkPop .35s both}
+.bk-in{transition:border-color .2s,box-shadow .2s}
+#bulkFoodDialog[open] .bk-pick{animation:bkUp .3s both}
+}
 </style>
 <style id="pwa-fx-style">
 @keyframes fxNav{0%{transform:scale(1)}40%{transform:scale(1.35) translateY(-4px)}70%{transform:scale(.92)}100%{transform:scale(1)}}
