@@ -5973,6 +5973,7 @@ html[data-theme="dark"] .bk-big{background:linear-gradient(135deg,#2c4a72,#1f355
 .gs-x{flex:0 0 auto;width:38px;height:38px;border:1px solid #e4d3d0;border-radius:11px;background:#fff;color:#b84d40;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
 .gs-sec{margin:10px 0 6px;font-size:12px;font-weight:800;color:#4a6d92}
 .gs-m{display:flex;gap:8px;align-items:center;margin-top:8px}
+.gs-msel{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .gs-m select{flex:1;min-width:0;height:42px;padding:0 8px;border:1px solid #d6e4f1;border-radius:11px;background:#fbfdff;font:inherit;font-size:13px;font-weight:700;color:#2f3a4a}
 .gs-slot{display:flex;align-items:center;gap:4px;flex:0 0 76px;height:42px;padding:0 8px;border:1px solid #d6e4f1;border-radius:11px;background:#fbfdff}
 .gs-slot input{width:100%;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;min-height:0!important;font:inherit;font-size:15px;font-weight:800;color:#2f3a4a;outline:0}
@@ -6705,9 +6706,13 @@ function dayDetail(k){
 }
 
 /* ---------- tab: THIẾT LẬP ---------- */
-function foodOpts(sel){
-  const fs=(db.foods||[]).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'vi'));
-  return `<option value="">— chọn Food —</option>`+fs.map(f=>`<option value="${f.id}"${f.id===sel?' selected':''}>${esc(f.name)} (${tOf(f)?dur(tOf(f)):'chưa có thời gian'})</option>`).join('');
+function srcOf(m){return m.srcId||(food(m.foodId)&&food(m.foodId).machineId)||'';}
+function machOpts(sel){
+  return `<option value="">— chọn máy sản xuất —</option>`+(db.machines||[]).map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('');
+}
+function foodOpts(sel,src){
+  const fs=(db.foods||[]).filter(f=>!src||f.machineId===src).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'vi'));
+  return `<option value="">${src?'— chọn Food của máy —':'— chọn máy trước —'}</option>`+fs.map(f=>`<option value="${f.id}"${f.id===sel?' selected':''}>${esc(f.name)} (${tOf(f)?dur(tOf(f)):'chưa có thời gian'})</option>`).join('');
 }
 function machineHint(g,m){
   const t=tOf(food(m.foodId)),sl=Number(m.slots)||0;
@@ -6740,7 +6745,7 @@ function sTab(){
      <label class="gs-f"><span>Đến acc</span><div class="bk-in"><input type="number" min="1" value="${g.to}" onchange="GS.gRange('${g.id}','to',this.value)"></div></label></div>
      <div class="gs-chips" style="margin:8px 0"><span class="bk-chip">${n} acc</span>${n>10?'<span class="bk-chip o">⚠ nhiều hơn 10 acc</span>':''}${dup?'<span class="bk-chip r">⚠ trùng số acc với nhóm khác</span>':''}${ov?`<span class="bk-chip n">${ov} acc sửa riêng</span>`:''}</div>
      <div class="gs-sec">Máy của nhóm</div>`+
-     (g.machines.length?g.machines.map((m,mi)=>`<div class="gs-m"><img class="bk-ph xs" src="${img(food(m.foodId)?.image)}" alt=""><select onchange="GS.mFood('${g.id}','${m.id}',this.value)">${foodOpts(m.foodId)}</select><div class="gs-slot"><input type="number" min="1" value="${m.slots||''}" placeholder="ô" onchange="GS.mSlots('${g.id}','${m.id}',this.value)"><i>ô</i></div><button type="button" class="gs-x" title="Xóa máy" onclick="GS.mDel('${g.id}','${m.id}')">×</button></div><div class="gs-mh"><b>Máy ${mi+1}</b> ${machineHint(g,m)}</div>`).join(''):'<div class="muted" style="font-size:13px;margin-bottom:6px">Chưa có máy nào.</div>')+
+     (g.machines.length?g.machines.map((m,mi)=>`<div class="gs-m"><img class="bk-ph xs" src="${img(food(m.foodId)?.image)}" alt=""><div class="gs-msel"><select aria-label="Máy sản xuất" onchange="GS.mMach('${g.id}','${m.id}',this.value)">${machOpts(srcOf(m))}</select><select aria-label="Food của máy (mỗi máy chỉ 1 Food)" onchange="GS.mFood('${g.id}','${m.id}',this.value)"${srcOf(m)?'':' disabled'}>${foodOpts(m.foodId,srcOf(m))}</select></div><div class="gs-slot"><input type="number" min="1" value="${m.slots||''}" placeholder="ô" onchange="GS.mSlots('${g.id}','${m.id}',this.value)"><i>ô</i></div><button type="button" class="gs-x" title="Xóa máy" onclick="GS.mDel('${g.id}','${m.id}')">×</button></div><div class="gs-mh"><b>Máy ${mi+1}</b> ${machineHint(g,m)}</div>`).join(''):'<div class="muted" style="font-size:13px;margin-bottom:6px">Chưa có máy nào.</div>')+
      `<div class="gs-actions" style="margin-top:8px"><button type="button" class="gs-btn" onclick="GS.mAdd('${g.id}')">＋ Thêm máy</button><button type="button" class="gs-btn" onclick="GS.openOver('${g.id}')">✏ Sửa riêng acc</button><button type="button" class="gs-btn" onclick="GS.gReset('${g.id}')">↺ Đặt lại tiến độ</button></div></div>`;
   });
   return h;
@@ -6775,14 +6780,15 @@ function gName(id,v){const g=G(id);if(g){g.name=String(v).trim()||'Nhóm';commit
 function gRange(id,k,v){const g=G(id),n=Math.floor(Number(v));if(!g||!(n>=1))return;g[k]=n;if(g.to<g.from){if(k==='from')g.to=n;else g.from=n;}commit();}
 function mAdd(id){const g=G(id);if(!g)return;const l=g.machines[g.machines.length-1];g.machines.push({id:uid(),foodId:'',slots:l?l.slots:''});commit();}
 function mDel(id,mid){const g=G(id);if(!g)return;g.machines=g.machines.filter(m=>m.id!==mid);Object.values(g.st).forEach(o=>delete o[mid]);Object.values(g.over).forEach(o=>delete o[mid]);commit();}
-function mFood(id,mid,v){const g=G(id),m=g&&g.machines.find(x=>x.id===mid);if(!m)return;m.foodId=v;Object.values(g.st).forEach(o=>delete o[mid]);commit();}
+function mMach(id,mid,v){const g=G(id),m=g&&g.machines.find(x=>x.id===mid);if(!m)return;m.srcId=v;const f=food(m.foodId);if(!f||f.machineId!==v){m.foodId='';Object.values(g.st).forEach(o=>delete o[mid]);}commit();}
+function mFood(id,mid,v){const g=G(id),m=g&&g.machines.find(x=>x.id===mid);if(!m)return;m.foodId=v;if(food(v))m.srcId=food(v).machineId||m.srcId;Object.values(g.st).forEach(o=>delete o[mid]);commit();}
 function mSlots(id,mid,v){const g=G(id),m=g&&g.machines.find(x=>x.id===mid),n=Math.floor(Number(v));if(!m)return;m.slots=n>0?n:'';commit();}
 
 /* gợi ý Food phủ qua đêm */
 function suggest(id,mid){
   const g=G(id),m=g&&g.machines.find(x=>x.id===mid);if(!m)return;
   const sl=Number(m.slots)||1,need=Math.ceil((nightMinutes()+totalSpan())/sl);
-  const fs=(db.foods||[]).filter(f=>tOf(f)>=need).sort((a,b)=>tOf(a)-tOf(b));
+  const fs=(db.foods||[]).filter(f=>tOf(f)>=need&&(!srcOf(m)||f.machineId===srcOf(m))).sort((a,b)=>tOf(a)-tOf(b));
   openDlg('Gợi ý Food qua đêm',`<div class="muted" style="font-size:12px;margin-bottom:8px">Máy ${sl} ô cần Food làm từ <b>${dur(need)}</b> trở lên để phủ ${dur(nightMinutes())} giờ bận + ${dur(totalSpan())} đi hết các nhóm. Danh sách xếp từ ngắn đến dài (chọn cái gần mức cần nhất để đỡ phí).</div>`+
    (fs.length?fs.slice(0,40).map(f=>`<div class="bk-row gs-row" onclick="GS.pick('${id}','${mid}','${f.id}')"><img class="bk-ph sm" src="${img(f.image)}" alt=""><div class="t"><b>${esc(f.name)}</b><small>${dur(tOf(f))} / cái · hàng chờ ${dur(tOf(f)*sl)}</small></div><span class="bk-pickbtn">Chọn</span></div>`).join(''):'<div class="gs-warn">Không có Food nào đủ dài trong mục Food của bạn. Máy này sẽ nghỉ một đoạn ban đêm, app vẫn báo số phút nghỉ và số cái mất.</div>'));
 }
@@ -6839,7 +6845,7 @@ window.GS={
   togAcc:a=>{if(!cfx)return;cfx.sel.has(a)?cfx.sel.delete(a):cfx.sel.add(a);updConfirm();},
   selAll:v=>{if(!cfx)return;const g=G(cfx.gid);cfx.sel=new Set(v?accsOf(g):[]);updConfirm();},
   doConfirm,undo:undoLast,openBusy,setBusy,endBusy,dayDetail,
-  setGen,auto,gDel,gReset,gName,gRange,mAdd,mDel,mFood,mSlots,suggest,pick,openOver,ovAcc:a=>{ovx.acc=a;renderOver();},ovSave,ovClear
+  setGen,auto,gDel,gReset,gName,gRange,mAdd,mDel,mMach,mFood,mSlots,suggest,pick,openOver,ovAcc:a=>{ovx.acc=a;renderOver();},ovSave,ovClear
 };
 if(typeof enableBackdropClose==='function')document.addEventListener('DOMContentLoaded',()=>enableBackdropClose($('gsDlg')));
 })();
@@ -7100,6 +7106,16 @@ html[data-theme="dark"] .money-picker-machine-price input{background:var(--field
 html[data-theme="dark"] .money-picker-machine-add{background:var(--dk-chip)!important;border-color:var(--dk-line)!important;color:var(--accent)!important}
 html[data-theme="dark"] .money-picker-machine-row-added{color:var(--accent)!important}
 html[data-theme="dark"] .money-picker-no-results{background:var(--dk-card)!important;border-color:var(--dk-line)!important;color:var(--ink2)!important}
+/* Tính tiền Food: ô Tổng + Số lượng chung (sửa lỗi nền sáng/chữ trắng khi bật tối) */
+html[data-theme="dark"] #v-moneycalc .money-sticky-total{background:var(--dk-chip)!important;color:var(--accent)!important;box-shadow:0 3px 10px rgba(0,0,0,.35)!important}
+html[data-theme="dark"] #v-moneycalc .money-sticky-total span,html[data-theme="dark"] #v-moneycalc .money-sticky-total b{color:var(--ink)!important}
+html[data-theme="dark"] #v-moneycalc .money-sticky-total small{color:var(--ink2)!important}
+html[data-theme="dark"] #v-moneycalc .money-default-qty{background:var(--dk-card2)!important;border-color:var(--dk-line)!important}
+html[data-theme="dark"] #v-moneycalc .money-default-qty label b{color:var(--ink)!important}
+html[data-theme="dark"] #v-moneycalc .money-default-qty label small{color:var(--ink2)!important}
+html[data-theme="dark"] #v-moneycalc .money-default-qty input{background:var(--field)!important;border-color:var(--dk-line)!important;color:var(--ink)!important}
+html[data-theme="dark"] #v-moneycalc .money-grand-total{background:var(--dk-chip)!important;color:var(--accent)!important}
+html[data-theme="dark"] #v-moneycalc .money-empty{background:var(--dk-card2)!important;border-color:var(--dk-line)!important;color:var(--ink2)!important}
 /* Tính tiền Food: các dòng đã chọn */
 html[data-theme="dark"] #v-moneycalc .moneycalc-workspace,html[data-theme="dark"] #v-moneycalc .money-food-row{background:var(--dk-card)!important;border-color:var(--dk-line)!important}
 html[data-theme="dark"] #v-moneycalc .moneycalc-search{background:var(--dk-card2)!important;border-color:var(--dk-line)!important;color:var(--accent)!important}
