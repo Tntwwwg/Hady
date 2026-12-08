@@ -2060,26 +2060,61 @@ dialog[open] {
   }
 }
 .toast-item {
+  --toast-c: #3fae7a;
+  --toast-dur: 3.6s;
+  position: relative;
+  overflow: hidden;
   pointer-events: auto;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 11px;
-  padding: 13px 16px;
-  border-radius: 14px;
-  background: var(--surface);
+  padding: 10px 16px 10px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--g);
-  box-shadow: var(--shadow-lg);
-  font-size: 13.5px;
-  line-height: 1.45;
+  border: 1px solid color-mix(in srgb, var(--toast-c) 28%, var(--line));
+  box-shadow: 0 10px 28px -8px rgba(27,39,56,.28), 0 2px 6px rgba(27,39,56,.08);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
   animation: toastIn 0.28s var(--ease);
 }
-.toast-item.error { border-left-color: var(--red); }
-.toast-item.warn { border-left-color: var(--warn); }
+.toast-item.error { --toast-c: var(--red); }
+.toast-item.warn { --toast-c: var(--warn); }
 .toast-item.hiding { animation: toastOut 0.22s var(--ease) forwards; }
-.toast-icon { font-size: 17px; line-height: 1.3; flex: 0 0 auto; }
+.toast-icon {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--toast-c) 78%, #fff), var(--toast-c));
+  box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--toast-c) 60%, transparent);
+}
+.toast-icon svg { width: 15px; height: 15px; display: block; }
 .toast-body { flex: 1; min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.toast-item::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--toast-c);
+  opacity: .45;
+  transform-origin: left center;
+  animation: toastBar var(--toast-dur) linear forwards;
+}
+[data-theme="dark"] .toast-item {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 12px 30px -8px rgba(0,0,0,.65), 0 2px 6px rgba(0,0,0,.3);
+}
+@keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes toastIn {
   from { opacity: 0; transform: translateY(16px) scale(0.95); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -2793,9 +2828,15 @@ function showToast(message, type = 'auto', duration = 3600) {
       resolvedType = 'success';
     }
   }
-  const icon = resolvedType === 'error' ? '⚠️' : resolvedType === 'warn' ? '💡' : '✅';
+  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const icon = resolvedType === 'error'
+    ? svg('<path d="M12 7v6M12 17.2v.1"/>')
+    : resolvedType === 'warn'
+    ? svg('<path d="M12 7v6M12 17.2v.1"/>')
+    : svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
   const item = document.createElement('div');
   item.className = `toast-item ${resolvedType}`;
+  item.style.setProperty('--toast-dur', (duration/1000)+'s');
   item.innerHTML = `<span class="toast-icon">${icon}</span><div class="toast-body">${esc(text)}</div>`;
   container.appendChild(item);
   if(container.showPopover&&document.querySelector('dialog[open]')){
