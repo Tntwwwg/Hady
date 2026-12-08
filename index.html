@@ -2324,6 +2324,29 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
 <meta name="apple-mobile-web-app-title" content="HD Food">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<style id="profit-ledger-css">
+#v-profit [data-pt]{display:none}
+#v-profit[data-ptab="ledger"] [data-pt="ledger"],#v-profit[data-ptab="quick"] [data-pt="quick"],#v-profit[data-ptab="convert"] [data-pt="convert"]{display:block}
+.pt-tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pt-tabs button{border:1px solid var(--line);background:#fff;color:#457bae;font-weight:700;border-radius:30px;padding:9px 15px;white-space:nowrap}
+.pt-tabs button.active{background:var(--g);border-color:var(--g);color:#fff;box-shadow:0 3px 8px rgba(93,143,190,.3)}
+.lg-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.lg-bar input[type=month]{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.lg-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:14px}
+.lg-sum .profit-result b{font-size:17px}
+.lg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px}
+.lg-grid .field input{width:100%;min-width:0}
+.lg-lot-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.lg-lot-head h3{margin:0}
+.lg-stats{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.lg-stats span{background:#f4f8fc;border-radius:9px;padding:6px 10px;font-size:13px}
+.lg-sale{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#f5fafe}
+.lg-order{display:grid;grid-template-columns:50px minmax(0,1fr) minmax(0,1fr) 34px;gap:8px;align-items:center;margin:7px 0}
+.lg-order input,.lg-sale input[type=date]{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.lg-tot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.lg-pos{color:#287438;font-weight:800}.lg-neg{color:var(--red);font-weight:800}
+@media(max-width:620px){.lg-sum,.lg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 
@@ -2408,7 +2431,13 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
     <!-- VIEW: PROFIT CALCULATOR -->
     <section class="view" id="v-profit">
       <div class="heading"><div><h1>💰 Tính lợi nhuận bán Food</h1><div class="muted">Nhập giá mua và giá bán để biết lãi thực tế</div></div></div>
-      <div class="panel">
+      <div class="pt-tabs" id="ptTabs">
+        <button data-ptb="ledger" onclick="profitTab('ledger')">📒 Sổ lô hàng</button>
+        <button data-ptb="quick" onclick="profitTab('quick')">🧮 Tính nhanh</button>
+        <button data-ptb="convert" onclick="profitTab('convert')">🔁 Quy đổi giá</button>
+      </div>
+      <div data-pt="ledger" id="ledgerRoot"></div>
+      <div class="panel" data-pt="quick">
         <h3>Thông tin nhập hàng</h3>
         <div class="profit-input-grid">
           <label class="field">Số lượng Food mua<input id="profitBuyQty" type="number" min="1" value="" oninput="calculateProfit()"></label>
@@ -2418,17 +2447,21 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
           <label class="field profit-sold-field">Số lượng dự định bán<input id="profitSellQty" type="number" min="0" value="" oninput="calculateProfit()"><small class="muted">Có thể sửa để tính lãi cho một phần hàng.</small></label>
         </div>
       </div>
-      <div class="panel profit-convert">
-        <h3>🛒 Quy đổi giá mua</h3>
+      <div class="panel profit-convert" data-pt="convert">
+        <h3>🛒 Mua số lượng này thì giá bao nhiêu</h3>
         <div class="profit-input-grid">
-          <label class="field">Quy đổi theo số lượng Food<input id="profitConvertQty" type="number" min="1" value="1000" oninput="calculateProfit()"><small class="muted">Dùng số lượng mua và tổng tiền mua ở trên.</small></label>
+          <label class="field">Mua số lượng Food<input id="profitConvBuyQty" type="number" min="1" value="1000" oninput="calculateProfit()"></label>
+          <label class="field">Giá cả lô (xu)<input id="profitConvBuyCost" type="number" min="0" value="" oninput="calculateProfit()"></label>
+          <label class="field">Quy đổi theo số lượng Food<input id="profitConvertQty" type="number" min="1" value="1000" oninput="calculateProfit()"></label>
+          <label class="field">Có sẵn bao nhiêu xu<input id="profitConvXu" type="number" min="0" value="" oninput="calculateProfit()"></label>
         </div>
         <div class="profit-results">
           <div class="profit-result"><small>Giá 1 Food</small><b id="profitConvUnit">—</b></div>
           <div class="profit-result highlight"><small id="profitConvLabel">Giá cho 1.000 Food</small><b id="profitConvTotal">—</b></div>
+          <div class="profit-result"><small>Xu có thể mua được</small><b id="profitConvCan">—</b></div>
         </div>
       </div>
-      <div class="panel">
+      <div class="panel" data-pt="quick">
         <div class="profit-result-head"><div><h3 style="margin:0">Kết quả kinh doanh</h3><small class="muted">Tự cập nhật khi thay đổi số liệu</small></div><span class="profit-live">● Đang tính</span></div>
         <div class="profit-results">
           <div class="profit-result"><small>Giá vốn / lượt bán</small><b id="profitUnitCost">—</b></div>
@@ -2438,7 +2471,7 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
         </div>
         <div class="profit-details" id="profitDetails"></div>
       </div>
-      <div class="panel profit-example">
+      <div class="panel profit-example" data-pt="quick">
         <h3>📌 Cách tính</h3>
         <p>Giá vốn = Tổng tiền mua ÷ Số lượng mua.</p>
         <p>Doanh thu = Số lượt bán × Giá bán mỗi lượt.</p>
@@ -3239,6 +3272,7 @@ let moneyDefaultQty = 10;
 function render() {
   if(window.refreshBulkFoodOptions) window.refreshBulkFoodOptions();
   if(window.renderSched) window.renderSched();
+  if(window.renderLedger&&!document.activeElement?.closest?.('#ledgerRoot'))window.renderLedger();
   renderDashboard();
   renderFoods();
   renderMachines();
@@ -5587,14 +5621,14 @@ function calculateProfit(){
   const sellQty=num('profitSellQty');
   const fmt=n=>Math.round(n).toLocaleString('vi-VN')+' xu';
   const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
-  const convQty=num('profitConvertQty');
+  const convQty=num('profitConvertQty'),cq=num('profitConvBuyQty'),cc=num('profitConvBuyCost'),cx=num('profitConvXu');
   set('profitConvLabel','Giá cho '+(convQty||0).toLocaleString('vi-VN')+' Food');
-  if(buyQty&&buyCost&&convQty){
-    const unit=buyCost/buyQty;
+  if(cq&&cc&&convQty){
+    const unit=cc/cq;set('profitConvCan',(cx?Math.floor(cx/unit).toLocaleString('vi-VN')+' Food':'—'));
     set('profitConvUnit',unit.toLocaleString('vi-VN',{maximumFractionDigits:4})+' xu');
     set('profitConvTotal',fmt(unit*convQty));
   }else{
-    set('profitConvUnit','—');set('profitConvTotal','—');
+    set('profitConvUnit','—');set('profitConvTotal','—');set('profitConvCan','—');
   }
   if(!buyQty||!packQty){
     ['profitUnitCost','profitRevenue','profitAllocatedCost','profitNet'].forEach(id=>set(id,'—'));
@@ -7103,6 +7137,70 @@ window.GS={
   setGen,auto,tickG,tickAllG,delSel,delAll,fillGap,gDel,gReset,gName,gRange,mAdd,mDel,mMach,mFood,mSlots,suggest,pick,openOver,ovAcc:a=>{ovx.acc=a;renderOver();},ovSave,ovClear
 };
 if(typeof enableBackdropClose==='function')document.addEventListener('DOMContentLoaded',()=>enableBackdropClose($('gsDlg')));
+})();
+</script>
+<script>
+(function(){
+const fx=n=>Math.round(n).toLocaleString('vi-VN')+' xu',nf=n=>Math.round(n).toLocaleString('vi-VN');
+const today=()=>new Date().toLocaleDateString('sv-SE');
+let month=today().slice(0,7);
+const lots=()=>db.lots=Array.isArray(db.lots)?db.lots:[];
+const calc=l=>{const u=l.qty?l.cost/l.qty:0;let sold=0,rev=0,days=[];
+  (l.sales||[]).forEach(v=>(v.orders||[]).forEach(o=>{sold+=+o.q||0;rev+=+o.m||0;if((+o.q||0)&&v.date)days.push(v.date);}));
+  days.sort();const left=l.qty-sold,profit=rev-sold*u;let spd=0,eta='';
+  if(days.length){const d0=new Date(days[0]),d1=new Date(left<=0?days[days.length-1]:today());spd=sold/Math.max(1,Math.round((d1-d0)/864e5)+1);}
+  if(left>0&&spd>0){const d=new Date();d.setDate(d.getDate()+Math.ceil(left/spd));eta=d.toLocaleDateString('vi-VN');}
+  return{u,sold,rev,left,profit,spd,eta};};
+window.profitTab=t=>{const v=$('v-profit');v.dataset.ptab=t;try{localStorage.setItem('hd-profit-tab',t);}catch(e){}
+  document.querySelectorAll('#ptTabs button').forEach(b=>b.classList.toggle('active',b.dataset.ptb===t));if(t==='ledger')renderLedger();};
+function lotHTML(l){const c=calc(l),pct=l.qty?Math.min(100,c.sold/l.qty*100):0;
+  const foods=(db.foods||[]).map(f=>`<option value="${esc(f.name)}">`).join('');
+  return `<div class="panel" data-lot="${l.id}">
+  <div class="lg-lot-head"><h3>${esc(l.food||'Lô hàng')} · mua ${esc(l.date)}</h3><button class="btn danger small" onclick="ledgerDelLot('${l.id}')">Xóa lô</button></div>
+  <div class="lg-grid">
+   <label class="field">Tên Food<input list="lgFoods" value="${esc(l.food||'')}" oninput="ledgerSet('${l.id}','food',this.value)"><datalist id="lgFoods">${foods}</datalist></label>
+   <label class="field">Ngày mua<input type="date" value="${esc(l.date)}" oninput="ledgerSet('${l.id}','date',this.value)"></label>
+   <label class="field">Số lượng<input type="number" min="0" value="${l.qty||''}" oninput="ledgerSet('${l.id}','qty',+this.value||0)"></label>
+   <label class="field">Giá cả lô (xu)<input type="number" min="0" value="${l.cost||''}" oninput="ledgerSet('${l.id}','cost',+this.value||0)"></label>
+  </div>
+  <div class="plan-progress"><span data-k="bar" style="width:${pct}%"></span></div>
+  <div class="lg-stats" data-k="stats">${statsHTML(c)}</div>
+  ${(l.sales||[]).map(v=>saleHTML(l,v)).join('')}
+  <button class="btn soft small" onclick="ledgerAddSale('${l.id}')">＋ Phiếu bán</button></div>`;}
+function statsHTML(c){return `<span>Giá vốn 1 Food: <b>${(Math.round(c.u*100)/100).toLocaleString('vi-VN')} xu</b></span><span>Đã bán: <b>${nf(c.sold)}</b></span><span>Còn: <b>${nf(Math.max(0,c.left))}</b></span><span>Doanh thu: <b>${fx(c.rev)}</b></span><span>Lãi: <b class="${c.profit>=0?'lg-pos':'lg-neg'}">${c.profit>=0?'+':'−'}${fx(Math.abs(c.profit))}</b></span><span>Tốc độ: <b>${nf(c.spd)}/ngày</b></span><span>Dự kiến hết: <b>${c.left<=0?'Đã bán hết':(c.eta||'—')}</b></span>${c.left<0?'<span class="lg-neg">Bán vượt số đã mua '+nf(-c.left)+'</span>':''}`;}
+function saleHTML(l,v){const u=l.qty?l.cost/l.qty:0;let q=0,m=0;(v.orders||[]).forEach(o=>{q+=+o.q||0;m+=+o.m||0;});
+  return `<div class="lg-sale" data-sale="${v.id}">
+  <div class="row between wrap"><b>Phiếu bán</b><span class="row"><input type="date" value="${esc(v.date)}" oninput="ledgerSale('${l.id}','${v.id}','date',this.value)"><button class="btn danger small" onclick="ledgerDelSale('${l.id}','${v.id}')">Xóa</button></span></div>
+  ${(v.orders||[]).map((o,i)=>`<div class="lg-order"><span>Đơn ${i+1}</span><input type="number" min="0" placeholder="Số Food" value="${o.q||''}" oninput="ledgerOrder('${l.id}','${v.id}',${i},'q',+this.value||0)"><input type="number" min="0" placeholder="Tiền (xu)" value="${o.m||''}" oninput="ledgerOrder('${l.id}','${v.id}',${i},'m',+this.value||0)"><button class="popup-close" aria-label="Xóa đơn" onclick="ledgerDelOrder('${l.id}','${v.id}',${i})">×</button></div>`).join('')}
+  <button class="btn plain small" onclick="ledgerAddOrder('${l.id}','${v.id}')">＋ Thêm đơn</button>
+  <div class="lg-tot" data-k="tot">${totHTML(q,m,u)}</div></div>`;}
+function totHTML(q,m,u){const p=m-q*u;return `<span>Tổng tiền: <b>${fx(m)}</b></span><span>Lợi nhuận: <b class="${p>=0?'lg-pos':'lg-neg'}">${p>=0?'+':'−'}${fx(Math.abs(p))}</b></span>`;}
+function summary(){let rev=0,cost=0,buy=0,left=0;
+  lots().forEach(l=>{const u=l.qty?l.cost/l.qty:0;left+=Math.max(0,calc(l).left);if((l.date||'').slice(0,7)===month)buy+=+l.cost||0;
+   (l.sales||[]).forEach(v=>{if((v.date||'').slice(0,7)!==month)return;(v.orders||[]).forEach(o=>{rev+=+o.m||0;cost+=(+o.q||0)*u;});});});
+  return{rev,cost,buy,left,net:rev-cost};}
+function sumHTML(){const t=summary();return [['Doanh thu tháng',fx(t.rev)],['Tiền nhập hàng',fx(t.buy)],['Lợi nhuận tháng',(t.net>=0?'+':'−')+fx(Math.abs(t.net)),1],['Food còn tồn',nf(t.left)]].map(([a,b,h])=>`<div class="profit-result${h?' highlight':''}"><small>${a}</small><b>${b}</b></div>`).join('');}
+window.renderLedger=function(){const r=$('ledgerRoot');if(!r)return;
+  r.innerHTML=`<div class="lg-bar"><label class="row">Tháng <input type="month" value="${month}" onchange="ledgerMonth(this.value)"></label><button class="btn primary" onclick="ledgerAddLot()">＋ Lô mới</button></div>
+  <div class="lg-sum" id="lgSum">${sumHTML()}</div>
+  ${lots().length?lots().slice().reverse().map(lotHTML).join(''):'<div class="empty">Chưa có lô hàng nào. Bấm “Lô mới” để ghi lần mua đầu tiên.</div>'}`;};
+const lot=id=>lots().find(x=>x.id===id),sale=(l,id)=>(l.sales||[]).find(x=>x.id===id);
+function live(id){const l=lot(id),el=document.querySelector(`[data-lot="${id}"]`);if(!l||!el)return;const c=calc(l),u=c.u;
+  el.querySelector('[data-k=stats]').innerHTML=statsHTML(c);el.querySelector('[data-k=bar]').style.width=(l.qty?Math.min(100,c.sold/l.qty*100):0)+'%';
+  (l.sales||[]).forEach(v=>{let q=0,m=0;(v.orders||[]).forEach(o=>{q+=+o.q||0;m+=+o.m||0;});const t=el.querySelector(`[data-sale="${v.id}"] [data-k=tot]`);if(t)t.innerHTML=totHTML(q,m,u);});
+  $('lgSum').innerHTML=sumHTML();clearTimeout(window._lgT);window._lgT=setTimeout(save,700);}
+window.ledgerMonth=v=>{month=v||today().slice(0,7);renderLedger();};
+window.ledgerAddLot=()=>{lots().push({id:uid(),date:today(),food:'',qty:0,cost:0,sales:[]});save();renderLedger();};
+window.ledgerDelLot=id=>{if(!confirm('Xóa lô hàng này cùng toàn bộ phiếu bán?'))return;db.lots=lots().filter(x=>x.id!==id);save();renderLedger();};
+window.ledgerSet=(id,k,v)=>{const l=lot(id);if(l){l[k]=v;live(id);}};
+window.ledgerAddSale=id=>{const l=lot(id);(l.sales=l.sales||[]).push({id:uid(),date:today(),orders:[{q:0,m:0}]});save();renderLedger();};
+window.ledgerDelSale=(id,sid)=>{if(!confirm('Xóa phiếu bán này?'))return;const l=lot(id);l.sales=l.sales.filter(x=>x.id!==sid);save();renderLedger();};
+window.ledgerSale=(id,sid,k,v)=>{sale(lot(id),sid)[k]=v;live(id);};
+window.ledgerAddOrder=(id,sid)=>{sale(lot(id),sid).orders.push({q:0,m:0});save();renderLedger();};
+window.ledgerDelOrder=(id,sid,i)=>{sale(lot(id),sid).orders.splice(i,1);save();renderLedger();};
+window.ledgerOrder=(id,sid,i,k,v)=>{sale(lot(id),sid).orders[i][k]=v;live(id);};
+let t0='ledger';try{t0=localStorage.getItem('hd-profit-tab')||'ledger';}catch(e){}
+profitTab(['ledger','quick','convert'].includes(t0)?t0:'ledger');
 })();
 </script>
 </body>
