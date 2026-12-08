@@ -2631,10 +2631,10 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
         <div class="muted" style="margin-top:8px;font-size:11px;line-height:1.5">Tự kiểm tra dữ liệu mới khoảng mỗi 15 giây. Khi có thay đổi, web sẽ ưu tiên phiên bản mới hơn theo thời gian cập nhật. Nên dùng cùng một mã bảo mật trên tất cả thiết bị.</div>
       </div>
       <div class="panel" id="fxPanel">
-        <h3>❄️ Hiệu ứng tuyết &amp; hoa rơi</h3>
-        <p class="muted">Chỉ lưu trên thiết bị này. Nút tròn ở góc màn hình cũng đổi nhanh được chế độ.</p>
+        <h3>🌸 Hiệu ứng 4 mùa</h3>
+        <p class="muted">Hiệu ứng rơi ở phía sau nền. Chỉ lưu trên thiết bị này. Nút tròn ở góc màn hình cũng đổi nhanh được chế độ.</p>
         <div class="profit-input-grid">
-          <label class="field">Chế độ<select class="search" id="fxMode" onchange="fxSet(this.value,null)"><option value="both">Tuyết + Hoa</option><option value="snow">Chỉ tuyết</option><option value="flower">Chỉ hoa</option><option value="off">Tắt</option></select></label>
+          <label class="field">Chế độ<select class="search" id="fxMode" onchange="fxSet(this.value,null)"><option value="auto">Tự động theo tháng</option><option value="spring">🌸 Xuân – hoa anh đào</option><option value="summer">☀️ Hè – đom đóm &amp; hoa phượng</option><option value="autumn">🍂 Thu – lá rơi</option><option value="winter">❄️ Đông – tuyết</option><option value="all">Cả 4 mùa</option><option value="off">Tắt</option></select></label>
           <label class="field">Số lượng<select class="search" id="fxAmount" onchange="fxSet(null,this.value)"><option value="low">Ít</option><option value="mid">Vừa</option><option value="high">Nhiều</option></select></label>
         </div>
       </div>
@@ -7626,52 +7626,75 @@ html[data-theme="dark"] .hd-sync::before{background:#4fd08a}
 </style>
 
 <style id="hd-fx-css">
-#fxCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
+#fxCanvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none;z-index:-1}
 #fxBtn{position:fixed;right:14px;bottom:18px;z-index:41;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(40,80,130,.28);font-size:21px;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
 #fxBtn:active{transform:scale(.93)}
 @media(max-width:760px){#fxBtn{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}
 </style>
-<button id="fxBtn" type="button" aria-label="Hiệu ứng tuyết và hoa" title="Đổi hiệu ứng"></button>
+<button id="fxBtn" type="button" aria-label="Hiệu ứng 4 mùa" title="Đổi hiệu ứng"></button>
 <script id="hd-fx">
 (function(){
-  var KEY='hd-fx-v1',MODES=['both','snow','flower','off'],AMTS=['low','mid','high'];
-  var ICON={both:'❄️',snow:'❄️',flower:'🌸',off:'✕'};
-  var LABEL={both:'Tuyết + Hoa',snow:'Chỉ tuyết',flower:'Chỉ hoa',off:'Tắt'};
-  var TOTAL={low:24,mid:44,high:80};
-  var cfg={mode:'both',amount:'mid'},saved=false;
-  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');
-    if(s&&typeof s==='object'){if(MODES.indexOf(s.mode)>-1)cfg.mode=s.mode;if(AMTS.indexOf(s.amount)>-1)cfg.amount=s.amount;saved=true;}}catch(e){}
+  var KEY='hd-fx-v2',OLD='hd-fx-v1',MODES=['auto','spring','summer','autumn','winter','all','off'],AMTS=['low','mid','high'];
+  var SEASON_ICON={spring:'🌸',summer:'☀️',autumn:'🍂',winter:'❄️'};
+  var LABEL={auto:'Tự động theo tháng',spring:'Xuân',summer:'Hè',autumn:'Thu',winter:'Đông',all:'Cả 4 mùa',off:'Tắt'};
+  var TOTAL={low:22,mid:40,high:72};
+  var MIX={spring:{f:1},summer:{w:.55,p:.45},autumn:{l:1},winter:{s:1},all:{f:.25,w:.15,p:.1,l:.25,s:.25}};
+  var cfg={mode:'auto',amount:'mid'},saved=false;
+  try{
+    var s=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(!s){var o=JSON.parse(localStorage.getItem(OLD)||'null');
+      if(o&&typeof o==='object'){s={amount:o.amount,mode:({both:'auto',snow:'winter',flower:'spring',off:'off'})[o.mode]};}}
+    if(s&&typeof s==='object'){if(MODES.indexOf(s.mode)>-1)cfg.mode=s.mode;if(AMTS.indexOf(s.amount)>-1)cfg.amount=s.amount;saved=true;}
+  }catch(e){}
   var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(calm&&!saved)cfg.mode='off';
 
+  function seasonNow(){var m=new Date().getMonth()+1;return m>=2&&m<=4?'spring':m<=7&&m>=5?'summer':m>=8&&m<=10?'autumn':'winter';}
+  function activeSeason(){return cfg.mode==='auto'?seasonNow():cfg.mode;}
+
   var cv=document.createElement('canvas');cv.id='fxCanvas';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
-  var ctx=cv.getContext('2d'),W=0,H=0,dpr=1,parts=[],raf=0,last=0;
+  var ctx=cv.getContext('2d'),W=0,H=0,dpr=1,parts=[],raf=0,last=0,builtFor='';
 
   function sprite(size,draw){var c=document.createElement('canvas');c.width=c.height=size;var x=c.getContext('2d');x.translate(size/2,size/2);draw(x,size);return c;}
   var snowImg=sprite(48,function(x,s){var g=x.createRadialGradient(0,0,0,0,0,s/2);
     g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,.95)');g.addColorStop(.8,'rgba(176,206,238,.6)');g.addColorStop(1,'rgba(176,206,238,0)');
     x.fillStyle=g;x.beginPath();x.arc(0,0,s/2,0,7);x.fill();});
-  var flowerImg=sprite(64,function(x){
+  var sakuraImg=sprite(64,function(x){
     for(var i=0;i<5;i++){x.save();x.rotate(i*Math.PI*2/5);
       var g=x.createLinearGradient(0,0,0,-26);g.addColorStop(0,'#f59ab8');g.addColorStop(1,'#ffe6ee');
       x.fillStyle=g;x.strokeStyle='rgba(222,110,150,.55)';x.lineWidth=1;
       x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-13,-9,-13,-26,-4,-28);x.lineTo(0,-24);x.lineTo(4,-28);x.bezierCurveTo(13,-26,13,-9,0,0);x.fill();x.stroke();x.restore();}
     x.fillStyle='#e0527c';x.beginPath();x.arc(0,0,3.6,0,7);x.fill();});
+  var fireImg=sprite(64,function(x,s){var g=x.createRadialGradient(0,0,0,0,0,s/2);
+    g.addColorStop(0,'rgba(255,252,220,1)');g.addColorStop(.18,'rgba(255,230,110,.95)');g.addColorStop(.45,'rgba(255,190,60,.38)');g.addColorStop(1,'rgba(255,170,40,0)');
+    x.fillStyle=g;x.beginPath();x.arc(0,0,s/2,0,7);x.fill();});
+  var phuongImg=sprite(48,function(x){
+    var g=x.createLinearGradient(0,-22,0,22);g.addColorStop(0,'#ff8a5c');g.addColorStop(.6,'#e8412f');g.addColorStop(1,'#c92a2a');
+    x.fillStyle=g;x.strokeStyle='rgba(150,30,30,.35)';x.lineWidth=1;
+    x.beginPath();x.moveTo(0,22);x.bezierCurveTo(-20,10,-16,-18,0,-22);x.bezierCurveTo(16,-18,20,10,0,22);x.fill();x.stroke();
+    x.strokeStyle='rgba(255,220,190,.55)';x.beginPath();x.moveTo(0,18);x.lineTo(0,-12);x.stroke();});
+  var LEAF_COL=['#e0862b','#c8472f','#d8a62f','#a35a2a'];
+  var leafImgs=LEAF_COL.map(function(c){return sprite(64,function(x){
+    var g=x.createLinearGradient(0,-28,0,28);g.addColorStop(0,c);g.addColorStop(1,'rgba(120,50,20,.95)');
+    x.fillStyle=g;x.strokeStyle='rgba(100,40,15,.5)';x.lineWidth=1;
+    x.beginPath();x.moveTo(0,-28);x.bezierCurveTo(20,-16,20,12,0,26);x.bezierCurveTo(-20,12,-20,-16,0,-28);x.fill();x.stroke();
+    x.strokeStyle='rgba(255,235,200,.55)';x.lineWidth=1.4;x.beginPath();x.moveTo(0,-22);x.lineTo(0,28);
+    x.moveTo(0,-4);x.lineTo(9,-12);x.moveTo(0,-4);x.lineTo(-9,-12);x.moveTo(0,8);x.lineTo(8,0);x.moveTo(0,8);x.lineTo(-8,0);x.stroke();});});
 
   function rnd(a,b){return a+Math.random()*(b-a);}
-  function make(type,fresh){
-    var f=type==='f';
-    return {t:type,x:rnd(0,W),y:fresh?rnd(-H,H):rnd(-40,-10),s:f?rnd(15,27):rnd(6,15),vy:f?rnd(26,52):rnd(28,62),
-      amp:rnd(14,48),ph:rnd(0,6.3),ps:rnd(.5,1.4),r:rnd(0,6.3),vr:f?rnd(-1,1):0,a:f?rnd(.8,.95):rnd(.7,.95),bx:0};
+  function make(t,fresh){
+    var p={t:t,x:rnd(0,W),y:fresh?rnd(-H*.2,H):rnd(-40,-10),s:10,vy:40,amp:rnd(14,40),ph:rnd(0,6.3),ps:rnd(.5,1.3),r:rnd(0,6.3),vr:0,a:.9,bx:0,k:0,tm:rnd(0,6.3),tv:0};
+    if(t==='s'){p.s=rnd(6,15);p.vy=rnd(28,62);p.a=rnd(.7,.95);}
+    else if(t==='f'){p.s=rnd(15,27);p.vy=rnd(26,52);p.vr=rnd(-1,1);p.a=rnd(.8,.95);}
+    else if(t==='p'){p.s=rnd(9,16);p.vy=rnd(30,55);p.vr=rnd(-2,2);p.a=rnd(.78,.95);p.amp=rnd(18,50);}
+    else if(t==='l'){p.s=rnd(13,24);p.vy=rnd(32,64);p.vr=rnd(-1.4,1.4);p.a=rnd(.82,.96);p.k=Math.floor(Math.random()*LEAF_COL.length);p.tv=rnd(1,2.6);p.amp=rnd(24,60);}
+    else if(t==='w'){p.s=rnd(13,24);p.y=rnd(0,H);p.vy=rnd(-14,6);p.a=rnd(.7,1);p.ps=rnd(.6,1.5);p.amp=rnd(18,46);}
+    p.bx=p.x;return p;
   }
   function build(){
-    parts=[];if(cfg.mode==='off')return;
-    var n=TOTAL[cfg.amount]*(W<760?.65:1);
-    var ns=cfg.mode==='flower'?0:(cfg.mode==='both'?Math.round(n/2):Math.round(n));
-    var nf=cfg.mode==='snow'?0:(cfg.mode==='both'?Math.round(n/2):Math.round(n));
-    for(var i=0;i<ns;i++)parts.push(make('s',true));
-    for(i=0;i<nf;i++)parts.push(make('f',true));
-    parts.forEach(function(p){p.bx=p.x;});
+    parts=[];builtFor=activeSeason()+'|'+cfg.mode;if(cfg.mode==='off')return;
+    var n=TOTAL[cfg.amount]*(W<760?.65:1),mix=MIX[cfg.mode==='auto'?seasonNow():cfg.mode];
+    for(var t in mix){var c=Math.round(n*mix[t]);for(var i=0;i<c;i++)parts.push(make(t,true));}
   }
   function size(){
     dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;
@@ -7680,14 +7703,25 @@ html[data-theme="dark"] .hd-sync::before{background:#4fd08a}
   function frame(ts){
     raf=requestAnimationFrame(frame);
     var dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;
+    var dark=document.documentElement.getAttribute('data-theme')==='dark',k=dark?1:.92;
     ctx.clearRect(0,0,W,H);
     for(var i=0;i<parts.length;i++){var p=parts[i];
-      p.y+=p.vy*dt;p.ph+=p.ps*dt;p.r+=p.vr*dt;
-      if(p.y>H+30){var q=make(p.t,false);q.bx=q.x;parts[i]=p=q;}
+      p.y+=p.vy*dt;p.ph+=p.ps*dt;p.r+=p.vr*dt;p.tm+=p.tv*dt;
       var x=p.bx+Math.sin(p.ph)*p.amp;
-      ctx.globalAlpha=p.a;
+      if(p.t==='w'){
+        if(p.y<-30)p.y=H+30;else if(p.y>H+30)p.y=-30;
+        var tw=.3+.7*(Math.sin(p.ph*2.3)+1)/2;
+        ctx.globalAlpha=Math.min(1,p.a*tw*k);ctx.drawImage(fireImg,x-p.s,p.y-p.s,p.s*2,p.s*2);continue;
+      }
+      if(p.y>H+30){var q=make(p.t,false);parts[i]=p=q;x=p.bx;}
+      ctx.globalAlpha=Math.min(1,p.a*k);
       if(p.t==='s'){ctx.drawImage(snowImg,x-p.s,p.y-p.s,p.s*2,p.s*2);}
-      else{ctx.save();ctx.translate(x,p.y);ctx.rotate(p.r);ctx.drawImage(flowerImg,-p.s,-p.s,p.s*2,p.s*2);ctx.restore();}
+      else{
+        var img=p.t==='f'?sakuraImg:p.t==='p'?phuongImg:leafImgs[p.k];
+        ctx.save();ctx.translate(x,p.y);ctx.rotate(p.r);
+        if(p.t==='l')ctx.scale(Math.max(.25,Math.abs(Math.cos(p.tm))),1);
+        ctx.drawImage(img,-p.s,-p.s,p.s*2,p.s*2);ctx.restore();
+      }
     }
     ctx.globalAlpha=1;
   }
@@ -7695,7 +7729,8 @@ html[data-theme="dark"] .hd-sync::before{background:#4fd08a}
   function start(){stop();if(cfg.mode==='off'||document.hidden)return;raf=requestAnimationFrame(frame);}
   function ui(){
     var b=document.getElementById('fxBtn');
-    if(b){b.textContent=ICON[cfg.mode];b.setAttribute('aria-label','Hiệu ứng: '+LABEL[cfg.mode]+'. Bấm để đổi');b.title='Hiệu ứng: '+LABEL[cfg.mode];b.style.opacity=cfg.mode==='off'?.6:1;}
+    if(b){var ic=cfg.mode==='off'?'✕':cfg.mode==='all'?'🌈':SEASON_ICON[activeSeason()];
+      b.textContent=ic;b.setAttribute('aria-label','Hiệu ứng: '+LABEL[cfg.mode]+'. Bấm để đổi');b.title='Hiệu ứng: '+LABEL[cfg.mode];b.style.opacity=cfg.mode==='off'?.6:1;}
     var m=document.getElementById('fxMode'),a=document.getElementById('fxAmount');
     if(m)m.value=cfg.mode;if(a)a.value=cfg.amount;
   }
@@ -7712,7 +7747,10 @@ html[data-theme="dark"] .hd-sync::before{background:#4fd08a}
   document.getElementById('fxBtn').addEventListener('click',function(){
     cfg.mode=MODES[(MODES.indexOf(cfg.mode)+1)%MODES.length];apply();
   });
-  document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else start();});
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden){stop();return;}
+    if(cfg.mode==='auto'&&builtFor!==activeSeason()+'|auto'){apply();}else start();
+  });
   var rt=0;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){size();build();},200);});
   apply();
 })();
