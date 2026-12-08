@@ -2346,6 +2346,18 @@ dialog::backdrop{animation:hdBackdropIn .25s ease both;background:rgba(30,42,60,
 .lg-tot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px}
 .lg-pos{color:#287438;font-weight:800}.lg-neg{color:var(--red);font-weight:800}
 @media(max-width:620px){.lg-sum,.lg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html body #v-profit .lg-stats span{background:var(--pk-input);color:var(--pk-text);border:1px solid var(--pk-lip)}
+html body #v-profit .lg-stats span b{color:var(--pk-ink)}
+html body #v-profit .lg-stats .lg-pos,html body #v-profit .lg-stats b.lg-pos{color:#287438}
+html body #v-profit [data-lot] .plan-progress{background:var(--pk-input);border:1px solid var(--pk-lip);height:11px}
+html body #v-profit .lg-sale{background:var(--pk-bar);border:1px solid var(--pk-lip);color:var(--pk-text)}
+html body #v-profit .lg-sale b,html body #v-profit .lg-tot span,html body #v-profit .lg-order>span{color:var(--pk-text)}
+html body #v-profit .pt-tabs button{background:var(--pk-btn);color:var(--pk-ink);border:2px solid var(--pk-edge);box-shadow:0 3px 0 var(--pk-btnlip)}
+html body #v-profit .pt-tabs button.active{background:linear-gradient(180deg,#afcae3 0,#84abd0 45%,#6894be 100%);color:#fff}
+html body #v-profit .lg-bar label{color:var(--pk-text);font-weight:700}
+html body #v-profit .lg-bar input[type=month]{min-width:175px}
+html[data-theme="dark"] #v-profit .lg-pos,html[data-theme="dark"] #v-profit .lg-stats b.lg-pos{color:#7fd69a!important}
+html[data-theme="dark"] #v-profit .lg-neg{color:#ff8f84!important}
 </style>
 </head>
 <body>
