@@ -2472,7 +2472,7 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
 
     <!-- VIEW: PROFIT CALCULATOR -->
     <section class="view" id="v-profit">
-      <div class="heading"><div><h1>💰 Tính lợi nhuận bán Food</h1><div class="muted">Nhập giá mua và giá bán để biết lãi thực tế</div></div></div>
+      <div class="heading"><div><h1>💰 Tính lợi nhuận bán Food</h1><div class="muted">Ghi lô hàng, ghi đơn bán, xem lãi</div></div></div>
       <div class="pt-tabs" id="ptTabs">
         <button data-ptb="ledger" onclick="profitTab('ledger')">📒 Sổ lô</button>
         <button data-ptb="quick" onclick="profitTab('quick')">🧮 Tính nhanh</button>
@@ -3306,19 +3306,10 @@ function openMoreNav() {
   const rest = ['profit','moneycalc','sched','bulkcalc','accounts','foodboard','settings','foods','machines'].filter(v => !pins.includes(v));
   const row = v => {
     const n = NAV.find(x => x[0] === v), t = info[v][0], d = info[v][1], on = pins.includes(v);
-    return `<div style="display:flex;gap:8px;align-items:stretch">
-      <button class="btn plain" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:12px" onclick="listPopup.close();go('${v}')">
-        <span style="font-size:20px;width:28px;text-align:center">${n[1]}</span>
-        <span><b style="display:block">${t}</b><small class="muted">${d}</small></span>
-      </button>
-      <button class="btn ${on ? 'primary' : 'plain'}" style="padding:0 14px;white-space:nowrap" aria-label="${on ? 'Bỏ ghim' : 'Ghim'} ${t}" onclick="togglePin('${v}')">${on ? 'Đã ghim' : 'Ghim'}</button>
-    </div>`;
+    return `<div class="nvr"><button type="button" class="nvr-main" onclick="listPopup.close();go('${v}')"><span class="nvr-ic">${n[1]}</span><span class="nvr-tx"><b>${t}</b><small>${d}</small></span></button><button type="button" class="nvr-pin${on ? ' on' : ''}" aria-label="${on ? 'Bỏ ghim' : 'Ghim'} ${t}" onclick="togglePin('${v}')">${on ? 'Đã ghim' : 'Ghim'}</button></div>`;
   };
   $('listPopupTitle').textContent = 'Chức năng bổ sung';
-  $('listPopupContent').innerHTML = `<div style="display:grid;gap:8px">
-    <div class="muted" style="font-size:13px">Ghim tối đa 3 mục để hiện trên thanh menu dưới (${pins.length}/3). Tổng quan luôn hiện sẵn.</div>
-    ${pins.map(row).join('')}${rest.map(row).join('')}
-  </div>`;
+  $('listPopupContent').innerHTML = `<div class="nvr-hint">Ghim tối đa 3 mục lên thanh menu dưới (${pins.length}/3). Tổng quan luôn hiện sẵn.</div>${pins.length ? '<div class="nvr-sec">Đang trên thanh menu</div>' + pins.map(row).join('') : ''}<div class="nvr-sec">Chức năng khác</div>${rest.map(row).join('')}`;
   $('listPopup').showModal();
 }
 
@@ -7200,7 +7191,7 @@ if(typeof enableBackdropClose==='function')document.addEventListener('DOMContent
 const fx=n=>Math.round(n).toLocaleString('vi-VN')+' xu',nf=n=>Math.round(n).toLocaleString('vi-VN');
 const today=()=>new Date().toLocaleDateString('sv-SE'),dmy=d=>(d||'').split('-').reverse().join('/');
 let month=today().slice(0,7);
-const ui={open:null,filter:'active',q:'',sale:{},quick:false,lot:'',msg:''};
+const ui={search:false,open:null,filter:'active',q:'',sale:{},quick:false,lot:'',msg:''};
 const lots=()=>db.lots=Array.isArray(db.lots)?db.lots:[],lot=id=>lots().find(x=>x.id===id);
 const name=l=>l.food||'Lô chưa đặt tên',sgn=n=>(n>=0?'+':'−')+fx(Math.abs(n));
 const calc=l=>{const u=l.qty?l.cost/l.qty:0;let sold=0,rev=0,days=[];
@@ -7250,11 +7241,11 @@ function summary(){let rev=0,cost=0,buy=0,left=0;
  (l.sales||[]).forEach(v=>{if((v.date||'').slice(0,7)!==month)return;(v.orders||[]).forEach(o=>{rev+=+o.m||0;cost+=(+o.q||0)*u;});});});return{rev,buy,left,net:rev-cost};}
 const sumHTML=()=>{const t=summary();return [['Doanh thu tháng',fx(t.rev)],['Tiền nhập hàng',fx(t.buy)],['Lợi nhuận tháng',sgn(t.net),1],['Food còn tồn',nf(t.left)]].map(([a,b,h])=>`<div class="profit-result${h?' highlight':''}"><small>${a}</small><b>${b}</b></div>`).join('');};
 window.renderLedger=function(){const r=$('ledgerRoot');if(!r)return;const L=lots(),cnt=f=>L.filter(l=>{const d=status(l,calc(l))==='done';return f==='all'||(f==='done')===d;}).length;
- r.innerHTML=`<div class="lg-bar"><label>Tháng <input type="month" value="${month}" onchange="ledgerMonth(this.value)"></label></div>
- <div class="lg-acts"><button class="btn primary" onclick="ledgerQuick()">＋ Ghi bán nhanh</button><button class="btn soft" onclick="ledgerAddLot()">＋ Lô mới</button></div>
+ r.innerHTML=`<div class="lg-bar"><label><input type="month" value="${month}" onchange="ledgerMonth(this.value)" aria-label="Chọn tháng"></label><button class="btn soft" onclick="ledgerAddLot()">＋ Lô mới</button></div>
+ <button class="btn primary lg-fast" onclick="ledgerQuick()">⚡ Ghi bán nhanh</button>
  ${ui.quick?quickHTML():''}<div class="lg-sum" id="lgSum">${sumHTML()}</div>
- <div class="pt-tabs lg-filter">${[['active','Đang bán'],['done','Đã bán hết'],['all','Tất cả']].map(([k,t])=>`<button class="${ui.filter===k?'active':''}" onclick="ledgerFilter('${k}')">${t} (${cnt(k)})</button>`).join('')}</div>
- <input class="lg-search" type="search" placeholder="Tìm theo tên Food" value="${esc(ui.q)}" oninput="ledgerSearch(this.value)"><div id="lgList">${listHTML()}</div>`;};
+ <div class="pt-tabs lg-filter">${[['active','Đang bán'],['done','Đã bán hết'],['all','Tất cả']].map(([k,t])=>`<button class="${ui.filter===k?'active':''}" onclick="ledgerFilter('${k}')">${t} ${cnt(k)}</button>`).join('')}<button class="lg-sbtn" aria-label="Tìm theo tên Food" onclick="ledgerToggleSearch()">🔍</button></div>
+ ${ui.search||ui.q?`<input class="lg-search" type="search" placeholder="Tìm theo tên Food" value="${esc(ui.q)}" oninput="ledgerSearch(this.value)">`:''}<div id="lgList">${listHTML()}</div>`;};
 const sale=(l,id)=>(l.sales||[]).find(x=>x.id===id),R=()=>renderLedger(),touch=l=>{l.touched=Date.now();};
 function live(id){const l=lot(id),el=document.querySelector(`[data-lot="${id}"]`);if(!l||!el)return;const c=calc(l);
  el.querySelector('[data-k=line]').innerHTML=lineHTML(l,c);el.querySelector('[data-k=bar]').style.width=(l.qty?Math.min(100,c.sold/l.qty*100):0)+'%';el.querySelector('[data-k=own]').style.width=(l.qty?Math.min(100,c.own/l.qty*100):0)+'%';
@@ -7267,6 +7258,7 @@ window.ledgerQHint=()=>{const e=$('lgQh'),l=lot(ui.lot);if(!e||!l)return;const q
  e.innerHTML=`Lãi: <b class="${p>=0?'lg-pos':'lg-neg'}">${sgn(p)}</b> (${p>=0?'+':'−'}${Math.abs(Math.round(p/cost*100))}% so với vốn)`;};
 window.ledgerMonth=v=>{month=v||today().slice(0,7);R();};
 window.ledgerFilter=k=>{ui.filter=k;R();};
+window.ledgerToggleSearch=()=>{ui.search=!ui.search;if(!ui.search)ui.q='';R();setTimeout(()=>{const e=document.querySelector('.lg-search');e&&e.focus();},50);};
 window.ledgerSearch=v=>{ui.q=v;$('lgList').innerHTML=listHTML();};
 window.ledgerOpen=id=>{ui.open=ui.open===id?null:id;R();};
 window.ledgerSaleOpen=(id,sid)=>{ui.sale[id]=ui.sale[id]===sid?'-':sid;R();};
@@ -7289,6 +7281,51 @@ let t0='ledger';try{t0=localStorage.getItem('hd-profit-tab')||'ledger';}catch(e)
 profitTab(['ledger','quick','convert'].includes(t0)?t0:'ledger');
 })();
 </script>
+<style id="ui-polish">
+html body #mobileNav,html body .mobilebar.mobilebar{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important}
+html body #mobileNav button{margin:0!important;padding:6px 0!important;min-width:0!important;font-size:10.5px!important;font-weight:600!important;border-radius:14px!important;gap:2px!important}
+html body #mobileNav button span{font-size:19px!important;line-height:1.2!important}
+html body #mobileNav button.active{background:color-mix(in srgb,var(--pri) 18%,transparent)!important;color:var(--accent)!important;box-shadow:none!important}
+html body #mobileNav button.active span{animation:none!important}
+.nvr-hint{font-size:12.5px;color:var(--ink2);margin:0 0 2px}
+.nvr-sec{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:12px 0 4px}
+.nvr{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+html body dialog .nvr .nvr-main{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:9px 2px;cursor:pointer}
+.nvr-ic{width:32px;height:32px;border-radius:10px;background:var(--inner);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.nvr-tx{min-width:0;flex:1}
+.nvr-tx b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.nvr-tx small{display:block;font-size:11.5px;font-weight:400;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body dialog .nvr .nvr-pin{all:unset;box-sizing:border-box;flex:none;width:64px;text-align:center;font-size:12px;font-weight:600;padding:6px 0;border-radius:20px;border:1px solid var(--line);color:var(--ink2);cursor:pointer}
+html body dialog .nvr .nvr-pin.on{background:var(--pri);border-color:var(--pri);color:var(--priink)}
+html body #v-profit #ptTabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--inner);border:1px solid var(--line);border-radius:14px;padding:3px;margin:0 0 12px;overflow:visible}
+html body #v-profit #ptTabs button{background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:none!important;color:var(--ink2)!important;font-size:13px;font-weight:600;border-radius:11px;padding:8px 2px}
+html body #v-profit #ptTabs button.active{background:var(--pri)!important;color:var(--priink)!important}
+html body #v-profit .btn{box-shadow:none!important;font-weight:600!important;border-radius:12px!important}
+html body #v-profit .btn.primary{box-shadow:0 3px 0 var(--pril),0 8px 14px -6px var(--prisg)!important}
+html body #v-profit .lg-bar{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+html body #v-profit .lg-bar label{flex:1;min-width:0;display:block}
+html body #v-profit .lg-bar input[type=month]{width:100%;min-width:0;padding:9px 11px!important;border-radius:12px!important;font-size:14px}
+html body #v-profit .lg-bar .btn{white-space:nowrap;padding:9px 14px!important;font-size:13px}
+html body #v-profit .lg-fast{display:flex;align-items:center;justify-content:center;width:100%;padding:11px 14px;margin-bottom:10px}
+html body #v-profit .lg-sum{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin-bottom:10px}
+html body #v-profit .lg-sum .profit-result{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:9px 12px!important}
+html body #v-profit .lg-sum .profit-result:nth-child(odd){border-right:1px solid var(--line)!important}
+html body #v-profit .lg-sum .profit-result:nth-child(-n+2){border-bottom:1px solid var(--line)!important}
+html body #v-profit .lg-sum .profit-result small{font-size:11px;color:var(--ink2)}
+html body #v-profit .lg-sum .profit-result b{font-size:15px;font-weight:600}
+html body #v-profit .lg-filter{display:flex!important;gap:16px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;margin:4px 0 10px;overflow:visible}
+html body #v-profit .lg-filter button{background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;color:var(--ink2)!important;border-radius:0!important;padding:7px 0!important;font-size:13px;font-weight:600;border-bottom:2px solid transparent!important;margin-bottom:-1px;white-space:nowrap}
+html body #v-profit .lg-filter button.active{color:var(--accent)!important;border-bottom-color:var(--accent)!important}
+html body #v-profit .lg-filter .lg-sbtn{margin-left:auto;font-size:15px}
+html body #v-profit .lg-search{width:100%;margin:0 0 10px;padding:9px 12px!important;border-radius:12px!important;font-size:14px}
+html body #v-profit .lg-card{padding:11px 12px!important;margin:0 0 8px!important;border-radius:14px!important;box-shadow:none!important}
+html body #v-profit .lg-head b{font-size:14.5px;font-weight:600}
+html body #v-profit .lg-head small{font-size:12px;font-weight:400}
+html body #v-profit .lg-badge{font-size:11px;padding:2px 9px}
+html body #v-profit [data-lot] .plan-progress{height:8px!important;margin:9px 0 7px!important;border-radius:6px!important}
+html body #v-profit .lg-line{font-size:12.5px;margin:0 0 8px}
+html body #v-profit .lg-card .btn.small{padding:6px 12px!important;font-size:12.5px!important;border-radius:10px!important}
+</style>
 </body>
 </html>
 
