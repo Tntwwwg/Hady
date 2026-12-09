@@ -3271,39 +3271,53 @@ function go(v) {
   render();
 }
 
+const NAV_SHORT={foods:'Food',machines:'Máy SX',accounts:'Tài khoản',profit:'Lợi nhuận',moneycalc:'Tổng tiền',sched:'Lịch nhóm',bulkcalc:'Số acc SX',foodboard:'Bảng bán',settings:'Sao lưu'};
+const NAV_DEFAULT=['profit','foods','machines'];
+function navPins(){const ok=NAV.map(x=>x[0]).filter(v=>v!=='dashboard');const a=(typeof db!=='undefined'&&db&&Array.isArray(db.navPins))?db.navPins:NAV_DEFAULT;return a.filter((v,i)=>ok.includes(v)&&a.indexOf(v)===i).slice(0,3);}
+function togglePin(v){const p=navPins(),i=p.indexOf(v);
+  if(i>=0)p.splice(i,1);else{if(p.length>=3){showToast('Thanh menu chỉ ghim tối đa 3 mục. Hãy bỏ ghim một mục trước.');return;}p.push(v);}
+  db.navPins=p;save();navBuild();
+  document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));openMoreNav();}
 function navBuild() {
   $('sideNav').innerHTML = NAV.map(([v,ico,n]) =>
     `<button data-view="${v}" onclick="go('${v}')"><span>${ico}</span> ${n}</button>`
   ).join('');
 
   // Các mục dùng thường xuyên hiển thị nhanh trên thanh điều hướng mobile.
-  const mobileItems = [
-    ['dashboard','⌂','Tổng quan'],
-    ['foods','🍎','Food'],
-    ['machines','⚙','Máy SX'],
-  ];
+  const mobileItems = [['dashboard','⌂','Tổng quan']].concat(navPins().map(v => { const n = NAV.find(x => x[0] === v); return [v, n[1], NAV_SHORT[v] || n[2]]; }));
   $('mobileNav').innerHTML = mobileItems.map(([v,ico,n]) =>
     `<button data-view="${v}" onclick="go('${v}')"><span>${ico}</span>${n}</button>`
   ).join('') + `<button type="button" onclick="openMoreNav()"><span>☰</span>Khác</button>`;
 }
 function openMoreNav() {
   $('listPopup').dataset.contentType = 'navigation';
-  const items = [
-    ['profit','💰','Tính lợi nhuận','Tính giá vốn, doanh thu và lãi khi bán Food'],
-    ['moneycalc','🧾','Tính tổng tiền Food','Chọn nhiều loại Food, nhập số lượng và cộng tổng tiền'],
-    ['sched','📋','Lịch vào nhóm','Thứ tự vào acc theo nhóm, tự tính thu hoạch và máy nghỉ'],
-    ['bulkcalc','🧮','Tính số acc sản xuất','Tính số acc, sản lượng và lịch đăng nhập theo mục tiêu'],
-    ['accounts','👥','Tài khoản','Theo dõi từng acc Hay Day'],
-    ['foodboard','▦','Bảng bán Food','Chọn tối đa 30 loại Food hiển thị dạng lưới'],
-    ['settings','☁','Sao lưu','Nhập, xuất và quản lý dữ liệu']
-  ];
+  const info = {
+    foods:['Food','Danh sách và quản lý Food'],
+    machines:['Máy sản xuất','Máy và Food theo từng máy'],
+    profit:['Tính lợi nhuận','Sổ lô hàng, ghi bán nhanh và tính lãi'],
+    moneycalc:['Tính tổng tiền Food','Chọn nhiều loại Food, nhập số lượng và cộng tổng tiền'],
+    sched:['Lịch vào nhóm','Thứ tự vào acc theo nhóm, tự tính thu hoạch và máy nghỉ'],
+    bulkcalc:['Tính số acc sản xuất','Tính số acc, sản lượng và lịch đăng nhập theo mục tiêu'],
+    accounts:['Tài khoản','Theo dõi từng acc Hay Day'],
+    foodboard:['Bảng bán Food','Chọn tối đa 30 loại Food hiển thị dạng lưới'],
+    settings:['Sao lưu','Nhập, xuất và quản lý dữ liệu']
+  };
+  const pins = navPins();
+  const rest = ['profit','moneycalc','sched','bulkcalc','accounts','foodboard','settings','foods','machines'].filter(v => !pins.includes(v));
+  const row = v => {
+    const n = NAV.find(x => x[0] === v), t = info[v][0], d = info[v][1], on = pins.includes(v);
+    return `<div style="display:flex;gap:8px;align-items:stretch">
+      <button class="btn plain" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:12px" onclick="listPopup.close();go('${v}')">
+        <span style="font-size:20px;width:28px;text-align:center">${n[1]}</span>
+        <span><b style="display:block">${t}</b><small class="muted">${d}</small></span>
+      </button>
+      <button class="btn ${on ? 'primary' : 'plain'}" style="padding:0 14px;white-space:nowrap" aria-label="${on ? 'Bỏ ghim' : 'Ghim'} ${t}" onclick="togglePin('${v}')">${on ? 'Đã ghim' : 'Ghim'}</button>
+    </div>`;
+  };
   $('listPopupTitle').textContent = 'Chức năng bổ sung';
   $('listPopupContent').innerHTML = `<div style="display:grid;gap:8px">
-    ${items.map(([v,ico,n,d]) => `<button class="btn plain" style="display:flex;align-items:center;gap:12px;text-align:left;padding:12px" onclick="listPopup.close();go('${v}')">
-      <span style="font-size:20px;width:28px;text-align:center">${ico}</span>
-      <span><b style="display:block">${n}</b><small class="muted">${d}</small></span>
-      <span style="margin-left:auto">›</span>
-    </button>`).join('')}
+    <div class="muted" style="font-size:13px">Ghim tối đa 3 mục để hiện trên thanh menu dưới (${pins.length}/3). Tổng quan luôn hiện sẵn.</div>
+    ${pins.map(row).join('')}${rest.map(row).join('')}
   </div>`;
   $('listPopup').showModal();
 }
