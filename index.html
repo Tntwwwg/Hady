@@ -7195,14 +7195,6 @@ const calc=l=>{const u=l.qty?l.cost/l.qty:0;let sold=0,rev=0,days=[];
  if(days.length){const d0=new Date(days[0]),d1=new Date(left<=0?days[days.length-1]:today());spd=sold/Math.max(1,Math.round((d1-d0)/864e5)+1);}
  if(left>0&&spd>0){const d=new Date();d.setDate(d.getDate()+Math.ceil(left/spd));eta=d.toLocaleDateString('vi-VN');}
  return{u,sold,own,rev,left,profit,spd,eta};};
-const cfg=()=>db.priceCfg=db.priceCfg||{margin:30,pack:300};
-function priceInner(l,c){const m=+cfg().margin||0,k=+cfg().pack||300,u=c.u;if(!(u>0))return '<div class="muted">Nhập số lượng và giá cả lô để xem gợi ý giá.</div>';
- const be=u*k,sug=Math.ceil(be*(1+m/100)),tq=c.sold+Math.max(0,c.left),need=c.left>0?Math.ceil((u*tq*(1+m/100)-c.rev)/c.left*k):0,avg=c.sold>0?c.rev/c.sold*k:0;
- return `<div class="lg-prow"><span>Hòa vốn (${nf(k)} Food)</span><b>${fx(be)}</b></div>
- <div class="lg-prow"><span>Đề xuất bán (+${nf(m)}%)</span><b class="lg-pos">${fx(sug)}</b></div>
- ${avg?`<div class="lg-prow"><span>Đang bán trung bình</span><b class="${avg>=be?'lg-pos':'lg-neg'}">${fx(avg)} (${avg>=be?'+':'−'}${Math.abs(Math.round((avg/be-1)*100))}%)</b></div>`:''}
- ${c.left>0&&c.sold>0?`<div class="lg-prow"><span>Phần còn lại cần bán ≥</span><b>${need<=0?'Đã đạt mục tiêu':fx(need)+' / '+nf(k)+' Food'}</b></div>`:''}`;}
-const priceHTML=(l,c)=>`<div class="lg-price"><b>Đề xuất giá bán</b><div class="lg-grid2"><label class="field">Lãi mục tiêu (%)<input type="number" min="0" value="${cfg().margin}" oninput="ledgerCfg('${l.id}','margin',+this.value||0)"></label><label class="field">Gói bán (Food)<input type="number" min="1" value="${cfg().pack}" oninput="ledgerCfg('${l.id}','pack',+this.value||0)"></label></div><div data-k="price">${priceInner(l,c)}</div></div>`;
 const status=(l,c)=>l.qty<=0?'new':c.left<=0?'done':c.sold>0?'run':'idle',BADGE={new:'Mới',idle:'Chưa bán',run:'Đang bán',done:'Đã bán hết'};
 window.profitTab=t=>{$('v-profit').dataset.ptab=t;try{localStorage.setItem('hd-profit-tab',t);}catch(e){}
  document.querySelectorAll('#ptTabs button').forEach(b=>b.classList.toggle('active',b.dataset.ptb===t));if(t==='ledger')renderLedger();};
@@ -7222,7 +7214,7 @@ function detailHTML(l,c){const ss=(l.sales||[]).slice().sort((a,b)=>a.date<b.dat
  <label class="field">Giá cả lô (xu)<input type="number" min="0" value="${l.cost||''}" oninput="ledgerSet('${l.id}','cost',+this.value||0)"></label></div>
  <div class="lg-own"><label class="field">Tự dùng (Food) – không tính lãi<input type="number" min="0" value="${l.own||''}" oninput="ledgerSet('${l.id}','own',+this.value||0)"></label>${c.left>0?`<button class="btn soft small" onclick="ledgerOwnAll('${l.id}')">Dùng hết phần còn lại (${nf(c.left)})</button>`:''}</div>
  <div class="lg-stats" data-k="stats">${statsHTML(l,c)}</div>
- ${priceHTML(l,c)}<b>Phiếu bán (${ss.length})</b>${ss.map(v=>saleHTML(l,v,v.id===cur)).join('')||'<div class="muted">Chưa có phiếu bán.</div>'}
+ <b>Phiếu bán (${ss.length})</b>${ss.map(v=>saleHTML(l,v,v.id===cur)).join('')||'<div class="muted">Chưa có phiếu bán.</div>'}
  <div class="row between wrap" style="margin-top:8px"><button class="btn soft small" onclick="ledgerAddSale('${l.id}')">＋ Phiếu bán mới</button><button class="btn danger small" onclick="ledgerDelLot('${l.id}')">Xóa lô</button></div></div>`;}
 function cardHTML(l){const c=calc(l),st=status(l,c),open=ui.open===l.id;
  return `<div class="panel lg-card" data-lot="${l.id}"><div class="lg-head" onclick="ledgerOpen('${l.id}')"><div><b>${esc(name(l))}</b><small> · ${dmy(l.date)}</small></div><span class="lg-badge ${st}">${st==='done'&&c.own>0?'Đã xong':BADGE[st]} ${open?'▲':'▼'}</span></div>
@@ -7237,7 +7229,7 @@ function quickHTML(){const opts=lots().filter(l=>l.qty>0&&calc(l).left>0);
  if(!opts.length)return `<div class="panel lg-quick"><div class="muted">Chưa có lô nào còn hàng để ghi bán.</div><button class="btn plain small" onclick="ledgerQuick()">Đóng</button></div>`;
  const sel=opts.find(l=>l.id===ui.lot)||opts.slice().sort((a,b)=>a.date>b.date?1:-1)[0];ui.lot=sel.id;
  return `<div class="panel lg-quick"><h3>Ghi bán nhanh</h3><label class="field">Lô<select onchange="ui_lot(this.value)">${opts.map(l=>`<option value="${l.id}"${l.id===sel.id?' selected':''}>${esc(name(l))} · mua ${dmy(l.date)} · còn ${nf(calc(l).left)}</option>`).join('')}</select></label>
- <div class="lg-grid2"><label class="field">Số Food<input id="lgQq" type="number" min="0" inputmode="numeric" oninput="ledgerQHint()"></label><label class="field">Tiền thu (xu)<input id="lgQm" type="number" min="0" inputmode="numeric"></label></div><div class="lg-hint" id="lgQh"></div>
+ <div class="lg-grid2"><label class="field">Số Food<input id="lgQq" type="number" min="0" inputmode="numeric" oninput="ledgerQHint()"></label><label class="field">Tiền thu (xu)<input id="lgQm" type="number" min="0" inputmode="numeric" oninput="ledgerQHint()"></label></div><div class="lg-hint" id="lgQh"></div>
  <div class="row"><button class="btn primary" onclick="ledgerQSave()">Lưu đơn</button><button class="btn plain" onclick="ledgerQuick()">Đóng</button></div><div class="muted" style="margin-top:6px">${ui.msg}</div></div>`;}
 function summary(){let rev=0,cost=0,buy=0,left=0;
  lots().forEach(l=>{const u=l.qty?l.cost/l.qty:0;left+=Math.max(0,calc(l).left);if((l.date||'').slice(0,7)===month)buy+=+l.cost||0;
@@ -7252,14 +7244,13 @@ window.renderLedger=function(){const r=$('ledgerRoot');if(!r)return;const L=lots
 const sale=(l,id)=>(l.sales||[]).find(x=>x.id===id),R=()=>renderLedger(),touch=l=>{l.touched=Date.now();};
 function live(id){const l=lot(id),el=document.querySelector(`[data-lot="${id}"]`);if(!l||!el)return;const c=calc(l);
  el.querySelector('[data-k=line]').innerHTML=lineHTML(l,c);el.querySelector('[data-k=bar]').style.width=(l.qty?Math.min(100,c.sold/l.qty*100):0)+'%';el.querySelector('[data-k=own]').style.width=(l.qty?Math.min(100,c.own/l.qty*100):0)+'%';
- const st=el.querySelector('[data-k=stats]');if(st)st.innerHTML=statsHTML(l,c);const pr=el.querySelector('[data-k=price]');if(pr)pr.innerHTML=priceInner(l,c);
+ const st=el.querySelector('[data-k=stats]');if(st)st.innerHTML=statsHTML(l,c);
  (l.sales||[]).forEach(v=>{const r=el.querySelector(`[data-sale="${v.id}"] [data-k=srow]`);if(r)r.innerHTML=srowHTML(l,v);});
  $('lgSum').innerHTML=sumHTML();clearTimeout(window._lgT);window._lgT=setTimeout(save,700);}
 window.ui_lot=v=>{ui.lot=v;ledgerQHint();};
-const qsug=()=>{const l=lot(ui.lot),q=+$('lgQq').value||0,u=l&&l.qty?l.cost/l.qty:0,m=+cfg().margin||0;return{q,be:q*u,sug:Math.ceil(q*u*(1+m/100))};};
-window.ledgerQHint=()=>{const e=$('lgQh');if(!e)return;const t=qsug();e.innerHTML=t.q&&t.be?`Hòa vốn <b>${fx(t.be)}</b> · Đề xuất <b class="lg-pos">${fx(t.sug)}</b> <button class="btn plain small" onclick="ledgerQFill()">Điền giá đề xuất</button>`:'';};
-window.ledgerQFill=()=>{$('lgQm').value=qsug().sug;};
-window.ledgerCfg=(id,k,v)=>{cfg()[k]=v;live(id);ledgerQHint();};
+window.ledgerQHint=()=>{const e=$('lgQh'),l=lot(ui.lot);if(!e||!l)return;const q=+$('lgQq').value||0,m=+$('lgQm').value||0,u=l.qty?l.cost/l.qty:0;
+ if(!q||!m||!u){e.innerHTML='';return;}const cost=q*u,p=m-cost;
+ e.innerHTML=`Lãi: <b class="${p>=0?'lg-pos':'lg-neg'}">${sgn(p)}</b> (${p>=0?'+':'−'}${Math.abs(Math.round(p/cost*100))}% so với vốn)`;};
 window.ledgerMonth=v=>{month=v||today().slice(0,7);R();};
 window.ledgerFilter=k=>{ui.filter=k;R();};
 window.ledgerSearch=v=>{ui.q=v;$('lgList').innerHTML=listHTML();};
