@@ -2388,6 +2388,41 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
 .lg-price{background:var(--pk-bar);border:1px solid var(--pk-lip);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--pk-text)}
 .lg-prow{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:4px 0;flex-wrap:wrap}
 .lg-hint{font-size:13px;margin:2px 0 8px;color:var(--pk-text)}
+/* Tính nhanh: bản gọn cho điện thoại */
+@media(max-width:520px){
+#v-profit .panel[data-pt=quick]{padding:12px!important;margin-bottom:8px!important}
+#v-profit .panel[data-pt=quick] h3{margin:0 0 8px!important;font-size:15px!important}
+#v-profit [data-pt=quick] .profit-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#v-profit [data-pt=quick] .profit-input-grid .field{margin:0!important;gap:4px!important;font-size:12px!important}
+#v-profit [data-pt=quick] .profit-input-grid input{min-height:38px!important;height:38px;padding:6px 10px!important}
+#v-profit .profit-sold-field{grid-column:1/-1!important;max-width:none!important}
+#v-profit .profit-sold-field small{display:none}
+#v-profit .profit-result-head{margin-bottom:8px!important}
+#v-profit .profit-result-head small,#v-profit .profit-live{display:none}
+#v-profit [data-pt=quick] .profit-results{gap:6px!important}
+#v-profit [data-pt=quick] .profit-result{padding:7px 10px!important}
+#v-profit [data-pt=quick] .profit-result b{margin-top:2px!important;font-size:16px!important}
+#v-profit .profit-details:empty{display:none}
+#v-profit .profit-example{padding:10px 12px!important}
+#v-profit .profit-example h3{margin:0!important}
+#v-profit .profit-example h3{cursor:pointer}
+#v-profit .profit-example h3::after{content:" ▾";float:right}
+#v-profit .profit-example.open h3::after{content:" ▴"}
+#v-profit .profit-example:not(.open)>:not(h3){display:none}
+}
+/* Quy đổi: bản gọn cho điện thoại */
+@media(max-width:520px){
+#v-profit .profit-convert{padding:12px!important}
+#v-profit .profit-convert h3{margin:0 0 8px!important;font-size:15px!important}
+#v-profit .profit-convert .profit-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#v-profit .profit-convert .field{margin:0!important;gap:4px!important;font-size:12px!important}
+#v-profit .profit-convert input{min-height:38px!important;height:38px;padding:6px 10px!important}
+#v-profit .profit-convert .profit-results{margin-top:10px;gap:6px!important}
+#v-profit .profit-convert .profit-result{padding:7px 10px!important}
+#v-profit .profit-convert .profit-result.highlight{order:-1;grid-column:1/-1;text-align:center}
+#v-profit .profit-convert .profit-result b{margin-top:2px!important;font-size:16px!important}
+#v-profit .profit-convert .profit-result.highlight b{font-size:22px!important}
+}
 </style>
 </head>
 <body>
@@ -2490,12 +2525,12 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
         </div>
       </div>
       <div class="panel profit-convert" data-pt="convert">
-        <h3>🛒 Mua số lượng này thì giá bao nhiêu</h3>
+        <h3>🔁 Quy đổi giá</h3>
         <div class="profit-input-grid">
-          <label class="field">Mua số lượng Food<input id="profitConvBuyQty" type="number" min="1" value="1000" oninput="calculateProfit()"></label>
+          <label class="field">Số Food mua<input id="profitConvBuyQty" type="number" min="1" value="1000" oninput="calculateProfit()"></label>
           <label class="field">Giá cả lô (xu)<input id="profitConvBuyCost" type="number" min="0" value="" oninput="calculateProfit()"></label>
-          <label class="field">Quy đổi theo số lượng Food<input id="profitConvertQty" type="number" min="1" value="1000" oninput="calculateProfit()"></label>
-          <label class="field">Có sẵn bao nhiêu xu<input id="profitConvXu" type="number" min="0" value="" oninput="calculateProfit()"></label>
+          <label class="field">Quy đổi ra (Food)<input id="profitConvertQty" type="number" min="1" value="1000" oninput="calculateProfit()"></label>
+          <label class="field">Xu đang có<input id="profitConvXu" type="number" min="0" value="" oninput="calculateProfit()"></label>
         </div>
         <div class="profit-results">
           <div class="profit-result"><small>Giá 1 Food</small><b id="profitConvUnit">—</b></div>
@@ -2514,7 +2549,7 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
         <div class="profit-details" id="profitDetails"></div>
       </div>
       <div class="panel profit-example" data-pt="quick">
-        <h3>📌 Cách tính</h3>
+        <h3 onclick="this.parentNode.classList.toggle('open')">📌 Cách tính</h3>
         <p>Giá vốn = Tổng tiền mua ÷ Số lượng mua.</p>
         <p>Doanh thu = Số lượt bán × Giá bán mỗi lượt.</p>
         <p>Lợi nhuận = Doanh thu − Giá vốn của số Food đã bán.</p>
@@ -2776,6 +2811,7 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
     <div class="field"><label>Tên máy *</label><input id="mName" required></div>
     <div class="field"><label>Ảnh máy</label><label class="filebtn">📷 Chọn ảnh<input id="mImage" type="file" accept="image/*"></label></div>
     <div class="field"><label>Mô tả</label><input id="mNote"></div>
+<div class="field"><label for="mLevel">Level mở khóa máy</label><input id="mLevel" type="number" min="1" max="999" step="1" placeholder="Để trống: theo Food thấp nhất"></div>
     <div class="modalfoot">
       <button type="button" class="btn plain" onclick="machineDialog.close()">Hủy</button>
       <button class="btn primary">Lưu máy</button>
@@ -3334,18 +3370,25 @@ function render() {
 /* Máy sản xuất: tự động xếp theo Level mở khóa sớm nhất của Food thuộc máy.
    Máy chưa có Food hoặc Food chưa khai báo Level sẽ nằm cuối danh sách. */
 function sortFoodItems(items,mode){
-  const copy=(items||[]).slice();
-  copy.sort((a,b)=>{
-    const la=Number(a.unlockLevel)>0?Number(a.unlockLevel):Infinity;
-    const lb=Number(b.unlockLevel)>0?Number(b.unlockLevel):Infinity;
-    if(mode==='levelDesc')return lb-la || String(a.name||'').localeCompare(String(b.name||''),'vi');
-    if(mode==='nameAsc')return String(a.name||'').localeCompare(String(b.name||''),'vi');
-    if(mode==='nameDesc')return String(b.name||'').localeCompare(String(a.name||''),'vi');
-    return la-lb || String(a.name||'').localeCompare(String(b.name||''),'vi');
+  const nm=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'vi');
+  const byLv=(a,b)=>cmpLv(foodMachineLevel(a),foodMachineLevel(b));
+  return (items||[]).slice().sort((a,b)=>{
+    if(mode==='nameAsc')return nm(a,b)||byLv(a,b);
+    if(mode==='nameDesc')return nm(b,a)||byLv(a,b);
+    if(mode==='levelDesc'){
+      const x=foodMachineLevel(a),y=foodMachineLevel(b);
+      if((x===Infinity)!==(y===Infinity))return x===Infinity?1:-1;
+      return cmpLv(y,x)||cmpLv(foodLv(b),foodLv(a))||nm(a,b);
+    }
+    return cmpFoodByLevel(a,b);
   });
-  return copy;
 }
+function foodMachineLevel(f){const m=(db.machines||[]).find(x=>x.id===f.machineId);return m?machineUnlockLevel(m):Infinity;}
+function cmpLv(a,b){return a===b?0:a<b?-1:1;}
+function foodLv(f){return Number(f.unlockLevel)>0?Number(f.unlockLevel):Infinity;}
+function cmpFoodByLevel(a,b){return cmpLv(foodMachineLevel(a),foodMachineLevel(b))||cmpLv(foodLv(a),foodLv(b))||String(a.name||'').localeCompare(String(b.name||''),'vi');}
 function machineUnlockLevel(machine){
+  if(Number(machine.level)>0)return Number(machine.level);
   const levels=(db.foods||[]).filter(f=>f.machineId===machine.id)
     .map(f=>Number(f.unlockLevel)).filter(level=>Number.isFinite(level)&&level>0);
   return levels.length?Math.min(...levels):Infinity;
@@ -3483,7 +3526,7 @@ function openMachinesPopup() {
         <div class="machine machine-clickable" data-name="${esc(m.name||'')}" data-level="${Number.isFinite(machineUnlockLevel(m))?machineUnlockLevel(m):''}" data-qty="${db.foods.filter(f=>f.machineId===m.id).length}" onclick="listPopup.close(); openMachineFoodsPopup('${m.id}')">
           <img src="${img(m.image)}">
           <h3>${esc(m.name)}</h3>
-          <span class="muted">${db.foods.filter(f=>f.machineId===m.id).length} món ↗</span>
+          <span class="muted">${Number.isFinite(machineUnlockLevel(m))?`Lv.${machineUnlockLevel(m)} · `:''}${db.foods.filter(f=>f.machineId===m.id).length} món ↗</span>
         </div>
       `).join('')}
     </div>
@@ -3497,7 +3540,7 @@ function openMachinesPopup() {
 function foodSortAttrs(f){
   const order=machinesByUnlockLevel();
   const mi=order.findIndex(m=>m.id===f.machineId);
-  return `data-name="${esc(f.name||'')}" data-level="${Number(f.unlockLevel)>0?Number(f.unlockLevel):''}" data-morder="${mi<0?9999:mi}"`;
+  return `data-name="${esc(f.name||'')}" data-level="${Number(f.unlockLevel)>0?Number(f.unlockLevel):''}" data-morder="${mi<0?9999:mi}" data-mlevel="${mi<0||!Number.isFinite(machineUnlockLevel(order[mi]))?'':machineUnlockLevel(order[mi])}"`;
 }
 function refreshOpenListPopup(){
   const p=$('listPopup');if(!p||!p.open)return;
@@ -3610,7 +3653,7 @@ function openIngredientsPopup() {
   $('listPopupContent').innerHTML = ings.length ? `
     <div class="ingredient-compact-list">
       ${ings.map(i => `
-        <div class="ingredient-compact-row" data-name="${esc(i.name)}" data-qty="${i.uses||0}">
+        <div class="ingredient-compact-row" data-name="${esc(i.name)}" data-qty="${i.uses||0}" data-level="${(()=>{const k=i.name.trim().toLowerCase(),v=Math.min(...db.foods.filter(f=>(f.ingredients||[]).some(x=>String(x.name||'').trim().toLowerCase()===k)).map(foodMachineLevel));return Number.isFinite(v)?v:'';})()}">
           <img src="${img(i.image)}" alt="${esc(i.name)}">
           <span>${esc(i.name)}</span>
         </div>
@@ -4211,7 +4254,7 @@ function renderMachines() {
          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMachineFoodsPopup('${m.id}')}">
       <img src="${img(m.image)}" alt="${esc(m.name)}">
       <h3>${esc(m.name)}</h3>
-      <div class="muted machine-count">${db.foods.filter(f=>f.machineId===m.id).length} Food · Bấm để xem</div>
+      <div class="muted machine-count">${Number.isFinite(machineUnlockLevel(m))?`Lv.${machineUnlockLevel(m)} · `:''}${db.foods.filter(f=>f.machineId===m.id).length} Food · Bấm để xem</div>
       <p class="muted machine-note">${esc(m.note||'')}</p>
       <div class="row wrap machine-actions">
         <button class="btn soft small" onclick="event.stopPropagation();openMachine('${m.id}')">Sửa</button>
@@ -4445,6 +4488,7 @@ function openMachine(id) {
   $('machineTitle').textContent = m ? 'Sửa máy' : 'Thêm máy';
   $('mName').value = m?.name || '';
   $('mNote').value = m?.note || '';
+  $('mLevel').value = m?.level || '';
   machineImageData = m?.image || '';
   $('machineDialog').showModal();
 }
@@ -4453,7 +4497,7 @@ $('machineForm').addEventListener('submit', e => {
   e.preventDefault();
   const cleanMachineName=$('mName').value.trim();
   if(db.machines.some(x=>x.id!==editingMachine&&x.name.trim().toLocaleLowerCase('vi')===cleanMachineName.toLocaleLowerCase('vi'))){alert('Đã có máy trùng tên. Hãy đổi tên hoặc chỉnh sửa máy hiện có.');return;}
-  let m = { id: editingMachine || uid(), name: cleanMachineName, note: $('mNote').value.trim(), image: machineImageData };
+  let m = { id: editingMachine || uid(), name: cleanMachineName, note: $('mNote').value.trim(), image: machineImageData, level: Math.max(0,Math.floor(Number($('mLevel').value)||0)) };
   if (editingMachine) db.machines = db.machines.map(x => x.id === editingMachine ? m : x);
   else db.machines.push(m);
   machineDialog.close();
@@ -5057,6 +5101,38 @@ async function importFlexibleCatalog(file){
   }catch(err){$('flexImportMsg').textContent='Lỗi nhập Excel: '+err.message;alert('Không thể nhập Excel: '+err.message);}
 }
 
+/* Cài đặt lưu riêng trên máy (không gồm thông tin đồng bộ đám mây) */
+const SETTING_KEYS=['hayday-theme-v4','hd-fx-v2','hayday-bulk-production-calc-v1','hd-sched-tab','hd-profit-tab'];
+function readSettings(){const o={};SETTING_KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o[k]=v;}catch(e){}});return o;}
+function writeSettings(o){let n=0;SETTING_KEYS.forEach(k=>{if(o&&typeof o[k]==='string')try{localStorage.setItem(k,o[k]);n++;}catch(e){}});return n>0;}
+function lotStats(l){let sold=0,rev=0,count=0;(l.sales||[]).forEach(v=>(v.orders||[]).forEach(o=>{sold+=+o.q||0;rev+=+o.m||0;count++;}));
+  const unit=l.qty?l.cost/l.qty:0,own=+l.own||0;return{sold,rev,count,unit,own,left:l.qty-sold-own,profit:rev-sold*unit};}
+function addExtraSheets(addSheet){
+  const cols=list=>list.map(([key,header,width])=>({key,header,width:width||16}));
+  const food=id=>(db.foods||[]).find(f=>f.id===id)?.name||'';
+  const lots=db.lots||[],name=l=>l.food||'Lô chưa đặt tên';
+  addSheet('Nhập lô',cols([['date','Ngày nhập'],['food','Food',28],['qty','Số lượng'],['cost','Tiền nhập'],['unit','Giá vốn/1'],['own','Tự dùng'],['sold','Đã bán'],['left','Còn tồn'],['rev','Doanh thu'],['profit','Lãi'],['status','Trạng thái']]),
+    lots.map(l=>{const c=lotStats(l);return{...c,date:l.date||'',food:name(l),qty:+l.qty||0,cost:+l.cost||0,unit:+c.unit.toFixed(3),profit:Math.round(c.profit),
+      status:l.qty<=0?'Mới':c.left<=0?'Đã bán hết':c.sold>0?'Đang bán':'Chưa bán'};}));
+  const orders=[];
+  lots.forEach(l=>{const u=lotStats(l).unit;(l.sales||[]).forEach(v=>(v.orders||[]).forEach(o=>{const q=+o.q||0,m=+o.m||0;
+    orders.push({date:v.date||'',food:name(l),lotDate:l.date||'',q,m,price:q?+(m/q).toFixed(3):'',cost:Math.round(q*u),profit:Math.round(m-q*u)});}));});
+  orders.sort((a,b)=>a.date.localeCompare(b.date));
+  addSheet('Đơn hàng',cols([['date','Ngày bán'],['food','Food',28],['lotDate','Ngày nhập lô'],['q','Số lượng'],['m','Tiền thu'],['price','Giá bán/1'],['cost','Tiền vốn'],['profit','Lãi']]),orders);
+  const s=db.sched||{},rows=[];
+  rows.push({type:'Cài đặt',name:'Phút mỗi acc',detail:s.minPerAcc??''});
+  if(s.night)rows.push({type:'Cài đặt',name:'Giờ nghỉ đêm',detail:`${s.night.on?'Bật':'Tắt'} ${s.night.from} - ${s.night.to}`});
+  (s.groups||[]).forEach(g=>rows.push({type:'Nhóm',name:g.name||'',detail:`Acc ${g.from} - ${g.to}; `+(g.machines||[]).map(m=>`${food(m.foodId)||'Chưa chọn'} × ${m.slots||''}`).join(', ')}));
+  (s.log||[]).forEach(e=>rows.push({type:'Lịch sử',name:e.gn||'',detail:`${e.t?new Date(e.t).toLocaleString('vi-VN'):''} · ${e.n||0} acc`}));
+  addSheet('Lịch nhóm',cols([['type','Loại'],['name','Tên',26],['detail','Chi tiết',70]]),rows);
+  const notes=db.foodBoardNotes||{};
+  addSheet('Bảng bán Food',cols([['i','STT',8],['food','Food',28],['note','Ghi chú',60]]),(db.foodBoard||[]).map((id,i)=>({i:i+1,food:food(id)||id,note:notes[id]||''})));
+  const other=[];
+  [['Vai trò tùy chỉnh','customAccountRoles'],['Tên vai trò đã đổi','accountRoleLabels'],['Kho','inventory'],['Lịch sử kho','inventoryHistory'],['Lịch sử sản xuất','productionHistory'],['Lịch sử bảng bán','foodBoardHistory'],['Kế hoạch','plans'],['Lịch','schedules']].forEach(([type,k])=>
+    Object.values(db[k]||{}).forEach(v=>other.push({type,detail:JSON.stringify(v,(key,x)=>typeof x==='string'&&x.startsWith('data:')?'[ảnh]':x).slice(0,32000)})));
+  addSheet('Dữ liệu khác',cols([['type','Loại',24],['detail','Chi tiết',100]]),other);
+}
+
 /* BACKUP CURRENT STATE - full JSON snapshot */
 function backupCurrentData() {
   try {
@@ -5064,7 +5140,8 @@ function backupCurrentData() {
       format: 'hayday-food-manager-json-backup',
       version: 1,
       createdAt: new Date().toISOString(),
-      data: db
+      data: db,
+      settings: readSettings()
     };
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -5193,13 +5270,15 @@ async function exportBackup() {
       { key: 'Số Food', value: foods.length },
       { key: 'Số nguyên liệu trong danh mục', value: ingredients.length },
       { key: 'Số tài khoản', value: (db.accounts || []).length },
+      ...(()=>{let n=0,buy=0,rev=0,profit=0;(db.lots||[]).forEach(l=>{const c=lotStats(l);n+=c.count;buy+=+l.cost||0;rev+=c.rev;profit+=c.profit;});
+        return [['Số lô hàng',(db.lots||[]).length],['Số đơn hàng',n],['Tổng tiền nhập',buy],['Tổng doanh thu',rev],['Tổng lãi (phần đã bán)',Math.round(profit)]].map(([key,value])=>({key,value}));})(),
       { key: 'Ghi chú', value: 'Các sheet danh mục có ảnh nhúng trực tiếp. Sheet RestoreData dùng để khôi phục toàn bộ dữ liệu ứng dụng.' }
     ];
     addStyledSheet('Tổng quan', [{header:'Hạng mục',key:'key',width:34},{header:'Giá trị',key:'value',width:90}], overview, {rowHeight:26});
 
     await addImageSheet('Máy sản xuất', [
-      {header:'Ảnh máy',key:'image',width:14},{header:'Tên máy',key:'name',width:28},{header:'Ghi chú',key:'note',width:48},{header:'ID',key:'id',width:38}
-    ], machines.map(x=>({image:x.image||'',name:x.name||'',note:x.note||'',id:x.id||''})));
+      {header:'Ảnh máy',key:'image',width:14},{header:'Tên máy',key:'name',width:28},{header:'Level đã nhập',key:'level',width:15},{header:'Cấp sắp xếp',key:'sortLevel',width:15},{header:'Ghi chú',key:'note',width:48},{header:'ID',key:'id',width:38}
+    ], machinesByUnlockLevel().map(x=>({level:Number(x.level)>0?Number(x.level):'',sortLevel:Number.isFinite(machineUnlockLevel(x))?machineUnlockLevel(x):'',image:x.image||'',name:x.name||'',note:x.note||'',id:x.id||''})));
 
     await addImageSheet('Food', [
       {header:'Ảnh Food',key:'image',width:14},{header:'Tên Food',key:'name',width:27},{header:'Level mở khóa',key:'unlockLevel',width:16},{header:'Máy sản xuất',key:'machine',width:25},
@@ -5237,8 +5316,10 @@ async function exportBackup() {
       {header:'Ngày tạo',key:'createdAt',width:24}
     ], accountRows, {rowHeight:54});
 
+    addExtraSheets(addStyledSheet);
+
     // Hidden payload retains every field (including images, IDs, settings and custom data) for exact restore.
-    const serialized = JSON.stringify({ format: 'hayday-food-manager', version: 1, data: db });
+    const serialized = JSON.stringify({ format: 'hayday-food-manager', version: 1, data: db, settings: readSettings() });
     const chunks = [];
     for (let i = 0; i < serialized.length; i += 30000) chunks.push({ Part: chunks.length + 1, Data: serialized.slice(i, i + 30000) });
     const restore = workbook.addWorksheet('RestoreData', { state: 'veryHidden' });
@@ -5280,6 +5361,7 @@ async function importBackup(file) {
     if (!obj || !obj.data || !['hayday-food-manager','hayday-food-manager-json-backup'].includes(obj.format) || !Array.isArray(obj.data.foods) || !Array.isArray(obj.data.machines)) throw new Error('File sao lưu không hợp lệ.');
     if (!confirm('Nhập dữ liệu sao lưu sẽ thay thế toàn bộ dữ liệu hiện tại. Bạn có muốn tiếp tục?')) return;
     db = obj.data;
+    const hasSettings=writeSettings(obj.settings);
     // Đồng bộ Level từ sheet Food hiển thị (hữu ích với file sao lưu cũ hoặc khi người dùng đã chỉnh Level trực tiếp trong Excel).
     const foodSheet = wb && wb.Sheets['Food'];
     if (foodSheet && Array.isArray(db.foods)) {
@@ -5306,7 +5388,7 @@ async function importBackup(file) {
     db.inventory.forEach(x=>{if(!('accountId' in x))x.accountId='';});
     db.schedules = Array.isArray(db.schedules) ? db.schedules : [];
     save();
-    alert('Khôi phục dữ liệu thành công!');
+    alert('Khôi phục dữ liệu thành công!'+(hasSettings?' Tải lại trang để áp dụng giao diện, hiệu ứng và ô nhập.':''));
   } catch(e) { alert('Không thể nhập file sao lưu: ' + e.message); }
 }
 function resetLocal() {
@@ -5999,7 +6081,7 @@ calculateProfit();
     const list=el('bulkPickList');if(!list)return;
     const q=plain(el('bulkPickSearch')?.value).trim();
     const all=(db.foods||[]).filter(f=>String(f.name||'').trim());
-    const machines=(db.machines||[]).filter(m=>all.some(f=>f.machineId===m.id));
+    const machines=machinesByUnlockLevel().filter(m=>all.some(f=>f.machineId===m.id));
     const hasNone=all.some(f=>!machines.some(m=>m.id===f.machineId));
     if(el('bulkPickCount'))el('bulkPickCount').textContent=all.length+' Food';
     el('bulkPickFilter').innerHTML=`<button type="button" class="${pickMachine?'':'on'}" onclick="pickBulkMachine('')">Tất cả</button>`+
@@ -6993,7 +7075,7 @@ function machOpts(sel){
   return `<option value="">— chọn máy sản xuất —</option>`+(db.machines||[]).map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('');
 }
 function foodOpts(sel,src){
-  const fs=(db.foods||[]).filter(f=>!src||f.machineId===src).slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'vi'));
+  const fs=(db.foods||[]).filter(f=>!src||f.machineId===src).slice().sort(cmpFoodByLevel);
   return `<option value="">${src?'— chọn Food của máy —':'— chọn máy trước —'}</option>`+fs.map(f=>`<option value="${f.id}"${f.id===sel?' selected':''}>${esc(f.name)} (${tOf(f)?dur(tOf(f)):'chưa có thời gian'})</option>`).join('');
 }
 function machineHint(g,m){
@@ -7638,7 +7720,7 @@ html[data-theme="dark"] #listSortBar select{background:#13264a;border-color:#2a4
     'foods':{items:'.food.compact-food',opts:FOODS,def:'machine'},
     'machine-foods':{items:'.food.compact-food',opts:['level','name'],def:'level'},
     'machines':{items:'.machine.machine-clickable',opts:['level','name','qtyDesc','qtyAsc'],def:'level',qtyLabel:1},
-    'ingredients':{items:'.ingredient-compact-row',opts:['name','qtyDesc','qtyAsc'],def:'name'},
+    'ingredients':{items:'.ingredient-compact-row',opts:['name','level','qtyDesc','qtyAsc'],def:'name'},
     'account-foods':{items:'.unlock-food-card',opts:FOODS,def:'machine'},
     'food-board-picker':{items:'.food-board-picker-item',opts:FOODS,def:'machine'},
     'money-food-picker':{items:'.money-picker-machine-food-row',opts:FOODS,def:'machine'}
@@ -7655,9 +7737,10 @@ html[data-theme="dark"] #listSortBar select{background:#13264a;border-color:#2a4
     return function(a,b){
       var d=a.dataset,e=b.dataset,r=0;
       var nm=(d.name||'').localeCompare(e.name||'','vi');
+      var ml=num(d.mlevel,1e9)-num(e.mlevel,1e9);
       if(mode==='machine'){r=num(d.morder,9999)-num(e.morder,9999)||num(d.level,Infinity)-num(e.level,Infinity)||nm;}
-      else if(mode==='level'){var x=num(d.level,Infinity),y=num(e.level,Infinity);r=x===y?nm:(x<y?-1:1);}
-      else if(mode==='name'){r=nm;}
+      else if(mode==='level'){var x=num(d.level,Infinity),y=num(e.level,Infinity);r=ml||(x===y?nm:(x<y?-1:1));}
+      else if(mode==='name'){r=nm||ml;}
       else if(mode==='qtyDesc'){r=num(e.qty,0)-num(d.qty,0)||nm;}
       else if(mode==='qtyAsc'){r=num(d.qty,0)-num(e.qty,0)||nm;}
       return r;
