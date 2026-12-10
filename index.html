@@ -2485,10 +2485,9 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
         <div class="food-filter-selects">
           <select class="search" id="foodMachine" aria-label="Lọc theo máy"><option value="">Tất cả máy</option></select>
           <select class="search" id="foodSort" aria-label="Sắp xếp Food theo Level hoặc tên">
-            <option value="levelAsc">Level thấp → cao</option>
-            <option value="levelDesc">Level cao → thấp</option>
-            <option value="nameAsc">Tên A → Z</option>
-            <option value="nameDesc">Tên Z → A</option>
+            <option value="machine">Theo máy</option>
+            <option value="level">Theo cấp</option>
+            <option value="name">Theo tên</option>
           </select>
         </div>
       </div>
@@ -3372,9 +3371,14 @@ function render() {
 function sortFoodItems(items,mode){
   const nm=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'vi');
   const byLv=(a,b)=>cmpLv(foodMachineLevel(a),foodMachineLevel(b));
+  const order=machinesByUnlockLevel();
   return (items||[]).slice().sort((a,b)=>{
-    if(mode==='nameAsc')return nm(a,b)||byLv(a,b);
+    if(mode==='name'||mode==='nameAsc')return nm(a,b)||byLv(a,b)||cmpLv(foodLv(a),foodLv(b));
     if(mode==='nameDesc')return nm(b,a)||byLv(a,b);
+    if(mode==='machine'){
+      const ia=order.findIndex(m=>m.id===a.machineId),ib=order.findIndex(m=>m.id===b.machineId);
+      return (ia<0?9999:ia)-(ib<0?9999:ib)||cmpLv(foodLv(a),foodLv(b))||nm(a,b);
+    }
     if(mode==='levelDesc'){
       const x=foodMachineLevel(a),y=foodMachineLevel(b);
       if((x===Infinity)!==(y===Infinity))return x===Infinity?1:-1;
@@ -3665,7 +3669,7 @@ function openIngredientsPopup() {
 
 /* FOODS & MACHINES RENDERING */
 function fillMachineSelects(){
-  const machineOptions = db.machines.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  const machineOptions = machinesByUnlockLevel().map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
   ['foodMachine','fMachine'].forEach(id => {
     const el = $(id);
     if (!el) return;
@@ -4232,7 +4236,7 @@ function clearFoodBoard(){
 function renderFoods() {
   const q = normalizeFoodBoardSearch($('foodSearch')?.value || ''), mid = $('foodMachine')?.value || '';
   const selectedSort = $('foodSort')?.value;
-  let a = sortFoodItems(db.foods.filter(f => normalizeFoodBoardSearch(f.name).includes(q) && (!mid || f.machineId === mid)), selectedSort||'levelAsc');
+  let a = sortFoodItems(db.foods.filter(f => normalizeFoodBoardSearch(f.name).includes(q) && (!mid || f.machineId === mid)), selectedSort||'machine');
   $('foodCount').textContent = `${a.length} / ${db.foods.length} Food`;
   $('foodGrid').innerHTML = (a.length ? a.map(f => `
     <div class="food compact-food" onclick="showRecipe('${f.id}')">
@@ -5127,10 +5131,25 @@ function addExtraSheets(addSheet){
   addSheet('Lịch nhóm',cols([['type','Loại'],['name','Tên',26],['detail','Chi tiết',70]]),rows);
   const notes=db.foodBoardNotes||{};
   addSheet('Bảng bán Food',cols([['i','STT',8],['food','Food',28],['note','Ghi chú',60]]),(db.foodBoard||[]).map((id,i)=>({i:i+1,food:food(id)||id,note:notes[id]||''})));
-  const other=[];
-  [['Vai trò tùy chỉnh','customAccountRoles'],['Tên vai trò đã đổi','accountRoleLabels'],['Kho','inventory'],['Lịch sử kho','inventoryHistory'],['Lịch sử sản xuất','productionHistory'],['Lịch sử bảng bán','foodBoardHistory'],['Kế hoạch','plans'],['Lịch','schedules']].forEach(([type,k])=>
-    Object.values(db[k]||{}).forEach(v=>other.push({type,detail:JSON.stringify(v,(key,x)=>typeof x==='string'&&x.startsWith('data:')?'[ảnh]':x).slice(0,32000)})));
-  addSheet('Dữ liệu khác',cols([['type','Loại',24],['detail','Chi tiết',100]]),other);
+  // Các sheet xem thêm (chỉ để đọc; khôi phục vẫn lấy từ sheet ẩn RestoreData)
+  const plainVal=v=>v==null?'':typeof v==='string'?(v.startsWith('data:')?'[ảnh]':v):typeof v==='number'||typeof v==='boolean'?v:JSON.stringify(v,(k,x)=>typeof x==='string'&&x.startsWith('data:')?'[ảnh]':x).slice(0,32000);
+  const listOf=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.values(v):[]);
+  const dateKeys=new Set(['t','at','time','date','createdAt','updatedAt','ts','timestamp','startedAt','endedAt']);
+  const flatSheet=(sheetName,records)=>{
+    const keys=[];records.forEach(r=>{if(r&&typeof r==='object')Object.keys(r).forEach(k=>{if(!keys.includes(k))keys.push(k);});});
+    if(!keys.length&&records.length)keys.push('value');
+    const rows=records.map(r=>{const o={};
+      if(r&&typeof r==='object')keys.forEach(k=>{let v=r[k];if(dateKeys.has(k)&&typeof v==='number'&&v>1e11)v=new Date(v).toLocaleString('vi-VN');o[k]=plainVal(v);});
+      else o.value=plainVal(r);
+      return o;});
+    addSheet(sheetName,keys.slice(0,40).map(k=>({key:k,header:k,width:k==='id'?30:18})),rows);
+  };
+  const roleRows=listOf(db.customAccountRoles).map(r=>({loai:'Tùy chỉnh',...r}))
+    .concat(Object.entries(db.accountRoleLabels||{}).map(([id,label])=>({loai:'Đổi tên vai trò có sẵn',id,label})));
+  if(roleRows.length)flatSheet('Vai trò tùy chỉnh',roleRows);
+  [['Kho','inventory'],['Lịch sử kho','inventoryHistory'],['Lịch sử sản xuất','productionHistory'],['Lịch sử bảng bán','foodBoardHistory'],['Kế hoạch','plans'],['Lịch SX','schedules']].forEach(([n,k])=>{
+    const list=listOf(db[k]);if(list.length)flatSheet(n,list);
+  });
 }
 
 /* BACKUP CURRENT STATE - full JSON snapshot */
@@ -7072,7 +7091,7 @@ function dayDetail(k){
 /* ---------- tab: THIẾT LẬP ---------- */
 function srcOf(m){return m.srcId||(food(m.foodId)&&food(m.foodId).machineId)||'';}
 function machOpts(sel){
-  return `<option value="">— chọn máy sản xuất —</option>`+(db.machines||[]).map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(x.name)}</option>`).join('');
+  return `<option value="">— chọn máy sản xuất —</option>`+machinesByUnlockLevel().map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(x.name)}${Number.isFinite(machineUnlockLevel(x))?' (Lv.'+machineUnlockLevel(x)+')':''}</option>`).join('');
 }
 function foodOpts(sel,src){
   const fs=(db.foods||[]).filter(f=>!src||f.machineId===src).slice().sort(cmpFoodByLevel);
