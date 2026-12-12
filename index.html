@@ -3323,7 +3323,7 @@ const NAV_DEFAULT=['profit','foods','machines'];
 function navPins(){const ok=NAV.map(x=>x[0]).filter(v=>v!=='dashboard');const a=(typeof db!=='undefined'&&db&&Array.isArray(db.navPins))?db.navPins:NAV_DEFAULT;return a.filter((v,i)=>ok.includes(v)&&a.indexOf(v)===i).slice(0,3);}
 function togglePin(v){const p=navPins(),i=p.indexOf(v);
   if(i>=0)p.splice(i,1);else{if(p.length>=3){showToast('Thanh menu chỉ ghim tối đa 3 mục. Hãy bỏ ghim một mục trước.');return;}p.push(v);}
-  db.navPins=p;save();navBuild();
+  db.navPins=p;window._nvFlash=v;save();navBuild();
   document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===view));openMoreNav();}
 function navBuild() {
   $('sideNav').innerHTML = NAV.map(([v,ico,n]) =>
@@ -3337,6 +3337,7 @@ function navBuild() {
   ).join('') + `<button type="button" onclick="openMoreNav()"><span>☰</span>Khác</button>`;
 }
 function openMoreNav() {
+  const nvWasOpen = $('listPopup').open;
   $('listPopup').dataset.contentType = 'navigation';
   const info = {
     foods:['Food','Danh sách và quản lý Food'],
@@ -3353,11 +3354,15 @@ function openMoreNav() {
   const rest = ['profit','moneycalc','sched','bulkcalc','accounts','foodboard','settings','foods','machines'].filter(v => !pins.includes(v));
   const row = v => {
     const n = NAV.find(x => x[0] === v), t = info[v][0], d = info[v][1], on = pins.includes(v);
-    return `<div class="nvr"><button type="button" class="nvr-main" onclick="listPopup.close();go('${v}')"><span class="nvr-ic">${n[1]}</span><span class="nvr-tx"><b>${t}</b><small>${d}</small></span></button><button type="button" class="nvr-pin${on ? ' on' : ''}" aria-label="${on ? 'Bỏ ghim' : 'Ghim'} ${t}" onclick="togglePin('${v}')">${on ? 'Đã ghim' : 'Ghim'}</button></div>`;
+    return `<div class="nvr" data-v="${v}"><button type="button" class="nvr-main" onclick="listPopup.close();go('${v}')"><span class="nvr-ic">${n[1]}</span><span class="nvr-tx"><b>${t}</b><small>${d}</small></span></button><button type="button" class="nvr-pin${on ? ' on' : ''}" aria-label="${on ? 'Bỏ ghim' : 'Ghim'} ${t}" onclick="togglePin('${v}')">${on ? 'Đã ghim' : 'Ghim'}</button></div>`;
   };
   $('listPopupTitle').textContent = 'Chức năng bổ sung';
   $('listPopupContent').innerHTML = `<div class="nvr-hint">Ghim tối đa 3 mục lên thanh menu dưới (${pins.length}/3). Tổng quan luôn hiện sẵn.</div>${pins.length ? '<div class="nvr-sec">Đang trên thanh menu</div>' + pins.map(row).join('') : ''}<div class="nvr-sec">Chức năng khác</div>${rest.map(row).join('')}`;
-  $('listPopup').showModal();
+  const nvEls = $('listPopupContent').querySelectorAll('.nvr-hint,.nvr-sec,.nvr');
+  nvEls.forEach((e, k) => e.style.setProperty('--i', k));
+  $('listPopupContent').classList.toggle('nv-stagger', !nvWasOpen);
+  if (window._nvFlash) { const r = $('listPopupContent').querySelector('.nvr[data-v="' + window._nvFlash + '"]'); if (r) r.classList.add('nvr-flash'); window._nvFlash = null; }
+  if (!nvWasOpen) $('listPopup').showModal();
 }
 
 const moneyFoodSelection = {};
@@ -7624,6 +7629,29 @@ html body #v-profit #ptTabs button.active,html body #v-profit #ptTabs.pt-tabs bu
 html body #v-profit #ptTabs button:not(.active){background:#fff!important;color:#5f86ad!important}
 html body #v-profit .lg-filter button:not(.lg-sbtn){padding:9px 15px!important;font-size:13.5px!important;white-space:nowrap}
 html body #v-profit .lg-filter button.active{background:#e3effb!important;color:#2f6aa3!important;border:1.5px solid #b9d5f0!important;box-shadow:none!important}
+</style>
+<style id="nvr-fx">
+/* Hiệu ứng mục Khác */
+@keyframes nvrIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes nvrPop{0%{transform:scale(1)}40%{transform:scale(1.22)}70%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes nvrFlash{0%{background:rgba(111,163,214,.28);transform:translateY(8px)}100%{background:transparent;transform:none}}
+#listPopupContent.nv-stagger>.nvr-hint,#listPopupContent.nv-stagger>.nvr-sec,#listPopupContent.nv-stagger>.nvr{animation:nvrIn .42s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms + 60ms)}
+.nvr{border-radius:12px;transition:background .2s}
+.nvr-ic{transition:transform .25s cubic-bezier(.3,1.6,.5,1),background .2s}
+html body dialog .nvr .nvr-main{transition:transform .18s ease,background .2s;border-radius:12px}
+html body dialog .nvr .nvr-pin{transition:transform .18s ease,background .25s,color .25s,border-color .25s}
+@media (hover:hover){
+  .nvr:hover{background:rgba(111,163,214,.10)}
+  html body dialog .nvr .nvr-main:hover{transform:translateX(4px)}
+  .nvr-main:hover .nvr-ic{transform:rotate(-9deg) scale(1.14);background:rgba(111,163,214,.22)}
+  html body dialog .nvr .nvr-pin:hover{transform:scale(1.07)}
+}
+html body dialog .nvr .nvr-main:active{transform:scale(.97)}
+html body dialog .nvr .nvr-pin:active{transform:scale(.9)}
+.nvr-flash{animation:nvrFlash .7s ease-out both}
+.nvr-flash .nvr-pin{animation:nvrPop .5s cubic-bezier(.3,1.4,.5,1) both}
+.nvr-flash .nvr-ic{animation:nvrPop .5s .08s cubic-bezier(.3,1.4,.5,1) both}
+@media (prefers-reduced-motion:reduce){#listPopupContent.nv-stagger>*,.nvr-flash,.nvr-flash *{animation:none!important}.nvr,.nvr *{transition:none!important}}
 </style>
 </body>
 </html>
