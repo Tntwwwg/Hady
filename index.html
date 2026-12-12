@@ -4720,7 +4720,7 @@ function openFoodNote(id){
 }
 function renderFnList(){
   const q=fnPlain($('fnSearch').value);
-  const foods=db.foods.filter(f=>fnPlain(f.name).includes(q)).sort((a,b)=>(fnSel.includes(b.id)-fnSel.includes(a.id))||a.name.localeCompare(b.name,'vi'));
+  const foods=db.foods.filter(f=>fnPlain(f.name).includes(q)).sort((a,b)=>(fnSel.includes(b.id)-fnSel.includes(a.id))||cmpFoodByLevel(a,b));
   $('fnCount').textContent=`Đã chọn ${fnSel.length} Food`;
   $('fnList').innerHTML=foods.map(f=>{const on=fnSel.includes(f.id);
     return `<label class="fn-row${on?' on':''}"><img src="${img(f.image)}" alt="" loading="lazy"><span>${esc(f.name)}</span><input type="checkbox" data-id="${esc(f.id)}" ${on?'checked':''} onchange="toggleFnFood(this.dataset.id)"></label>`;}).join('')||'<div class="empty">Không tìm thấy Food.</div>';
