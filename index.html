@@ -2424,109 +2424,6 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
 #v-profit .profit-convert .profit-result.highlight b{font-size:22px!important}
 }
 </style>
-<style id="lg-ui-v2">
-/* Sổ lô – giao diện v2 */
-html body #v-profit #ledgerRoot{--lgb:#d7e6f4;--lgi:#0b2342}
-/* thanh tháng + lô mới */
-html body #v-profit .lg-bar{gap:10px;margin-bottom:10px}
-html body #v-profit .lg-bar input[type=month],html body #v-profit .lg-bar input[type=date]{background:#fff;border:1.5px solid var(--lgb)!important;border-radius:14px!important;min-height:46px;font-weight:700;color:var(--lgi)}
-html body #v-profit .lg-bar>.btn{min-height:46px;border-radius:14px;font-weight:800;white-space:nowrap}
-html body #v-profit .lg-fast{border-radius:16px;min-height:52px;font-size:16px;letter-spacing:.2px}
-/* hàng xuất ảnh: 1 thẻ gọn */
-html body #v-profit .lg-bar.lg-export{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;background:#fff;border:1.5px dashed #bcd3ea;border-radius:16px;margin:10px 0 14px}
-html body #v-profit .lg-bar.lg-export input{width:100%;min-width:0}
-/* 4 ô tổng */
-html body #v-profit .lg-sum{gap:10px;margin:14px 0 16px}
-html body #v-profit .lg-sum .profit-result{position:relative;overflow:hidden;border-radius:16px;padding:13px 14px 12px 18px;background:#fff;border:1px solid var(--lgb);box-shadow:0 8px 18px -14px rgba(20,87,156,.45)}
-html body #v-profit .lg-sum .profit-result::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#7aa7d2}
-html body #v-profit .lg-sum .profit-result:nth-child(2)::before{background:#d5a34b}
-html body #v-profit .lg-sum .profit-result:nth-child(4)::before{background:#9aa9ba}
-html body #v-profit .lg-sum .profit-result small{display:block;font-size:11.5px;font-weight:700;color:#6b84a0;text-transform:uppercase;letter-spacing:.4px}
-html body #v-profit .lg-sum .profit-result b{display:block;margin-top:4px;font-size:19px;color:var(--lgi)}
-html body #v-profit .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#0b2342,#1d4f86);border-color:#0b2342}
-html body #v-profit .lg-sum .profit-result.highlight::before{background:#7fd69a}
-html body #v-profit .lg-sum .profit-result.highlight small{color:rgba(255,255,255,.72)}
-html body #v-profit .lg-sum .profit-result.highlight b{color:#fff}
-/* tab lọc dạng nút tròn */
-html body #v-profit .lg-filter{display:flex!important;gap:8px;align-items:center;margin-bottom:12px}
-html body #v-profit .lg-filter button:not(.lg-sbtn){padding:8px 14px;border-radius:20px;font-size:13.5px;font-weight:800;background:#fff;border:1.5px solid var(--lgb);color:#4a77a6;box-shadow:none}
-html body #v-profit .lg-filter button.active{background:#0b2342;border-color:#0b2342;color:#fff;box-shadow:none}
-html body #v-profit .lg-sbtn{margin-left:auto;width:40px;height:40px;border-radius:12px;background:#fff!important;border:1.5px solid var(--lgb)!important}
-/* thẻ lô */
-html body #v-profit .lg-card{position:relative;border-radius:20px;padding:16px 16px 14px;margin:0 0 14px;background:#fff;border:1px solid var(--lgb);box-shadow:0 10px 24px -16px rgba(20,87,156,.5)}
-html body #v-profit .lg-head b{font-size:18px;color:var(--lgi);font-weight:850}
-html body #v-profit .lg-head small{display:block;margin-top:3px;font-size:12.5px;color:#7b93ad}
-html body #v-profit .lg-badge{padding:5px 11px;font-size:12px;font-weight:800;background:#e5f0fb;color:#2f6aa3}
-html body #v-profit .lg-badge.idle{background:#eef1f5;color:#6b7a8c}
-html body #v-profit .lg-badge.done{background:#dff3e4;color:#287438}
-html body #v-profit .lg-badge.new{background:#fff1d6;color:#9a6a12}
-html body #v-profit [data-lot] .plan-progress{height:10px;border-radius:10px;margin:12px 0 12px;background:#e8f0f8;border:0;overflow:hidden}
-html body #v-profit [data-lot] .plan-progress span:first-child{background:linear-gradient(90deg,#5d9be0,#3a7bc8);border-radius:10px}
-/* số liệu: 2 ô */
-html body #v-profit .lg-line{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
-html body #v-profit .lg-line>span{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:12px;background:#f3f8fd;font-size:12px;font-weight:700;color:#6b84a0}
-html body #v-profit .lg-line>span b{font-size:17px;color:var(--lgi)}
-html body #v-profit .lg-line>span:last-child{text-align:right;align-items:flex-end}
-html body #v-profit .lg-line .lg-pos{color:#1f7a3d}
-html body #v-profit .lg-card>.btn.small{width:100%;min-height:42px;border-radius:13px;font-weight:800}
-/* chi tiết */
-html body #v-profit .lg-card .lg-grid{margin-top:4px}
-html body #v-profit .lg-card .field>*{font-size:13px}
-html body #v-profit .lg-card .field input{border-radius:12px;min-height:44px;border:1.5px solid var(--lgb);font-size:15px}
-html body #v-profit .lg-stats span{border-radius:12px;background:#f3f8fd!important;border:0!important;font-size:13px}
-html body #v-profit .lg-sale{border-radius:16px;background:#f6fafe;border:1px solid var(--lgb)}
-html body #v-profit .lg-srow{font-size:14px;align-items:center}
-html body #v-profit .lg-order{grid-template-columns:54px minmax(0,1fr) minmax(0,1fr) 36px}
-html body #v-profit .lg-order input{border-radius:11px;min-height:42px;border:1.5px solid var(--lgb)}
-html body #v-profit .lg-line>span{display:block!important;text-align:left!important;align-items:initial!important}
-html body #v-profit .lg-line>span:last-child{text-align:right!important}
-html body #v-profit .lg-line>span b{font-size:18px}
-html body #v-profit .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#0b2342,#1d4f86)!important;border-color:#0b2342!important}
-html body #v-profit .lg-sum .profit-result.highlight small{color:rgba(255,255,255,.75)!important}
-html body #v-profit .lg-sum .profit-result.highlight b{color:#fff!important}
-/* căn thẳng hàng */
-html body #v-profit .lg-bar{align-items:center!important}
-html body #v-profit .lg-bar>*{margin:0!important;box-sizing:border-box}
-html body #v-profit .lg-bar>label{flex:1;min-width:0;display:flex!important;align-items:center}
-html body #v-profit .lg-bar input[type=month],html body #v-profit .lg-bar input[type=date],html body #v-profit .lg-bar>.btn{height:48px!important;min-height:48px!important;line-height:1.2;display:flex;align-items:center;justify-content:center;padding-top:0!important;padding-bottom:0!important}
-html body #v-profit .lg-bar input[type=month],html body #v-profit .lg-bar input[type=date]{justify-content:space-between;width:100%;padding-left:14px!important;padding-right:12px!important}
-html body #v-profit .lg-bar>.btn{padding-left:16px!important;padding-right:16px!important}
-html body #v-profit .lg-bar.lg-export{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
-html body #v-profit .lg-bar.lg-export>*{width:100%}
-html body #v-profit .lg-sum{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
-html body #v-profit .lg-sum .profit-result{margin:0!important;min-height:78px;display:flex;flex-direction:column;justify-content:center;border-radius:16px!important}
-html body #v-profit .lg-sum{border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;padding:0!important;border-radius:0!important}
-html body #v-profit .lg-sum .profit-result{background:#fff!important;border:1px solid var(--lgb)!important;box-shadow:0 8px 18px -14px rgba(20,87,156,.45)!important;overflow:hidden}
-html body #v-profit .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#0b2342,#1d4f86)!important;border-color:#0b2342!important}
-html body #v-profit .lg-sum .profit-result::before{border-radius:0}
-html body #v-profit #ledgerRoot .lg-sum{gap:10px!important;border:0!important;background:none!important;border-radius:0!important;overflow:visible!important;margin-bottom:16px!important}
-html body #v-profit #ledgerRoot .lg-sum .profit-result{background:#fff!important;border:1px solid #d7e6f4!important;border-radius:16px!important;padding:13px 14px 12px 18px!important;box-shadow:0 8px 18px -14px rgba(20,87,156,.45)!important}
-html body #v-profit #ledgerRoot .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#0b2342,#1d4f86)!important;border-color:#0b2342!important}
-html body #v-profit #ledgerRoot .lg-sum .profit-result small{font-size:11.5px!important;color:#6b84a0!important}
-html body #v-profit #ledgerRoot .lg-sum .profit-result.highlight small{color:rgba(255,255,255,.75)!important}
-html body #v-profit #ledgerRoot .lg-sum .profit-result b{font-size:19px!important;font-weight:800!important;color:#0b2342!important}
-html body #v-profit #ledgerRoot .lg-sum .profit-result.highlight b{color:#fff!important}
-
-/* Căn thẳng hàng các ô nằm ngang */
-html body #v-profit .lg-bar{align-items:center}
-html body #v-profit .lg-bar label{margin:0;display:flex;align-items:center}
-html body #v-profit .lg-bar input,html body #v-profit .lg-bar>.btn{height:48px;min-height:48px;margin:0;box-sizing:border-box;display:flex;align-items:center}
-html body #v-profit .lg-bar>.btn{justify-content:center;padding:0 16px}
-html body #v-profit .lg-bar input[type=month],html body #v-profit .lg-bar input[type=date]{padding:0 12px!important}
-html body #v-profit .lg-bar.lg-export{align-items:center}
-html body #v-profit .lg-line{align-items:stretch}
-html body #v-profit .lg-line>span{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;justify-content:flex-start;white-space:nowrap;gap:5px;min-height:46px;padding:0 12px;align-content:center;align-items:center!important}
-html body #v-profit .lg-line>span:last-child{justify-content:flex-end}
-html body #v-profit .lg-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-html body #v-profit .lg-stats span{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:6px 12px}
-html body #v-profit .lg-stats span.lg-neg{grid-column:1/-1}
-html body #v-profit .lg-sum .profit-result{min-height:76px;display:flex;flex-direction:column;justify-content:center}
-html body #v-profit .lg-grid2,html body #v-profit .lg-grid{align-items:end}
-html body #v-profit .lg-order{align-items:center}
-html body #v-profit .lg-order input{height:44px;margin:0}
-html body #v-profit .lg-order .popup-close{width:36px;height:36px;margin:0;justify-self:center}
-
-</style>
 </head>
 <body>
 
@@ -7652,6 +7549,81 @@ html body #v-profit .lg-card .btn.small{padding:6px 12px!important;font-size:12.
 .fn-copy{display:flex;flex-wrap:wrap;gap:12px;padding:10px 0;max-height:18vh;overflow-y:auto}
 .fn-copy label{display:flex;align-items:center;gap:6px}
 #foodNoteDlg .modal{max-height:86vh;overflow-y:auto}
+</style>
+<style id="lg-ui-v2">
+/* Sổ lô – giao diện v3: mềm, sáng, đồng màu */
+html body #v-profit #ledgerRoot{--lb:#e1ecf7;--lt:#f3f8fd;--li:#2f4d6e;--lm:#7590ad;--la:#5b97d4;--ls:0 12px 30px -20px rgba(70,120,180,.45)}
+/* hàng thanh công cụ */
+html body #v-profit .lg-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+html body #v-profit .lg-bar label{flex:1;min-width:0;margin:0;display:flex;align-items:center}
+html body #v-profit .lg-bar input[type=month],html body #v-profit .lg-bar input[type=date]{width:100%;height:48px;min-height:48px;margin:0;padding:0 14px!important;box-sizing:border-box;background:#fff;border:1.5px solid var(--lb)!important;border-radius:16px!important;color:var(--li);font-weight:700;box-shadow:0 4px 12px -10px rgba(70,120,180,.5)}
+html body #v-profit .lg-bar>.btn{height:48px;min-height:48px;margin:0;padding:0 18px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:16px;font-weight:800;white-space:nowrap;color:var(--la);background:#fff;border:1.5px solid var(--lb);box-shadow:0 4px 12px -10px rgba(70,120,180,.5)}
+html body #v-profit .lg-fast{min-height:54px;border-radius:18px;font-size:16px;font-weight:800;color:#fff!important;background:linear-gradient(135deg,#8bbbea,#5f9cdb)!important;border:0!important;box-shadow:0 14px 24px -14px rgba(70,130,200,.75)!important}
+html body #v-profit .lg-bar.lg-export{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px;margin:12px 0 16px;background:linear-gradient(180deg,#fff,var(--lt));border:1px solid var(--lb);border-radius:20px;box-shadow:var(--ls)}
+/* 4 ô tổng */
+html body #v-profit .lg-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}
+html body #v-profit .lg-sum .profit-result{position:relative;overflow:hidden;min-height:80px;display:flex;flex-direction:column;justify-content:center;padding:14px 16px;border-radius:20px;background:#fff!important;border:1px solid var(--lb)!important;box-shadow:var(--ls)}
+html body #v-profit .lg-sum .profit-result::before{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:#e4eefa;opacity:.9}
+html body #v-profit .lg-sum .profit-result:nth-child(2)::before{background:#fdf0d6}
+html body #v-profit .lg-sum .profit-result:nth-child(3)::before{background:#dcf2e4}
+html body #v-profit .lg-sum .profit-result:nth-child(4)::before{background:#e9edf2}
+html body #v-profit .lg-sum .profit-result small{position:relative;display:block;font-size:11.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--lm)!important}
+html body #v-profit .lg-sum .profit-result b{position:relative;display:block;margin-top:5px;font-size:20px;color:var(--li)!important}
+html body #v-profit .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#eaf6ee,#dcf0e4)!important;border-color:#cfe8d9!important}
+html body #v-profit .lg-sum .profit-result.highlight b{color:#23844a!important}
+/* bộ lọc */
+html body #v-profit .lg-filter{display:flex!important;align-items:center;gap:8px;margin:0 0 14px}
+html body #v-profit .lg-filter button:not(.lg-sbtn){padding:9px 15px;border-radius:22px;font-size:13.5px;font-weight:800;color:var(--lm);background:#fff;border:1.5px solid var(--lb);box-shadow:none}
+html body #v-profit .lg-filter button.active{color:#2f6aa3;background:#e3effb;border-color:#b9d5f0;box-shadow:none}
+html body #v-profit .lg-sbtn{margin-left:auto;width:42px;height:42px;border-radius:14px;background:#fff!important;border:1.5px solid var(--lb)!important}
+/* thẻ lô */
+html body #v-profit .lg-card{margin:0 0 14px;padding:16px;border-radius:22px;background:#fff;border:1px solid var(--lb);box-shadow:var(--ls)}
+html body #v-profit .lg-head b{font-size:18px;font-weight:850;color:var(--li)}
+html body #v-profit .lg-head small{display:block;margin-top:3px;font-size:12.5px;color:var(--lm)}
+html body #v-profit .lg-badge{padding:6px 12px;font-size:12px;font-weight:800;background:#e3effb;color:#3b78b4}
+html body #v-profit .lg-badge.idle{background:#eef2f6;color:#74869a}
+html body #v-profit .lg-badge.done{background:#e0f3e7;color:#2b8350}
+html body #v-profit .lg-badge.new{background:#fdf0d6;color:#a2741c}
+html body #v-profit [data-lot] .plan-progress{height:10px;margin:13px 0;border:0;border-radius:10px;background:#eaf1f8;overflow:hidden}
+html body #v-profit [data-lot] .plan-progress span:first-child{background:linear-gradient(90deg,#8bbbea,#5f9cdb);border-radius:10px}
+html body #v-profit [data-lot] .plan-progress span+span{background:#f4cd8d}
+html body #v-profit .lg-line{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+html body #v-profit .lg-line>span{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;align-items:center!important;gap:6px;min-height:48px;padding:0 14px;border-radius:15px;background:var(--lt);color:var(--lm);font-size:12.5px;font-weight:700;white-space:nowrap}
+html body #v-profit .lg-line>span b{font-size:18px;color:var(--li)}
+html body #v-profit .lg-line>span:last-child{justify-content:flex-end}
+html body #v-profit .lg-line .lg-pos{color:#23844a}
+html body #v-profit .lg-card>.btn.small{width:100%;min-height:44px;border-radius:15px;font-weight:800;color:var(--la);background:#f3f8fd;border:1.5px solid var(--lb);box-shadow:none}
+/* chi tiết */
+html body #v-profit .lg-card .field input{min-height:46px;border-radius:14px;border:1.5px solid var(--lb);font-size:15px;color:var(--li);background:#fff}
+html body #v-profit .lg-card .field input:focus{outline:0;border-color:#9cc3ea;box-shadow:0 0 0 4px rgba(111,163,214,.18)}
+html body #v-profit .lg-grid,html body #v-profit .lg-grid2{align-items:end}
+html body #v-profit .lg-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #v-profit .lg-stats span{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:6px 13px;border-radius:14px;background:var(--lt)!important;border:0!important;font-size:12.5px;color:var(--lm)}
+html body #v-profit .lg-stats span b{color:var(--li)!important}
+html body #v-profit .lg-stats span.lg-neg{grid-column:1/-1}
+html body #v-profit .lg-sale{padding:14px;border-radius:18px;background:var(--lt);border:1px solid var(--lb)}
+html body #v-profit .lg-srow{align-items:center;font-size:14px;color:var(--li)}
+html body #v-profit .lg-order{grid-template-columns:54px minmax(0,1fr) minmax(0,1fr) 36px;align-items:center}
+html body #v-profit .lg-order input{height:44px;margin:0;border-radius:13px;border:1.5px solid var(--lb)}
+html body #v-profit .lg-order .popup-close{width:36px;height:36px;margin:0;justify-self:center}
+html body #v-profit .lg-pos{color:#23844a}
+
+/* ghi đè các quy tắc cũ phía trên (đặt cuối file nên thắng) */
+html body #v-profit button.lg-fast.btn.primary{background:linear-gradient(135deg,#78aee4,#4f8fd2)!important;color:#fff!important;border:0!important;box-shadow:0 14px 24px -14px rgba(60,120,195,.8)!important;text-shadow:0 1px 2px rgba(30,80,140,.25);transform:none}
+html body #v-profit .lg-sum{gap:12px!important;border:0!important;border-radius:0!important;background:none!important;overflow:visible!important;box-shadow:none!important;margin:0 0 18px!important}
+html body #v-profit .lg-sum .profit-result{border:1px solid var(--lb)!important;border-radius:20px!important;box-shadow:var(--ls)!important;padding:14px 16px!important;background:#fff!important}
+html body #v-profit .lg-sum .profit-result:nth-child(odd),html body #v-profit .lg-sum .profit-result:nth-child(-n+2){border:1px solid var(--lb)!important}
+html body #v-profit .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#eaf6ee,#dcf0e4)!important;border-color:#cfe8d9!important}
+html body #v-profit .lg-sum .profit-result small{font-size:11.5px!important;color:var(--lm)!important}
+html body #v-profit .lg-sum .profit-result b{font-size:20px!important;font-weight:800!important;color:var(--li)!important}
+html body #v-profit .lg-sum .profit-result.highlight b{color:#23844a!important}
+
+html body #v-profit .pt-tabs button{background:#fff!important;color:#5f86ad!important;border:1.5px solid #e1ecf7!important;box-shadow:none!important;border-radius:16px!important;font-weight:800}
+html body #v-profit .pt-tabs button.active{background:linear-gradient(135deg,#8bbbea,#5f9cdb)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 10px 18px -12px rgba(60,120,195,.8)!important}
+html body #v-profit #ptTabs button.active,html body #v-profit #ptTabs.pt-tabs button.active{background:linear-gradient(135deg,#8bbbea,#5f9cdb)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 10px 18px -12px rgba(60,120,195,.8)!important}
+html body #v-profit #ptTabs button:not(.active){background:#fff!important;color:#5f86ad!important}
+html body #v-profit .lg-filter button:not(.lg-sbtn){padding:9px 15px!important;font-size:13.5px!important;white-space:nowrap}
+html body #v-profit .lg-filter button.active{background:#e3effb!important;color:#2f6aa3!important;border:1.5px solid #b9d5f0!important;box-shadow:none!important}
 </style>
 </body>
 </html>
