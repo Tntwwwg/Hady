@@ -2424,6 +2424,109 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
 #v-profit .profit-convert .profit-result.highlight b{font-size:22px!important}
 }
 </style>
+<style id="lg-ui-v2">
+/* Sổ lô – giao diện v2 */
+html body #v-profit #ledgerRoot{--lgb:#d7e6f4;--lgi:#0b2342}
+/* thanh tháng + lô mới */
+html body #v-profit .lg-bar{gap:10px;margin-bottom:10px}
+html body #v-profit .lg-bar input[type=month],html body #v-profit .lg-bar input[type=date]{background:#fff;border:1.5px solid var(--lgb)!important;border-radius:14px!important;min-height:46px;font-weight:700;color:var(--lgi)}
+html body #v-profit .lg-bar>.btn{min-height:46px;border-radius:14px;font-weight:800;white-space:nowrap}
+html body #v-profit .lg-fast{border-radius:16px;min-height:52px;font-size:16px;letter-spacing:.2px}
+/* hàng xuất ảnh: 1 thẻ gọn */
+html body #v-profit .lg-bar.lg-export{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px;background:#fff;border:1.5px dashed #bcd3ea;border-radius:16px;margin:10px 0 14px}
+html body #v-profit .lg-bar.lg-export input{width:100%;min-width:0}
+/* 4 ô tổng */
+html body #v-profit .lg-sum{gap:10px;margin:14px 0 16px}
+html body #v-profit .lg-sum .profit-result{position:relative;overflow:hidden;border-radius:16px;padding:13px 14px 12px 18px;background:#fff;border:1px solid var(--lgb);box-shadow:0 8px 18px -14px rgba(20,87,156,.45)}
+html body #v-profit .lg-sum .profit-result::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:#7aa7d2}
+html body #v-profit .lg-sum .profit-result:nth-child(2)::before{background:#d5a34b}
+html body #v-profit .lg-sum .profit-result:nth-child(4)::before{background:#9aa9ba}
+html body #v-profit .lg-sum .profit-result small{display:block;font-size:11.5px;font-weight:700;color:#6b84a0;text-transform:uppercase;letter-spacing:.4px}
+html body #v-profit .lg-sum .profit-result b{display:block;margin-top:4px;font-size:19px;color:var(--lgi)}
+html body #v-profit .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#0b2342,#1d4f86);border-color:#0b2342}
+html body #v-profit .lg-sum .profit-result.highlight::before{background:#7fd69a}
+html body #v-profit .lg-sum .profit-result.highlight small{color:rgba(255,255,255,.72)}
+html body #v-profit .lg-sum .profit-result.highlight b{color:#fff}
+/* tab lọc dạng nút tròn */
+html body #v-profit .lg-filter{display:flex!important;gap:8px;align-items:center;margin-bottom:12px}
+html body #v-profit .lg-filter button:not(.lg-sbtn){padding:8px 14px;border-radius:20px;font-size:13.5px;font-weight:800;background:#fff;border:1.5px solid var(--lgb);color:#4a77a6;box-shadow:none}
+html body #v-profit .lg-filter button.active{background:#0b2342;border-color:#0b2342;color:#fff;box-shadow:none}
+html body #v-profit .lg-sbtn{margin-left:auto;width:40px;height:40px;border-radius:12px;background:#fff!important;border:1.5px solid var(--lgb)!important}
+/* thẻ lô */
+html body #v-profit .lg-card{position:relative;border-radius:20px;padding:16px 16px 14px;margin:0 0 14px;background:#fff;border:1px solid var(--lgb);box-shadow:0 10px 24px -16px rgba(20,87,156,.5)}
+html body #v-profit .lg-head b{font-size:18px;color:var(--lgi);font-weight:850}
+html body #v-profit .lg-head small{display:block;margin-top:3px;font-size:12.5px;color:#7b93ad}
+html body #v-profit .lg-badge{padding:5px 11px;font-size:12px;font-weight:800;background:#e5f0fb;color:#2f6aa3}
+html body #v-profit .lg-badge.idle{background:#eef1f5;color:#6b7a8c}
+html body #v-profit .lg-badge.done{background:#dff3e4;color:#287438}
+html body #v-profit .lg-badge.new{background:#fff1d6;color:#9a6a12}
+html body #v-profit [data-lot] .plan-progress{height:10px;border-radius:10px;margin:12px 0 12px;background:#e8f0f8;border:0;overflow:hidden}
+html body #v-profit [data-lot] .plan-progress span:first-child{background:linear-gradient(90deg,#5d9be0,#3a7bc8);border-radius:10px}
+/* số liệu: 2 ô */
+html body #v-profit .lg-line{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+html body #v-profit .lg-line>span{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:12px;background:#f3f8fd;font-size:12px;font-weight:700;color:#6b84a0}
+html body #v-profit .lg-line>span b{font-size:17px;color:var(--lgi)}
+html body #v-profit .lg-line>span:last-child{text-align:right;align-items:flex-end}
+html body #v-profit .lg-line .lg-pos{color:#1f7a3d}
+html body #v-profit .lg-card>.btn.small{width:100%;min-height:42px;border-radius:13px;font-weight:800}
+/* chi tiết */
+html body #v-profit .lg-card .lg-grid{margin-top:4px}
+html body #v-profit .lg-card .field>*{font-size:13px}
+html body #v-profit .lg-card .field input{border-radius:12px;min-height:44px;border:1.5px solid var(--lgb);font-size:15px}
+html body #v-profit .lg-stats span{border-radius:12px;background:#f3f8fd!important;border:0!important;font-size:13px}
+html body #v-profit .lg-sale{border-radius:16px;background:#f6fafe;border:1px solid var(--lgb)}
+html body #v-profit .lg-srow{font-size:14px;align-items:center}
+html body #v-profit .lg-order{grid-template-columns:54px minmax(0,1fr) minmax(0,1fr) 36px}
+html body #v-profit .lg-order input{border-radius:11px;min-height:42px;border:1.5px solid var(--lgb)}
+html body #v-profit .lg-line>span{display:block!important;text-align:left!important;align-items:initial!important}
+html body #v-profit .lg-line>span:last-child{text-align:right!important}
+html body #v-profit .lg-line>span b{font-size:18px}
+html body #v-profit .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#0b2342,#1d4f86)!important;border-color:#0b2342!important}
+html body #v-profit .lg-sum .profit-result.highlight small{color:rgba(255,255,255,.75)!important}
+html body #v-profit .lg-sum .profit-result.highlight b{color:#fff!important}
+/* căn thẳng hàng */
+html body #v-profit .lg-bar{align-items:center!important}
+html body #v-profit .lg-bar>*{margin:0!important;box-sizing:border-box}
+html body #v-profit .lg-bar>label{flex:1;min-width:0;display:flex!important;align-items:center}
+html body #v-profit .lg-bar input[type=month],html body #v-profit .lg-bar input[type=date],html body #v-profit .lg-bar>.btn{height:48px!important;min-height:48px!important;line-height:1.2;display:flex;align-items:center;justify-content:center;padding-top:0!important;padding-bottom:0!important}
+html body #v-profit .lg-bar input[type=month],html body #v-profit .lg-bar input[type=date]{justify-content:space-between;width:100%;padding-left:14px!important;padding-right:12px!important}
+html body #v-profit .lg-bar>.btn{padding-left:16px!important;padding-right:16px!important}
+html body #v-profit .lg-bar.lg-export{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+html body #v-profit .lg-bar.lg-export>*{width:100%}
+html body #v-profit .lg-sum{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
+html body #v-profit .lg-sum .profit-result{margin:0!important;min-height:78px;display:flex;flex-direction:column;justify-content:center;border-radius:16px!important}
+html body #v-profit .lg-sum{border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;padding:0!important;border-radius:0!important}
+html body #v-profit .lg-sum .profit-result{background:#fff!important;border:1px solid var(--lgb)!important;box-shadow:0 8px 18px -14px rgba(20,87,156,.45)!important;overflow:hidden}
+html body #v-profit .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#0b2342,#1d4f86)!important;border-color:#0b2342!important}
+html body #v-profit .lg-sum .profit-result::before{border-radius:0}
+html body #v-profit #ledgerRoot .lg-sum{gap:10px!important;border:0!important;background:none!important;border-radius:0!important;overflow:visible!important;margin-bottom:16px!important}
+html body #v-profit #ledgerRoot .lg-sum .profit-result{background:#fff!important;border:1px solid #d7e6f4!important;border-radius:16px!important;padding:13px 14px 12px 18px!important;box-shadow:0 8px 18px -14px rgba(20,87,156,.45)!important}
+html body #v-profit #ledgerRoot .lg-sum .profit-result.highlight{background:linear-gradient(135deg,#0b2342,#1d4f86)!important;border-color:#0b2342!important}
+html body #v-profit #ledgerRoot .lg-sum .profit-result small{font-size:11.5px!important;color:#6b84a0!important}
+html body #v-profit #ledgerRoot .lg-sum .profit-result.highlight small{color:rgba(255,255,255,.75)!important}
+html body #v-profit #ledgerRoot .lg-sum .profit-result b{font-size:19px!important;font-weight:800!important;color:#0b2342!important}
+html body #v-profit #ledgerRoot .lg-sum .profit-result.highlight b{color:#fff!important}
+
+/* Căn thẳng hàng các ô nằm ngang */
+html body #v-profit .lg-bar{align-items:center}
+html body #v-profit .lg-bar label{margin:0;display:flex;align-items:center}
+html body #v-profit .lg-bar input,html body #v-profit .lg-bar>.btn{height:48px;min-height:48px;margin:0;box-sizing:border-box;display:flex;align-items:center}
+html body #v-profit .lg-bar>.btn{justify-content:center;padding:0 16px}
+html body #v-profit .lg-bar input[type=month],html body #v-profit .lg-bar input[type=date]{padding:0 12px!important}
+html body #v-profit .lg-bar.lg-export{align-items:center}
+html body #v-profit .lg-line{align-items:stretch}
+html body #v-profit .lg-line>span{display:flex!important;flex-direction:row!important;flex-wrap:nowrap;justify-content:flex-start;white-space:nowrap;gap:5px;min-height:46px;padding:0 12px;align-content:center;align-items:center!important}
+html body #v-profit .lg-line>span:last-child{justify-content:flex-end}
+html body #v-profit .lg-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #v-profit .lg-stats span{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:6px 12px}
+html body #v-profit .lg-stats span.lg-neg{grid-column:1/-1}
+html body #v-profit .lg-sum .profit-result{min-height:76px;display:flex;flex-direction:column;justify-content:center}
+html body #v-profit .lg-grid2,html body #v-profit .lg-grid{align-items:end}
+html body #v-profit .lg-order{align-items:center}
+html body #v-profit .lg-order input{height:44px;margin:0}
+html body #v-profit .lg-order .popup-close{width:36px;height:36px;margin:0;justify-self:center}
+
+</style>
 </head>
 <body>
 
@@ -7362,7 +7465,7 @@ function detailHTML(l,c){const ss=(l.sales||[]).slice().sort((a,b)=>a.date<b.dat
  <b>Phiếu bán (${ss.length})</b>${ss.map(v=>saleHTML(l,v,v.id===cur)).join('')||'<div class="muted">Chưa có phiếu bán.</div>'}
  <div class="row between wrap" style="margin-top:8px"><button class="btn soft small" onclick="ledgerAddSale('${l.id}')">＋ Phiếu bán mới</button><button class="btn danger small" onclick="ledgerDelLot('${l.id}')">Xóa lô</button></div></div>`;}
 function cardHTML(l){const c=calc(l),st=status(l,c),open=ui.open===l.id;
- return `<div class="panel lg-card" data-lot="${l.id}"><div class="lg-head" onclick="ledgerOpen('${l.id}')"><div><b>${esc(name(l))}</b><small> · ${dmy(l.date)}</small></div><span class="lg-badge ${st}">${st==='done'&&c.own>0?'Đã xong':BADGE[st]} ${open?'▲':'▼'}</span></div>
+ return `<div class="panel lg-card" data-lot="${l.id}"><div class="lg-head" onclick="ledgerOpen('${l.id}')"><div><b>${esc(name(l))}</b><small>Mua ngày ${dmy(l.date)}</small></div><span class="lg-badge ${st}">${st==='done'&&c.own>0?'Đã xong':BADGE[st]} ${open?'▲':'▼'}</span></div>
  <div class="plan-progress"><span data-k="bar" style="width:${l.qty?Math.min(100,c.sold/l.qty*100):0}%"></span><span data-k="own" style="width:${l.qty?Math.min(100,c.own/l.qty*100):0}%"></span></div>
  <div class="lg-line" data-k="line">${lineHTML(l,c)}</div>
  ${st==='new'||st==='done'?'':`<button class="btn soft small" onclick="ledgerQuick('${l.id}')">＋ Đơn bán</button>`}${open?detailHTML(l,c):''}</div>`;}
@@ -7383,7 +7486,7 @@ const sumHTML=()=>{const t=summary();return [['Doanh thu tháng',fx(t.rev)],['Ti
 window.renderLedger=function(){const r=$('ledgerRoot');if(!r)return;const L=lots(),cnt=f=>L.filter(l=>{const d=status(l,calc(l))==='done';return f==='all'||(f==='done')===d;}).length;
  r.innerHTML=`<div class="lg-bar"><label><input type="month" value="${month}" onchange="ledgerMonth(this.value)" aria-label="Chọn tháng"></label><button class="btn soft" onclick="ledgerAddLot()">＋ Lô mới</button></div>
  <button class="btn primary lg-fast" onclick="ledgerQuick()">⚡ Ghi bán nhanh</button>
- <div class="lg-bar" style="margin-top:8px"><input type="date" id="lgExpDate" value="${esc(ui.expDate||today())}" onchange="ui_expDate(this.value)" aria-label="Chọn ngày xuất ảnh"><button class="btn soft" onclick="ledgerExportDay()">🖼️ Xuất ảnh đơn hàng</button></div>
+ <div class="lg-bar lg-export"><input type="date" id="lgExpDate" value="${esc(ui.expDate||today())}" onchange="ui_expDate(this.value)" aria-label="Chọn ngày xuất ảnh"><button class="btn soft" onclick="ledgerExportDay()">🖼️ Xuất ảnh đơn hàng</button></div>
  ${ui.quick?quickHTML():''}<div class="lg-sum" id="lgSum">${sumHTML()}</div>
  <div class="pt-tabs lg-filter">${[['active','Đang bán'],['done','Đã bán hết'],['all','Tất cả']].map(([k,t])=>`<button class="${ui.filter===k?'active':''}" onclick="ledgerFilter('${k}')">${t} ${cnt(k)}</button>`).join('')}<button class="lg-sbtn" aria-label="Tìm theo tên Food" onclick="ledgerToggleSearch()">🔍</button></div>
  ${ui.search||ui.q?`<input class="lg-search" type="search" placeholder="Tìm theo tên Food" value="${esc(ui.q)}" oninput="ledgerSearch(this.value)">`:''}<div id="lgList">${listHTML()}</div>`;};
