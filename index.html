@@ -7383,6 +7383,7 @@ const sumHTML=()=>{const t=summary();return [['Doanh thu tháng',fx(t.rev)],['Ti
 window.renderLedger=function(){const r=$('ledgerRoot');if(!r)return;const L=lots(),cnt=f=>L.filter(l=>{const d=status(l,calc(l))==='done';return f==='all'||(f==='done')===d;}).length;
  r.innerHTML=`<div class="lg-bar"><label><input type="month" value="${month}" onchange="ledgerMonth(this.value)" aria-label="Chọn tháng"></label><button class="btn soft" onclick="ledgerAddLot()">＋ Lô mới</button></div>
  <button class="btn primary lg-fast" onclick="ledgerQuick()">⚡ Ghi bán nhanh</button>
+ <div class="lg-bar" style="margin-top:8px"><input type="date" id="lgExpDate" value="${esc(ui.expDate||today())}" onchange="ui_expDate(this.value)" aria-label="Chọn ngày xuất ảnh"><button class="btn soft" onclick="ledgerExportDay()">🖼️ Xuất ảnh đơn hàng</button></div>
  ${ui.quick?quickHTML():''}<div class="lg-sum" id="lgSum">${sumHTML()}</div>
  <div class="pt-tabs lg-filter">${[['active','Đang bán'],['done','Đã bán hết'],['all','Tất cả']].map(([k,t])=>`<button class="${ui.filter===k?'active':''}" onclick="ledgerFilter('${k}')">${t} ${cnt(k)}</button>`).join('')}<button class="lg-sbtn" aria-label="Tìm theo tên Food" onclick="ledgerToggleSearch()">🔍</button></div>
  ${ui.search||ui.q?`<input class="lg-search" type="search" placeholder="Tìm theo tên Food" value="${esc(ui.q)}" oninput="ledgerSearch(this.value)">`:''}<div id="lgList">${listHTML()}</div>`;};
@@ -7396,6 +7397,53 @@ window.ui_lot=v=>{ui.lot=v;ledgerQHint();};
 window.ledgerQHint=()=>{const e=$('lgQh'),l=lot(ui.lot);if(!e||!l)return;const q=+$('lgQq').value||0,m=+$('lgQm').value||0,u=l.qty?l.cost/l.qty:0;
  if(!q||!m||!u){e.innerHTML='';return;}const cost=q*u,p=m-cost;
  e.innerHTML=`Lãi: <b class="${p>=0?'lg-pos':'lg-neg'}">${sgn(p)}</b> (${p>=0?'+':'−'}${Math.abs(Math.round(p/cost*100))}% so với vốn)`;};
+window.ui_expDate=v=>{ui.expDate=v||today();};
+window.ledgerExportDay=async()=>{
+  const date=($('lgExpDate')&&$('lgExpDate').value)||ui.expDate||today();ui.expDate=date;
+  const groups=new Map();
+  lots().forEach(l=>(l.sales||[]).forEach(v=>{if(v.date!==date)return;(v.orders||[]).forEach(o=>{
+    const q=+o.q||0,m=+o.m||0;if(!q&&!m)return;const k=name(l).trim().toLowerCase();
+    if(!groups.has(k))groups.set(k,{food:name(l),orders:[]});groups.get(k).orders.push({q,m});});}));
+  const list=[...groups.values()].sort((a,b)=>a.food.localeCompare(b.food,'vi'));
+  if(!list.length){alert('Ngày '+dmy(date)+' chưa có đơn hàng nào.');return;}
+  const rows=[];let totalQ=0,totalM=0,totalN=0;
+  list.forEach(g=>g.orders.forEach((o,i)=>{rows.push({food:i===0?g.food:'',n:i+1,q:o.q,m:o.m,first:i===0});totalQ+=o.q;totalM+=o.m;totalN++;}));
+  const W=900,PAD=40,HEAD=150,TH=52,RH=54,FOOT=150,S=2,H=HEAD+TH+rows.length*RH+FOOT;
+  const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;const x=cv.getContext('2d');x.scale(S,S);
+  const F='system-ui, -apple-system, "Segoe UI", sans-serif';
+  x.fillStyle='#f4f8fc';x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,HEAD);g.addColorStop(0,'#0b2342');g.addColorStop(1,'#1d4673');
+  x.fillStyle=g;x.fillRect(0,0,W,HEAD);
+  x.fillStyle='#fff';x.textAlign='left';x.font='800 40px '+F;x.fillText('Đơn hàng ngày '+dmy(date),PAD,72);
+  x.fillStyle='rgba(255,255,255,.75)';x.font='600 22px '+F;x.fillText('HD FOOD · '+totalN+' đơn · '+list.length+' loại Food',PAD,112);
+  const cols={food:PAD+16,n:520,q:690,m:W-PAD-16};
+  let y=HEAD;x.fillStyle='#dfeaf5';x.fillRect(PAD,y,W-PAD*2,TH);
+  x.fillStyle='#41648a';x.font='700 20px '+F;
+  x.textAlign='left';x.fillText('Food',cols.food,y+33);x.textAlign='center';x.fillText('Đơn',cols.n,y+33);
+  x.textAlign='right';x.fillText('Số Food',cols.q,y+33);x.fillText('Tiền thu',cols.m,y+33);
+  y+=TH;
+  const fit=(t,max)=>{if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…';};
+  rows.forEach((r,i)=>{
+    x.fillStyle=i%2?'#f7fafd':'#fff';x.fillRect(PAD,y,W-PAD*2,RH);
+    if(r.first&&i>0){x.fillStyle='#cfdeed';x.fillRect(PAD,y,W-PAD*2,2);}
+    x.fillStyle='#233246';x.textAlign='left';x.font='700 24px '+F;if(r.food)x.fillText(fit(r.food,380),cols.food,y+35);
+    x.font='600 22px '+F;x.textAlign='center';x.fillStyle='#5b7390';x.fillText('Đơn '+r.n,cols.n,y+35);
+    x.textAlign='right';x.fillStyle='#233246';x.font='700 24px '+F;x.fillText(nf(r.q),cols.q,y+35);
+    x.fillStyle='#1d6b45';x.fillText(fx(r.m),cols.m,y+35);
+    y+=RH;
+  });
+  x.fillStyle='#0b2342';x.fillRect(PAD,y+16,W-PAD*2,98);
+  x.fillStyle='rgba(255,255,255,.75)';x.font='600 20px '+F;x.textAlign='left';
+  x.fillText('Tổng '+totalN+' đơn · '+nf(totalQ)+' Food',PAD+22,y+52);
+  x.fillStyle='#fff';x.font='800 36px '+F;x.fillText('Tổng thu: '+fx(totalM),PAD+22,y+94);
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+  if(!blob){alert('Không tạo được ảnh trên trình duyệt này.');return;}
+  const file=new File([blob],'HD-Food-Don-hang-'+date+'.png',{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Đơn hàng '+dmy(date)});return;}
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+};
 window.ledgerMonth=v=>{month=v||today().slice(0,7);R();};
 window.ledgerFilter=k=>{ui.filter=k;R();};
 window.ledgerToggleSearch=()=>{ui.search=!ui.search;if(!ui.search)ui.q='';R();setTimeout(()=>{const e=document.querySelector('.lg-search');e&&e.focus();},50);};
