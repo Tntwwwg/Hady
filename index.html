@@ -4714,6 +4714,7 @@ function openAccountUnlockedFoods(accountId) {
 let fnAccId=null, fnSel=[], fnTargets=new Set();
 const fnPlain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
 function accFoods(a){return (a.foodIds||[]).map(id=>db.foods.find(f=>f.id===id)).filter(Boolean);}
+function accMachines(foods){const seen=new Map();foods.forEach(f=>{const m=(db.machines||[]).find(x=>x.id===f.machineId);if(m&&!seen.has(m.id))seen.set(m.id,m);});return [...seen.values()].sort((x,y)=>cmpLv(machineUnlockLevel(x),machineUnlockLevel(y))||String(x.name||'').localeCompare(String(y.name||''),'vi'));}
 function fnChip(f){return `<span class="fn-chip"><img src="${img(f.image)}" alt="">${esc(f.name)}</span>`;}
 function openFoodNote(id){
   const a=db.accounts.find(x=>x.id===id);if(!a)return;
@@ -4768,6 +4769,7 @@ function renderAccounts() {
       return `<details class="acx-card" ${openAccountParts.has(a.id)?'open':''} ontoggle="keepAccountPart('${a.id}',this.open)">
         <summary>
           <div class="acx-top"><b>${esc(a.name)}</b><small>Lv.${Number(a.level)>0?Number(a.level):'—'}</small><span>${foods.length?foods.length+' Food':'Chưa note'}</span><i>▾</i></div>
+          ${accMachines(foods).length?`<div class="acx-machines">${accMachines(foods).map(m=>`<u>⚙ ${esc(m.name)}</u>`).join('')}</div>`:''}
           ${foods.length?`<div class="fn-chips acx-preview">${chips(foods.slice(0,max))}${foods.length>max?`<span class="fn-chip">+${foods.length-max} nữa</span>`:''}</div>`:''}
         </summary>
         <div class="acx-body">
@@ -7538,6 +7540,9 @@ html body #v-profit .lg-card .btn.small{padding:6px 12px!important;font-size:12.
 .acx-card[open] .acx-top i{rotate:180deg}
 .acx-card[open] .acx-preview{display:none}
 .acx-preview{margin-bottom:0}
+.acx-machines{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.acx-machines u{text-decoration:none;font-size:11px;font-weight:600;color:#3f78b0;background:#e3eef9;border-radius:8px;padding:2px 8px}
+[data-theme="dark"] .acx-machines u{color:#9cc4ee;background:rgba(120,170,230,.16)}
 .acx-body{padding:0 12px 12px}
 .acx-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .fn-chip.hit{border-color:var(--accent);font-weight:700}
