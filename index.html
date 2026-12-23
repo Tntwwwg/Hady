@@ -2763,14 +2763,34 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
 
 <!-- Dynamic List Popup -->
 <dialog id="foodAccDlg">
-  <div class="popup-head"><h2>Food ở acc nào?</h2><button class="popup-close" type="button" onclick="foodAccDlg.close()">×</button></div>
-  <div class="fa-body"><input id="faSearch" type="search" placeholder="🔍 Tìm tên Food..." oninput="renderFoodAcc()" autocomplete="off"><div id="faList"></div>
-  <button class="btn primary" type="button" onclick="exportFoodAccImage()">🖼 Lưu thành ảnh</button></div>
+  <div class="fa-wrap">
+    <div class="fa-head"><h2>Food ở acc nào?</h2><button type="button" class="fa-x" aria-label="Đóng" onclick="foodAccDlg.close()">×</button></div>
+    <div class="fa-find"><input id="faSearch" type="search" placeholder="🔍 Tìm tên Food..." oninput="renderFoodAcc();$('faList').scrollTop=0" autocomplete="off"></div>
+    <div id="faList"></div>
+    <div class="fa-foot"><button type="button" onclick="exportFoodAccImage()">🖼 Lưu thành ảnh</button></div>
+  </div>
 </dialog>
-<style>#foodAccDlg{width:min(520px,94vw);max-height:88vh;overflow:auto}.fa-body{padding:4px 2px}.fa-body>input,.fa-body>button{width:100%;box-sizing:border-box}
-.fa-box{border:1px solid rgba(100,140,190,.3);border-radius:16px;padding:10px 12px;margin:10px 0}.fa-box h4{margin:0 0 4px;color:#3d79b4}
-.fa-row{display:flex;align-items:center;gap:8px;padding:5px 0}.fa-row img{width:30px;height:30px;object-fit:contain}.fa-row span{flex:1}
-.fa-row b{background:#e2eefa;color:#1c5c9e;border-radius:8px;padding:3px 8px;font-size:13px;margin-left:4px;display:inline-block}.fa-row b.no{background:#fdecea;color:#b4372c}</style>
+<style>
+#foodAccDlg{width:min(520px,94vw);max-width:94vw;height:86vh;height:86dvh;padding:0;border:0;border-radius:24px;overflow:hidden;background:#eef5fd;color:#263445;box-shadow:0 18px 50px rgba(20,50,90,.3)}
+#foodAccDlg *{box-sizing:border-box}
+#foodAccDlg .fa-wrap{display:flex;flex-direction:column;height:100%}
+#foodAccDlg .fa-head{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px 20px}
+#foodAccDlg h2{margin:0;font-size:20px}
+#foodAccDlg .fa-x{width:38px;height:38px;border:0;border-radius:50%;background:#fff;color:#3d79b4;font-size:24px;line-height:1}
+#foodAccDlg .fa-find{padding:0 14px 10px}
+#foodAccDlg #faSearch{width:100%;margin:0;padding:11px 16px;border:1px solid #cfdded;border-radius:999px;background:#fff;color:#263445;font-size:16px;outline-color:#4a8fd3}
+#foodAccDlg #faList{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 6px;scrollbar-width:none}
+#foodAccDlg .fa-foot{padding:10px 14px 14px;border-top:1px solid #d8e4f2}
+#foodAccDlg .fa-foot button{width:100%;padding:13px;border:0;border-radius:14px;background:#2b78c5;color:#fff;font-size:15px;font-weight:700}
+.fa-box{color:#263445;background:#fff;border:1px solid #dbe6f3;border-radius:18px;padding:4px 12px;margin:0 0 10px}
+.fa-box h4{margin:0;padding:9px 0 6px;color:#3d79b4;font-size:13px}
+.fa-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #edf2f9;font-size:14px}
+.fa-row img{width:34px;height:34px;object-fit:contain;flex:none}
+.fa-row span{flex:1;min-width:0;line-height:1.3}
+.fa-row div{display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:46%}
+.fa-row b{background:#e8f1fc;color:#1c5c9e;border-radius:999px;padding:4px 10px;font-size:12px;text-align:right}
+.fa-row b.no{background:#fdecea;color:#b4372c}
+</style>
 <dialog id="foodNoteDlg">
   <div class="modal">
     <div class="popup-head"><h2 id="fnTitle">Note Food</h2><button class="popup-close" type="button" onclick="foodNoteDlg.close()">×</button></div>
