@@ -2459,6 +2459,7 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
       </div>
 
       <!-- Interactive Stat Cards -->
+      <button class="btn soft" type="button" style="width:100%;margin-bottom:12px" onclick="openFoodAcc()">🔎 Food ở acc nào?</button>
       <div class="stats" id="stats"></div>
 
       <div class="panel" style="margin-top: 16px;">
@@ -2660,7 +2661,8 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
           <button class="btn secondary" type="button" onclick="confirmClearMoney()">Xóa hết</button>
         </div>
         <div id="moneyFoodList" class="money-food-list"></div>
-        <div class="money-grand-total">
+        <div id="moneyAccPlan"></div>
+<div class="money-grand-total">
           <div class="money-grand-copy"><span>TỔNG GIÁ TRỊ</span><small id="moneyGrandCount">0 loại Food đang được tính</small></div>
           <b id="moneyGrandTotal">0 đ</b>
         </div>
@@ -2760,6 +2762,15 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
 <!-- MODALS & POPUPS -->
 
 <!-- Dynamic List Popup -->
+<dialog id="foodAccDlg">
+  <div class="popup-head"><h2>Food ở acc nào?</h2><button class="popup-close" type="button" onclick="foodAccDlg.close()">×</button></div>
+  <div class="fa-body"><input id="faSearch" type="search" placeholder="🔍 Tìm tên Food..." oninput="renderFoodAcc()" autocomplete="off"><div id="faList"></div>
+  <button class="btn primary" type="button" onclick="exportFoodAccImage()">🖼 Lưu thành ảnh</button></div>
+</dialog>
+<style>#foodAccDlg{width:min(520px,94vw);max-height:88vh;overflow:auto}.fa-body{padding:4px 2px}.fa-body>input,.fa-body>button{width:100%;box-sizing:border-box}
+.fa-box{border:1px solid rgba(100,140,190,.3);border-radius:16px;padding:10px 12px;margin:10px 0}.fa-box h4{margin:0 0 4px;color:#3d79b4}
+.fa-row{display:flex;align-items:center;gap:8px;padding:5px 0}.fa-row img{width:30px;height:30px;object-fit:contain}.fa-row span{flex:1}
+.fa-row b{background:#e2eefa;color:#1c5c9e;border-radius:8px;padding:3px 8px;font-size:13px;margin-left:4px;display:inline-block}.fa-row b.no{background:#fdecea;color:#b4372c}</style>
 <dialog id="foodNoteDlg">
   <div class="modal">
     <div class="popup-head"><h2 id="fnTitle">Note Food</h2><button class="popup-close" type="button" onclick="foodNoteDlg.close()">×</button></div>
@@ -5792,7 +5803,64 @@ function setMoneyQty(foodId,value){
   if(line&&food){const b=line.querySelector('b');if(b)b.textContent=moneyFormat((Number(food.unitPrice)||0)*moneyFoodSelection[foodId].qty/10);}
   renderMoneyFoodSummary();
 }
+function foodAccNames(a,b){return String(a.name).localeCompare(String(b.name),'vi',{numeric:true});}
+function openFoodAcc(){$('faSearch').value='';renderFoodAcc();$('foodAccDlg').showModal();}
+function faRow(f,right){return `<div class="fa-row"><img src="${img(f.image)}" alt=""><span>${esc(f.name)}</span><div>${right}</div></div>`;}
+function renderFoodAcc(){
+  const q=fnPlain($('faSearch').value),accs=[...(db.accounts||[])].sort(foodAccNames),groups=new Map();
+  [...(db.foods||[])].filter(f=>fnPlain(f.name).includes(q)).sort(cmpFoodByLevel).forEach(f=>{
+    const m=(db.machines||[]).find(x=>x.id===f.machineId),name=m?m.name:'Chưa gán máy';
+    const has=accs.filter(a=>(a.foodIds||[]).includes(f.id));
+    if(!groups.has(name))groups.set(name,[]);
+    groups.get(name).push(faRow(f,has.length?has.map(a=>`<b>${esc(a.name)}</b>`).join(''):'<b class="no">Chưa có</b>'));
+  });
+  $('faList').innerHTML=[...groups].map(([n,r])=>`<div class="fa-box"><h4>⚙ ${esc(n)}</h4>${r.join('')}</div>`).join('')||'<div class="empty">Không tìm thấy Food.</div>';
+}
+function renderMoneyAccPlan(){
+  const box=$('moneyAccPlan');if(!box)return;
+  let need=Object.entries(moneyFoodSelection).map(([id,v])=>({f:(db.foods||[]).find(f=>f.id===id),qty:Number(v.qty)||0})).filter(x=>x.f&&x.qty>0);
+  const plan=[],line=x=>faRow(x.f,`× ${x.qty}`);
+  while(need.length){
+    let best=null,got=[];
+    [...(db.accounts||[])].sort(foodAccNames).forEach(a=>{const g=need.filter(x=>(a.foodIds||[]).includes(x.f.id));if(g.length>got.length){best=a;got=g;}});
+    if(!best)break;
+    plan.push({a:best,got});need=need.filter(x=>!got.includes(x));
+  }
+  box.innerHTML=(plan.length?`<h3>Vào ${plan.length} acc</h3>`:'')+plan.map(p=>`<div class="fa-box"><h4>${esc(p.a.name)} · ${p.got.length} món</h4>${p.got.map(line).join('')}</div>`).join('')+(need.length?`<div class="fa-box"><h4>⚠ Chưa acc nào note</h4>${need.map(line).join('')}</div>`:'');
+}
+async function exportFoodAccImage(){
+  const accs=[...(db.accounts||[])].filter(a=>accFoods(a).length).sort(foodAccNames);
+  if(!accs.length){alert('Chưa có acc nào được Note Food.');return;}
+  const W=1080,c=document.createElement('canvas'),x=c.getContext('2d');
+  const blocks=accs.map(a=>({a,foods:accFoods(a).sort(cmpFoodByLevel)}));
+  c.width=W;c.height=130+blocks.reduce((h,b)=>h+100+Math.ceil(b.foods.length/2)*60,0);
+  x.fillStyle='#eef5fd';x.fillRect(0,0,W,c.height);
+  x.fillStyle='#263445';x.font='bold 46px sans-serif';x.fillText('HD FOOD: Food theo acc',40,80);
+  let y=130;
+  for(const {a,foods} of blocks){
+    const h=80+Math.ceil(foods.length/2)*60;
+    x.fillStyle='#fff';x.fillRect(24,y,W-48,h);
+    x.fillStyle='#1c5c9e';x.font='bold 38px sans-serif';x.fillText(a.name,48,y+52);
+    x.fillStyle='#263445';x.font='30px sans-serif';
+    for(let i=0;i<foods.length;i++){
+      const px=48+(i%2)*504,py=y+78+Math.floor(i/2)*60,f=foods[i];
+      const pic=await new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>r(im);im.onerror=()=>r(null);im.src=img(f.image);});
+      if(pic){const k=48/Math.max(pic.width||48,pic.height||48);x.drawImage(pic,px,py,pic.width*k,pic.height*k);}
+      x.fillText(f.name,px+62,py+34,420);
+    }
+    y+=h+20;
+  }
+  c.toBlob(async blob=>{
+    if(!blob){alert('Không tạo được ảnh.');return;}
+    const file=new File([blob],'food-theo-acc.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file]});return;}catch(e){if(e.name==='AbortError')return;}
+    }
+    const url=URL.createObjectURL(blob),l=document.createElement('a');l.href=url;l.download=file.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  },'image/png');
+}
 function renderMoneyFoodSummary(){
+  renderMoneyAccPlan();
   const grand=$('moneyGrandTotal');if(!grand)return;
   const total=Object.entries(moneyFoodSelection).reduce((sum,[id,v])=>{
     const food=(db.foods||[]).find(f=>f.id===id);
