@@ -2582,9 +2582,14 @@ html[data-theme="dark"] #v-profit [data-lot] .plan-progress>span[data-k=bar]{bac
           <label class="bk-f"><span>🧱 Số ô xếp hàng / acc</span><div class="bk-in"><input id="bulkSlots" type="number" inputmode="numeric" min="1" step="1" value="" oninput="calculateBulkProduction()"><i>ô</i></div></label>
           <label class="bk-f"><span>🚪 Đăng nhập mỗi ngày</span><div class="bk-in"><input id="bulkVisits" type="number" inputmode="numeric" min="1" max="24" step="1" value="" oninput="calculateBulkProduction()"><i>lần</i></div></label>
         </div>
-        <label class="bk-f bk-block"><span>🕒 Giờ đăng nhập (không bắt buộc)</span><div class="bk-in"><input id="bulkVisitTimes" type="text" placeholder="VD: 08:00, 14:00, 20:00" oninput="calculateBulkProduction()"></div></label>
+        <label class="bk-f bk-block"><span>🕒 Giờ đăng nhập (không bắt buộc)</span><div class="bk-in"><input id="bulkVisitTimes" type="text" placeholder="VD: 08:00, 14:00, 20:00" oninput="onBulkTimesInput()"></div></label>
+        <div class="bk-grid bk-busy">
+          <label class="bk-f"><span>🌙 Bận từ</span><div class="bk-in"><input id="bulkBusyFrom" type="time" onchange="setBulkBusy()"></div></label>
+          <label class="bk-f"><span>☀️ Đến</span><div class="bk-in"><input id="bulkBusyTo" type="time" onchange="setBulkBusy()"></div></label>
+        </div>
+        <small class="muted bk-hint" id="bulkSuggestHint"></small>
         <div id="bulkTimeChips" class="bk-times"></div>
-        <small class="muted bk-hint">Để trống thì hệ thống tự chia đều các lần đăng nhập trong ngày. Nhập nhiều giờ thì cách nhau bằng dấu phẩy.</small>
+        <small class="muted bk-hint">Bấm giờ đề xuất để chọn, bấm lại để bỏ. Vẫn gõ tay được (cách nhau bằng dấu phẩy). Để trống thì hệ thống tự chia đều.</small>
         <div class="bk-f bk-block"><span>Trạng thái lúc bắt đầu</span>
           <select id="bulkStartingState" hidden onchange="calculateBulkProduction()"><option value="empty">Acc mới: máy trống, lần đầu vào chỉ nạp Food</option><option value="ready">Đã có sẵn đủ Food hoàn thành ở lần đăng nhập đầu</option></select>
           <div class="bk-seg" id="bulkStartSeg"><button type="button" data-v="empty" onclick="setBulkStart('empty')">🆕 Acc mới<small>máy trống, lần đầu chỉ nạp Food</small></button><button type="button" data-v="ready" onclick="setBulkStart('ready')">📦 Có sẵn Food<small>đủ Food ở lần vào đầu</small></button></div>
@@ -6211,13 +6216,58 @@ calculateProfit();
   function syncBulkUI(){
     const v=el('bulkStartingState')?.value||'empty';
     document.querySelectorAll('#bulkStartSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-    const box=el('bulkTimeChips');if(!box)return;
-    const visits=Math.floor(Number(el('bulkVisits')?.value));
-    if(!(visits>=1&&visits<=24)){box.innerHTML='';return;}
-    const raw=String(el('bulkVisitTimes')?.value||'').trim(),times=parseTimes(raw,visits);
-    if(!times.length||!times.every(Boolean)){box.innerHTML='';return;}
-    bkSet(box,times.slice().sort((a,b)=>a.minute-b.minute).map(t=>`<span class="bk-time${raw?'':' auto'}">${t.label}</span>`).join('')+(raw?'':'<small class="muted" style="align-self:center">tự chia đều</small>'));
+    renderBulkSuggestions();
   }
+  const BUSY_KEY='hayday-bulk-busy-v1';
+  const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  function toMinute(v){const m=String(v||'').match(/^(\d{1,2}):(\d{2})/);return m&&+m[1]<24&&+m[2]<60?+m[1]*60+ +m[2]:null;}
+  // Giờ bận: ưu tiên giờ đã sửa ở đây, chưa sửa thì theo cài đặt trong Lịch sản xuất
+  function getBusy(){
+    try{const d=JSON.parse(localStorage.getItem(BUSY_KEY)||'null');if(d)return d;}catch(_){}
+    const n=db.sched?.night;
+    if(n&&n.on===false)return {from:'',to:''};
+    return {from:n?.from||'00:00',to:n?.to||'11:40'};
+  }
+  window.setBulkBusy=function(){
+    try{localStorage.setItem(BUSY_KEY,JSON.stringify({from:el('bulkBusyFrom').value,to:el('bulkBusyTo').value}));}catch(_){}
+    window.calculateBulkProduction();
+  };
+  function selectedMinutes(){
+    return [...new Set(String(el('bulkVisitTimes')?.value||'').split(',').map(x=>/^\s*\d{1,2}:\d{2}\s*$/.test(x)?toMinute(x.trim()):null).filter(x=>x!==null))].sort((a,b)=>a-b);
+  }
+  // Đề xuất: từ lúc hết bận, mỗi mốc cách nhau đủ 1 lượt đầy ô (ít nhất 1 giờ)
+  function suggestedMinutes(queue,busy){
+    const from=toMinute(busy.from),to=toMinute(busy.to),hasBusy=from!==null&&to!==null&&from!==to;
+    const start=hasBusy?to:0,length=hasBusy?(from-to+1440)%1440:1440,step=Math.max(queue,60),out=[];
+    for(let o=0;o<length;o+=step)out.push((start+o)%1440);
+    return out;
+  }
+  function renderBulkSuggestions(){
+    const box=el('bulkTimeChips');if(!box)return;
+    const busy=getBusy();
+    [['bulkBusyFrom',busy.from],['bulkBusyTo',busy.to]].forEach(([id,v])=>{const i=el(id);if(i&&document.activeElement!==i)i.value=v;});
+    const slots=Math.floor(Number(el('bulkSlots')?.value)),queue=slots>=1?slots*foodMinutes(getSelectedFood()):0;
+    const picked=selectedMinutes();
+    const list=[...new Set([...(queue>0?suggestedMinutes(queue,busy):[]),...picked])].sort((a,b)=>a-b);
+    set('bulkSuggestHint',queue>0?'💡 Đủ '+slots+' ô mất '+durText(queue)+'. Giờ đề xuất ngoài giờ bận:':'Chọn Food có thời gian sản xuất và nhập số ô để xem giờ đề xuất.');
+    const html=list.map(m=>{const on=picked.includes(m);return `<button type="button" class="bk-time${on?'':' auto'}" aria-pressed="${on}" onclick="toggleBulkTime(${m})">${hhmm(m)}</button>`;}).join('');
+    if(box.dataset.sig!==html){box.dataset.sig=html;box.innerHTML=html;}
+  }
+  // Số lần đăng nhập tự khớp với số giờ đã chọn
+  function syncVisits(count){if(count>=1&&count<=24&&el('bulkVisits'))el('bulkVisits').value=count;}
+  window.toggleBulkTime=function(minute){
+    let picked=selectedMinutes();
+    if(picked.includes(minute))picked=picked.filter(m=>m!==minute);
+    else if(picked.length<24)picked.push(minute);
+    el('bulkVisitTimes').value=picked.sort((a,b)=>a-b).map(hhmm).join(', ');
+    syncVisits(picked.length);
+    window.calculateBulkProduction();
+  };
+  window.onBulkTimesInput=function(){
+    const parts=String(el('bulkVisitTimes').value).split(',').map(x=>x.trim()).filter(Boolean);
+    if(parts.length&&parts.every(x=>/^\d{1,2}:\d{2}$/.test(x)&&toMinute(x)!==null))syncVisits(selectedMinutes().length);
+    window.calculateBulkProduction();
+  };
   let pickMachine='';
   const plain=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
   window.openBulkFoodPicker=function(){
@@ -6326,6 +6376,10 @@ calculateProfit();
 .bk-in i{font-style:normal;font-size:12px;color:#7fa3c6;font-weight:700}
 .bk-times{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .bk-times:empty{display:none}
+.bk-busy{margin-top:10px}
+.bk-times button.bk-time{border:1px solid transparent;font-family:inherit;cursor:pointer}
+.bk-times button.bk-time.auto{border:1px dashed #cbdbe9}
+html[data-theme="dark"] .bk-times button.bk-time.auto{border-color:var(--dk-line)!important}
 .bk-time{padding:7px 12px;border-radius:11px;background:#ecf4fb;color:#3f78ae;font-weight:800;font-size:14px}
 .bk-time.auto{background:#f4f7fa;color:#7d98b3;border:1px dashed #cbdbe9}
 .bk-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:13px;background:#eef4fa}
